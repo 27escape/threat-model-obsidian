@@ -259,6 +259,19 @@ The plugin shows errors with line numbers when the model is opened, but check be
   Data flow view first, try each scenario from the scenario list, and use *Report* when it's ready.
 - Write in British English.
 
+## Rendering
+
+The plugin and web app are at https://github.com/27escape/threat-model-obsidian. To show the model as they draw it:
+
+- **Interactive link:** compress `{"n": "<name>", "t": "<model text>"}` (JSON) with raw deflate, encode it as base64url
+  without padding, and give `https://27escape.github.io/threat-model-obsidian/#model=z<encoded>`. Nothing is
+  uploaded: browsers never send the `#` part to the website.
+- **Picture and files:** open `web/threat-modelling.html` from the repo in a headless browser with the same `#model=`
+  part, wait for `.mermaid svg`, then use the app's own models menu (`.tw-menu-button`): *Download picture (PNG)* or
+  *(SVG)* for the diagram shown, *Download .threat file*, *Download threat register (CSV)*. Choose another view from
+  the view list first to export it. Don't screenshot the page.
+- Do this in place of drawing your own diagram. The link is the default; give a picture when one is asked for.
+
 ## Example
 
 From the description "Customers sign in to our web app through an auth gateway in our DMZ, which checks passwords
