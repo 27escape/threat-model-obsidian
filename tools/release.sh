@@ -76,7 +76,10 @@ MINAPP=$(node -p "require('./$MANIFEST').minAppVersion")
 DIST="dist/$ID"
 SAMPLE="sample vault/.obsidian/plugins/$ID"
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
-TMP=${TMPDIR:-/tmp}
+# logs go in a folder of this run's own (never a fixed name: a log left by another run, or one this user can't
+# write, would make a step fail without a word); removed when the run succeeds, kept when it stops, for its log
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/$ID-release.XXXXXX") || { echo "Stopped: can't make a folder for the logs" >&2; exit 1; }
+trap 'rc=$?; [ "$rc" = 0 ] && rm -rf "$TMP"; exit "$rc"' EXIT
 REPO=$(git remote get-url origin 2>/dev/null | sed -E 's#(git@github.com:|https://github.com/)##; s#\.git$##' || true)
 
 # the latest release tag (X.Y.Z, highest version), or nothing
