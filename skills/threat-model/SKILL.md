@@ -1,6 +1,6 @@
 ---
 name: threat-model
-description: Write a threat model in the Threat Modelling plugin's language (a `threat` code block or a `.threat` file for Obsidian) from a photo or picture of an architecture diagram, or from the user describing their system. Use when asked to create, draft or extend a threat model, STRIDE analysis or data-flow diagram for the Threat Modelling Obsidian plugin.
+description: Draft a C4 architecture or threat model for the Obsidian Threat Modelling plugin from a diagram photo or system description. Use for system architecture, C4, data-flow or STRIDE threat models.
 ---
 
 # Writing threat models for the Threat Modelling plugin
@@ -10,6 +10,11 @@ Structure, Sequence and Data flow diagrams, and writes a report. Your job is to 
 system into a correct, useful model in that language: the parts of the system, the trust zones, the data flows, and
 a first set of threats for the user to review.
 
+**Architecture or threat model?** The same language also draws a plain C4 architecture: elements, zones, flows and
+scenarios, with no threats. Add threats only when the user asks for a threat model, STRIDE, risks or a security review.
+If they ask for a C4, architecture or data-flow diagram, leave threats and controls out and offer, in your summary, to
+add them later. If you can't tell which they want, ask.
+
 The model you write is a **draft for a person to check**. Never present it as a finished assessment.
 
 ## The workflow
@@ -17,7 +22,7 @@ The model you write is a **draft for a person to check**. Never present it as a 
 1. **Gather** the system, from a picture (step 1a) or a conversation (step 1b).
 2. **Play it back** in plain English and get the user's corrections before writing anything.
 3. **Write the model**: elements, zones, flows, then a scenario for each main journey (see *Scenarios*).
-4. **Suggest threats** with STRIDE per element, each rated and marked as a suggestion.
+4. **Suggest threats** (threat models only) with STRIDE per element, each rated and marked as a suggestion.
 5. **Check** the model against the list in *Checking your model*.
 6. **Deliver** it as a `.threat` file or a `threat` code block, with a short summary of what you assumed.
 
@@ -201,6 +206,8 @@ use a Lucide name (`icon = "credit-card"`), never Font Awesome (`fa:fa-…`).
 
 ## Suggesting threats: STRIDE per element
 
+Skip this section for an architecture-only model.
+
 Go through every element and flow, using this table for which categories usually apply:
 
 | Item | Usual categories | Typical threats to consider |
@@ -237,7 +244,7 @@ The plugin shows errors with line numbers when the model is opened, but check be
 - [ ] Inside a flow's block: only attributes and threats. Inside a threat or control: only attributes.
 - [ ] Controls are at the top level and have IDs.
 - [ ] No `io`, `function`, `database` or `boundary`; no two-way arrows; no `score`.
-- [ ] Every threat has an ID, at least one STRIDE tag and exactly one rating.
+- [ ] Threat models only: every threat has an ID, at least one STRIDE tag and exactly one rating.
 - [ ] Strings are closed, and no `"…"` string contains a `"`.
 - [ ] Sensitive data is tagged, and flows crossing zones have a `protocol` or `encrypted`.
 - [ ] There is a scenario for each main journey, each step matching a flow, and suggested ones are marked.
@@ -255,8 +262,9 @@ The plugin shows errors with line numbers when the model is opened, but check be
 
 - Set `status = "draft"` and fill in `scope`, `out_of_scope` and `assumptions` from what you learnt.
 - After the model, tell the user in a few lines: what you couldn't read or had to guess, the threats you think matter
-  most, the scenarios you added (and which you suggested), and controls worth considering. Suggest they open the
-  Data flow view first, try each scenario from the scenario list, and use *Report* when it's ready.
+  most (for an architecture-only model, that threats can be added later), the scenarios you added (and which you
+  suggested), and controls worth considering. Suggest they open the Data flow view first, try each scenario from the
+  scenario list, and use *Report* when it's ready.
 - Write in British English.
 
 ## Rendering
