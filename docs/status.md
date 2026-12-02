@@ -6,9 +6,8 @@ chat; update it when something here changes.
 ## Before the next release
 
 - The `github-pages` environment allows tags `*.*.*` (set on 25 November 2026 for 0.3.1); keep that rule.
-- If a *Release* run sits in *Queued* and can't be cancelled (a GitHub fault), leave it and push the tag again:
-  `git push origin :refs/tags/X.Y.Z && git push origin X.Y.Z`. Rerunning `tools/release.sh` alone doesn't start
-  the workflow again once the tag is on GitHub.
+- If a *Release* run fails or sits in *Queued* (a GitHub fault), run `tools/release.sh retry`: it publishes the draft if
+  there is one, otherwise pushes the tag again. Running the release again alone doesn't restart the workflow.
 
 ## Released
 

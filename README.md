@@ -234,7 +234,7 @@ To try it, open the `sample vault` folder as a vault in Obsidian and turn on com
 
 To try the web app from a clone without building anything, open `web/threat-modelling.html` in your browser: `tools/release.sh` rebuilds it for each release.
 
-`tools/setup-repo.sh` sets up git and GitHub once; `tools/release.sh X.Y.Z` releases a version, with the web app page attached to the release and refreshed in `web/`.
+`tools/setup-repo.sh` sets up git and GitHub once; `tools/release.sh patch` (or `minor`, `major`, or `X.Y.Z`) releases the next version, with the web app page attached to the release and refreshed in `web/`; `tools/release.sh current` shows where releases stand, and `tools/release.sh retry` starts GitHub's side again if it fails (`--help` for more).
 
 ## Licence
 
