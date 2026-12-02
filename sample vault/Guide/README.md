@@ -9,7 +9,7 @@ An Obsidian plugin for writing threat models in your notes. You describe a syste
 It works on desktop and mobile, and it is completely local: diagrams are drawn by Obsidian's own Mermaid renderer, [Pele](https://pele.run/), so it needs Obsidian 1.15 or later.
 
 > [!NOTE]
-> **0.3.5:** the AI skill draws plain C4 architecture and data-flow models as well as threat models. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.3.5.md).
+> **0.3.5:** a tooling (chore) release, with the plugin and the web app unchanged: the AI skill draws plain C4 architecture and data-flow models as well as threat models, and the release script is easier to use. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.3.5.md).
 >
 > **0.3.3:** the Internet banking example has *Web banking* and *Mobile banking* scenarios. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.3.3.md).
 >
