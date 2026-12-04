@@ -42,7 +42,28 @@ written here, so it can be picked up in a new chat.
 
 ### Findings
 
-(none yet)
+Step 2, the new work since 0.3.6 (4 December 2026): nothing critical; no regressions found; edge cases tried
+(odd model names in New, a threat on several flows, `encrypted` with no protocol, a flow both encrypted and
+authenticated, a scenario that leaves the protected flows out).
+
+- **R1 (medium, meaning): "Protected by" can overstate.** Encryption counts against tampering (T) on its flow, so
+  step 5's T02 ("Forged payment confirmation") says *Protected by: Flow 4 is encrypted (HTTPS)*. TLS keeps a message
+  from being changed on the way, but not from being forged by whoever sends it. Options: count encryption only
+  against I, and T only when the flow is also authenticated; or word it as *On an encrypted flow (HTTPS)* rather
+  than *Protected by*. `protection.js`.
+- **R2 (low): links are read only when the page loads.** Pasting a `#example=` or `#model=` link into a tab that
+  already has the web app open changes the address and nothing else. A `hashchange` listener would open it.
+  `app.js`, `export.js`.
+- **R3 (low, keyboard): after a save closes the panel on a narrow screen, focus is left nowhere.** Move it to the
+  model's text or the diagram. `edit-panel.js` (for step 6 too).
+- **R4 (low, upkeep): the examples' group comes from a folder name** (`Step by step`, hard-coded in
+  `build-web.mjs`). Naming the group in `tools/files.json` would say it where the examples are listed.
+- **R5 (low, upkeep): `edit-panel.js` is now 422 lines**, over the 400 target, after the close-after-save logic.
+  For step 4.
+
+What looks good: the new pieces each have one job (`protection.js`, `new-model.js`); every new behaviour has a unit
+test or a browser check; nothing new reads the user's text into HTML; `#example=` only opens names that are in the
+examples list, so it can't load anything else.
 
 ## Released
 
