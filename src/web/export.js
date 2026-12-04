@@ -17,7 +17,23 @@ async function twSharedFromAddress() {
   }
 }
 
-/** Take the model out of the address once something else is shown, so a reload doesn't bring it back. */
+/**
+ * The example named in the page's address ("#example=Step 1 - Who talks to what", as the step-by-step guide links
+ * to), if there is one by that name; otherwise ''.
+ */
+function twExampleFromAddress() {
+  const m = /^#example=(.+)$/.exec(location.hash);
+  if (!m) return '';
+  let name = '';
+  try {
+    name = decodeURIComponent(m[1].replace(/\+/g, ' '));
+  } catch {
+    return '';
+  }
+  return TW_EXAMPLES.some((e) => e.name === name) ? name : '';
+}
+
+/** Take the model (or the example) out of the address once something else is shown, so a reload doesn't bring it back. */
 function twClearShared() {
-  if (location.hash.startsWith(`#${TM_SHARE_KEY}=`)) history.replaceState(null, '', location.href.replace(/#.*$/, ''));
+  if (location.hash.startsWith(`#${TM_SHARE_KEY}=`) || location.hash.startsWith('#example=')) history.replaceState(null, '', location.href.replace(/#.*$/, ''));
 }

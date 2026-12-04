@@ -1,7 +1,8 @@
-Where trust changes, and what each flow carries: zones, protocols, sensitive data and authentication. The model now raises its own findings, under the diagram, with no threats written yet. Try the **Data flow** view. The whole walk-through, with why each step adds what it does, is in [the step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md).
+Where trust changes, and what each flow carries: zones, protocols, sensitive data and authentication. The model now raises its own findings, under the diagram, with no threats written yet. Try the **Data flow** view. [Try it live in the web app](https://27escape.github.io/threat-model-obsidian/#example=Step%203%20-%20Trust%20zones%20and%20data). The whole walk-through, with why each step adds what it does, is in [the step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md).
 
 ```threat
 title = "Club bookings: step 3, trust zones and data"
+default_view = "dataflow"
 
 zone internet "Internet" { trust = "untrusted" }
 zone cloud "Cloud hosting" { trust = "restricted" }

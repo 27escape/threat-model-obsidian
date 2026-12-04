@@ -485,6 +485,18 @@ await openMenu();
 if ((await p.$$('.tw-menu-panel .tw-group:nth-child(3) .tw-item')).length) fail('the model was not deleted');
 await p.keyboard.press('Escape');
 
+// ---- a link to an example (the step-by-step guide's Try it live): #example=<its name> opens it
+{
+  const name = examples[examples.length - 1];
+  const p3 = await ctx.newPage();
+  p3.on('pageerror', (e) => problems.push(`page error (example link): ${e.message}`));
+  await p3.goto(`${pathToFileURL(path.resolve(page)).href}#example=${encodeURIComponent(name)}`);
+  await p3.waitForTimeout(800);
+  if ((await p3.textContent('.tw-menu-label')) !== name) fail(`#example= does not open the example ${name}`);
+  if (/#example=/.test(p3.url())) fail('#example= stays in the address once the example is open');
+  await p3.close();
+}
+
 // ---- a narrow screen (a phone, a tablet held upright): the panel covers the text, so saving closes it
 await p.setViewportSize({ width: 700, height: 1000 });
 await pause(300);
@@ -508,5 +520,5 @@ await p.setViewportSize({ width: 1400, height: 900 });
 
 await browser.close();
 for (const x of problems) console.log(`problem: ${x}`);
-console.log(problems.length ? `${problems.length} problem(s)` : `web app checked: the models menu, ${examples.length} examples, ${drawn} diagrams, every threat's form, a threat added, changed and deleted, a box's form, icon suggestions, an arrow, zones on the Structure view, a control and a zone added and deleted, a threat rated by CVSS, an element, flow and scenario added, a flow to a new element, undo and redo, show in text, problems, pictures, the register, a link, the report, every overlay closing three ways, help, zoom, hiding the text, saving closing the panel on a narrow screen, and a model saved, reloaded, renamed, downloaded and deleted`);
+console.log(problems.length ? `${problems.length} problem(s)` : `web app checked: the models menu, ${examples.length} examples, ${drawn} diagrams, every threat's form, a threat added, changed and deleted, a box's form, icon suggestions, an arrow, zones on the Structure view, a control and a zone added and deleted, a threat rated by CVSS, an element, flow and scenario added, a flow to a new element, undo and redo, show in text, problems, pictures, the register, a link, the report, every overlay closing three ways, help, zoom, hiding the text, saving closing the panel on a narrow screen, a link to an example, and a model saved, reloaded, renamed, downloaded and deleted`);
 process.exit(problems.length ? 1 : 0);

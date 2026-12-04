@@ -32,6 +32,8 @@ class TwApp {
     this.showCode(this.store.pref('code', true));
     const shared = await twSharedFromAddress();
     if (shared) return this.openText('shared', shared.name, shared.text);
+    const example = twExampleFromAddress(); // a link to one of the examples, such as the step-by-step guide's
+    if (example) return this.open('example', example, true);
     const last = this.store.last();
     const ok = last && (last.kind === 'mine' ? this.store.get(last.name) !== null : TW_EXAMPLES.some((e) => e.name === last.name));
     if (ok) this.open(last.kind, last.name, true);

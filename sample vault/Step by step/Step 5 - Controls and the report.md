@@ -1,7 +1,8 @@
-What is being done: controls with their status and owner, residual risk, threats closed, and the details a report needs. **Report** (in the **Tools** menu) writes it up. The whole walk-through, with why each step adds what it does, is in [the step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md).
+What is being done: controls with their status and owner, residual risk, threats closed, and the details a report needs. **Report** (in the **Tools** menu) writes it up. [Try it live in the web app](https://27escape.github.io/threat-model-obsidian/#example=Step%205%20-%20Controls%20and%20the%20report). The whole walk-through, with why each step adds what it does, is in [the step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md).
 
 ```threat
 title = "Club bookings: step 5, controls and the report"
+default_view = "dataflow"
 owner = "Club IT volunteer"
 status = "in-review"
 scope = "Booking a court online, and staff checking the day's bookings."

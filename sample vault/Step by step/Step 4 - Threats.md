@@ -1,7 +1,8 @@
-Threats, each with its STRIDE categories and a rating, on the part of the system they are about. They colour the diagrams and fill the threat register. The whole walk-through, with why each step adds what it does, is in [the step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md).
+Threats, each with its STRIDE categories and a rating, on the part of the system they are about. They colour the diagrams and fill the threat register. [Try it live in the web app](https://27escape.github.io/threat-model-obsidian/#example=Step%204%20-%20Threats). The whole walk-through, with why each step adds what it does, is in [the step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md).
 
 ```threat
 title = "Club bookings: step 4, threats"
+default_view = "dataflow"
 
 zone internet "Internet" { trust = "untrusted" }
 zone cloud "Cloud hosting" { trust = "restricted" }

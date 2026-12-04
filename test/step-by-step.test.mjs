@@ -25,3 +25,11 @@ test('the step-by-step guide: five models, each building on the last, without wa
   });
   assert.ok(fs.existsSync(new URL('../docs/step-by-step.md', import.meta.url)));
 });
+
+test("the guide's Try it live links each open one of the web app's examples", () => {
+  const doc = fs.readFileSync(new URL('../docs/step-by-step.md', import.meta.url), 'utf8');
+  const links = [...doc.matchAll(/#example=([^)\s]+)\)/g)].map((m) => decodeURIComponent(m[1]));
+  assert.equal(links.length, 5);
+  const examples = files.map((f) => f.split('/').pop().replace(/\.(md|threat)$/, ''));
+  for (const name of links) assert.ok(examples.includes(name), `no example called ${name}`);
+});

@@ -2,7 +2,7 @@
 
 A model doesn't have to start complete. Its first version can be a few lines naming who talks to what, and that is already a useful diagram. From there you add only what you need: what the parts are made of, where trust changes, what can go wrong, and what is being done about it. Stop at whichever step answers your question. Step 1 on its own is a perfectly good interaction diagram, and many models never need to go further than step 2 or 3.
 
-This guide follows one small system through five steps: a sports club where members book courts online. Each step's model is the last one with a little added, and each says why. All five are in the plugin's sample vault (*Step by step*) and in the [web app](https://27escape.github.io/threat-model-obsidian/)'s examples list, under *Step-by-step guide*, so you can open each one and try the views as you read.
+This guide follows one small system through five steps: a sports club where members book courts online. Each step's model is the last one with a little added, and each says why. All five are in the plugin's sample vault (*Step by step*) and in the [web app](https://27escape.github.io/threat-model-obsidian/)'s examples list, under *Step-by-step guide*, so you can open each one and try the views as you read. Each step below has a *Try it live* link that opens its model in the web app.
 
 | Step | What it adds | What you get |
 | --- | --- | --- |
@@ -37,6 +37,8 @@ The bar above each diagram changes what it shows, without changing the model:
 ![Step 4 in the Data flow view with the Staff check the day scenario chosen: only that journey's flows and the zones they cross](images/step-by-step/views-dataflow-scenario.png)
 
 ## Step 1: Who talks to what
+
+**[Try step 1 live in the web app →](https://27escape.github.io/threat-model-obsidian/#example=Step%201%20-%20Who%20talks%20to%20what)** Change it, switch views, and see what happens; nothing you do there is saved unless you save a copy.
 
 **What is added:** the people and things involved, and an arrow for each thing one does with another.
 
@@ -75,6 +77,8 @@ If all you need is to show who talks to what, you can stop here.
 
 ## Step 2: Structure and journeys
 
+**[Try step 2 live in the web app →](https://27escape.github.io/threat-model-obsidian/#example=Step%202%20-%20Structure%20and%20journeys)** Change it, switch views, and see what happens; nothing you do there is saved unless you save a copy.
+
 **What is added:**
 
 - Club staff, who use the same website.
@@ -91,6 +95,8 @@ The additions to step 1:
 <td valign="top">
 
 ```threat
+level = "container"
+
 person member "Member" { description = "A club member with an account" }
 person staff "Club staff"
 
@@ -133,11 +139,14 @@ scenario check "Staff check the day" {
 </table>
 
 - Things written inside `system club { … }` are part of it.
+- `level = "container"` makes the Structure view open at the Container level, inside the system.
 - A scenario lists its steps as flows; where two flows join the same pair (`site -> api`), the label says which.
 
 Try the level list: *Context* shows the club's system as one box among the people and the payment provider; *Container* opens it up. Then choose a scenario, and switch to **Sequence** to see the journey step by step.
 
 ## Step 3: Trust zones and data
+
+**[Try step 3 live in the web app →](https://27escape.github.io/threat-model-obsidian/#example=Step%203%20-%20Trust%20zones%20and%20data)** Change it, switch views, and see what happens; nothing you do there is saved unless you save a copy.
 
 **What is added:**
 
@@ -154,6 +163,8 @@ The additions to step 2 (the zones, and what changes on the parts and flows):
 <td valign="top">
 
 ```threat
+default_view = "dataflow"
+
 zone internet "Internet" { trust = "untrusted" }
 zone cloud "Cloud hosting" { trust = "restricted" }
 zone data "Data tier" { trust = "trusted" }
@@ -190,10 +201,13 @@ api -> db "Reads bookings" { protocol = "SQL" }
 
 - HTTPS counts as encrypted and HTTP as not; `encrypted = true` or `false` says so when the protocol doesn't.
 - The website is in the Internet zone because it runs in the member's browser.
+- `default_view = "dataflow"` makes the model open in the Data flow view, where zones matter most.
 
 The **Data flow** view now shows it all: 🔒 on sensitive data, 🛡️ on encrypted flows, 🔑 on the authenticated one, and a dashed arrow for the plain HTTP flow. Under the diagram (in the plugin and the web app), the model raises two **findings** without a single threat written: staff list members' names over plain HTTP across a boundary (high), and the flow saving members' details to the database doesn't say whether it is encrypted (low). Findings are prompts: each is worth a threat, a fix to the model, or both.
 
 ## Step 4: Threats
+
+**[Try step 4 live in the web app →](https://27escape.github.io/threat-model-obsidian/#example=Step%204%20-%20Threats)** Change it, switch views, and see what happens; nothing you do there is saved unless you save a copy.
 
 **What is added:** five threats, each on the part of the system it is about, with its STRIDE categories and a rating.
 
@@ -259,6 +273,8 @@ store db "Bookings database" {
 Every view now carries the threats: coloured letters and IDs on the boxes and arrows, coloured by the most serious open risk, and the **threat register** under the diagram. In **Sequence** each threat is a note at its step; in **Structure**, the **Threats** switch turns them on and off. T01 already says *Protected by: Flow 2 is authenticated*: what the model knows about a flow counts towards its threats, though it doesn't close them.
 
 ## Step 5: Controls and the report
+
+**[Try step 5 live in the web app →](https://27escape.github.io/threat-model-obsidian/#example=Step%205%20-%20Controls%20and%20the%20report)** Change it, switch views, and see what happens; nothing you do there is saved unless you save a copy.
 
 **What is added:**
 
