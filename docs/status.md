@@ -19,7 +19,7 @@ Run through on 4 December 2026 (code review step 9). Ticked: checked now. Untick
 - [x] `minAppVersion` stays 1.15.0; nothing new needs a later Obsidian.
 - [x] The sample vault has no stray changes (its `.obsidian` and `Reports/` are git-ignored; `release.sh` resets them).
 - [x] Sample vault's Welcome note links the step-by-step models.
-- [ ] Release notes: `docs/release-notes/0.4.0.md` (needed by `release.sh`); a 0.4.0 line at the top of the README's
+- [x] Release notes: `docs/release-notes/0.4.0.md` (needed by `release.sh`); a 0.4.0 line at the top of the README's
   note, the oldest line taken out (two kept, then the link to all releases).
 - [ ] In WSL: `npm ci` (ESLint is new), then `tools/release.sh 0.4.0 --dry-run` to see every step pass.
 - [ ] Try the build in the sample vault and in E2I once more: the Tools menu, Edit and the sidebar editor, Tab
