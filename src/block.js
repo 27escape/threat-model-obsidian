@@ -77,7 +77,7 @@ class TmBlock extends MarkdownRenderChild {
       this.registerDomEvent(el, 'click', (e) => this.clicked(e));
     } else {
       const report = right.createEl('button', { cls: 'tm-btn tm-report-btn', text: TM_VIEW_NAMES.report });
-      report.setAttr('aria-label', 'Open the report as a note in a new tab, ready to print or export to PDF');
+      report.setAttr('aria-label', tmNameFor(TM_VIEW_NAMES.report, 'Open the report as a note in a new tab, ready to print or export to PDF'));
       this.registerDomEvent(report, 'click', () => tmSaveReportNote(this.plugin, this.model, this.warnings, this.sourcePath));
     }
     // the diagram, with the zoom buttons floating in its top right corner (diagram-zoom.js)
@@ -190,7 +190,7 @@ class TmBlock extends MarkdownRenderChild {
     const toggle = (name, key, tip) => {
       const b = switches.createEl('button', { cls: 'tm-btn tm-small tm-toggle', text: name });
       b.toggleClass('is-active', !!this.state[key]);
-      b.setAttr('aria-label', tip);
+      b.setAttr('aria-label', tmNameFor(name, tip));
       b.setAttr('aria-pressed', String(!!this.state[key]));
       b.addEventListener('click', () => this.choose({ [key]: !this.state[key] }));
     };

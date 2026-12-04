@@ -4,7 +4,7 @@ export default async function ({ p, ctx, page, shots, pause, fail, source, pick,
   const { examples } = state;
   // ---- every overlay closes the same ways: Escape, a click outside, its close button
   const overlays = [
-    ['About', async () => p.click('.tw-tools button[aria-label^="What this page is"]'), () => dialogOpen()],
+    ['About', async () => p.click('.tw-tools button[aria-label^="About"]'), () => dialogOpen()],
     ['Help', async () => p.click('.tw-tools >> text=Help'), () => dialogOpen('.tw-help-dialog')],
     ['the Add menu', async () => p.click('.tw-dropdown > button >> text=Add'), () => p.$('.tw-dropdown-menu:not(.tw-hidden)').then(Boolean)],
     ['the Model menu', async () => p.click('.tw-dropdown > button >> text=Model'), () => p.$('.tw-dropdown-menu:not(.tw-hidden)').then(Boolean)],

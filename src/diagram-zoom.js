@@ -22,7 +22,6 @@ Object.assign(TmBlock.prototype, {
     };
     button('zoom-out', '−', 'Zoom out', () => this.zoomBy(1 / TM_ZOOM_STEP));
     this.zoomLabel = bar.createEl('button', { cls: 'tm-btn tm-small tm-zoom-label' });
-    this.zoomLabel.setAttr('aria-label', 'Show the diagram at its own size');
     this.registerDomEvent(this.zoomLabel, 'click', () => this.choose({ zoom: null }));
     button('zoom-in', '+', 'Zoom in', () => this.zoomBy(TM_ZOOM_STEP));
     button('scan', 'Fit', 'Fit the whole diagram in view', () => this.choose({ zoom: 'fit' }));
@@ -87,6 +86,10 @@ Object.assign(TmBlock.prototype, {
       box.addClass('tm-zoomed');
       box.style.setProperty('width', `${Math.round(w * z)}px`);
     }
-    if (this.zoomLabel) this.zoomLabel.setText(`${Math.round(this.zoomNow(svg) * 100)}%`);
+    if (this.zoomLabel) {
+      const pct = `${Math.round(this.zoomNow(svg) * 100)}%`;
+      this.zoomLabel.setText(pct);
+      this.zoomLabel.setAttr('aria-label', tmNameFor(pct, 'Show the diagram at its own size'));
+    }
   },
 });

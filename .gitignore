@@ -19,3 +19,6 @@ data.json
 /sample vault/**/Reports/
 /sample vault/**/* threat report.md
 /sample vault/**/* threat report [0-9]*.md
+
+# packaged skills and other archives made for upload
+*.zip

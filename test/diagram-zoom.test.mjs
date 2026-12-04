@@ -20,7 +20,7 @@ const blockWith = (svg, o = {}) => {
     chosen,
     state: { zoom: null, ...o.state },
     body: { querySelector: () => svg, clientWidth: o.width || 800, closest: () => (o.pane ? { clientHeight: o.pane } : null) },
-    zoomLabel: { text: '', setText(t) { this.text = t; } },
+    zoomLabel: { text: '', name: '', setText(t) { this.text = t; }, setAttr(k, v) { if (k === 'aria-label') this.name = v; } },
     choose: (c) => chosen.push(c),
     zoomNow: Z.zoomNow,
   };
@@ -56,6 +56,7 @@ test('a chosen zoom sizes the box; none puts the diagram back as drawn; the labe
   Z.applyZoom.call(b, svg);
   assert.equal(box.style.w, '900px');
   assert.equal(b.zoomLabel.text, '150%');
+  assert.match(b.zoomLabel.name, /^150%: /); // its spoken name starts with what it shows
   b.state.zoom = null;
   Z.applyZoom.call(b, svg);
   assert.equal(box.style.w, null);

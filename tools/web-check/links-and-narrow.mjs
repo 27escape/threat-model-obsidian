@@ -40,4 +40,16 @@ export default async function ({ p, ctx, page, shots, pause, fail, source, pick,
   if (!(await p.isVisible('.tw-panel')) || (await p.textContent('.tw-panel-head h2')) !== 'Narrow end') fail('narrow screen: a flow to a new element does not keep the new element open to fill in');
   await p.click('.tw-panel-head button');
   await p.setViewportSize({ width: 1400, height: 900 });
+
+  // the text never shuts a keyboard user in: Tab indents, Esc then Tab moves on (WCAG 2.1.2)
+  await p.setViewportSize({ width: 1400, height: 900 });
+  if (!(await p.isVisible('.tm-source-over'))) await p.click('.tw-code-button');
+  await p.click('.tm-source-over');
+  const before = await source();
+  await p.keyboard.press('Tab');
+  if ((await source()).length !== before.length + 2) fail('Tab in the text does not indent');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Tab');
+  if (await p.evaluate(() => document.activeElement && document.activeElement.matches('.tm-source-over'))) fail('Esc then Tab does not leave the text: a keyboard user is shut in');
+  await p.keyboard.press('Control+z');
 }

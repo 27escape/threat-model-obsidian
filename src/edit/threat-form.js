@@ -62,7 +62,7 @@ function tmThreatFormInto(el, o) {
   const strideBox = strideRow.createDiv({ cls: 'tm-form-stride' });
   const stride = new Set(f.stride);
   for (const l of TM_STRIDE_ORDER) {
-    const b = strideBox.createEl('button', { type: 'button', cls: `tm-form-letter tm-chip-${l}`, text: l, attr: { title: TM_STRIDE_NAMES[l], 'aria-label': TM_STRIDE_NAMES[l] } });
+    const b = strideBox.createEl('button', { type: 'button', cls: `tm-form-letter tm-chip-${l}`, text: l, attr: { title: TM_STRIDE_NAMES[l], 'aria-label': tmNameFor(l, TM_STRIDE_NAMES[l]) } });
     const show = () => {
       b.toggleClass('is-on', stride.has(l));
       b.setAttr('aria-pressed', String(stride.has(l)));

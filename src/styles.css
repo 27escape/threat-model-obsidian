@@ -65,7 +65,17 @@
   font-size: var(--font-ui-small);
   padding: var(--size-2-1) var(--size-4-2);
   height: auto;
+  min-height: 24px; /* WCAG 2.5.8: targets at least 24 by 24 */
+  min-width: 24px;
   box-shadow: none;
+}
+/* on a touch screen, bigger still, for a finger */
+@media (pointer: coarse) {
+  .tm-btn,
+  .tm-zoom .tm-btn {
+    min-height: 32px;
+    min-width: 32px;
+  }
 }
 
 .tm-btn.tm-small {
@@ -95,8 +105,8 @@
   height: auto;
 }
 
-/* the zoom buttons (diagram-zoom.js), floating in the diagram's top right corner: faint until the pointer is over
-   the diagram, always there on a touch screen */
+/* the zoom buttons (diagram-zoom.js), floating in the diagram's top right corner: quiet until the pointer is over
+   the diagram (see-through, with muted borders), but their text always readable (WCAG contrast, 4.5:1) */
 .tm-stage {
   position: relative;
 }
@@ -107,21 +117,21 @@
   z-index: 2;
   display: flex;
   gap: 4px;
-  opacity: 0.35;
-  transition: opacity 0.15s ease;
-}
-.tm-stage:hover .tm-zoom,
-.tm-zoom:focus-within {
-  opacity: 1;
-}
-@media (hover: none) {
-  .tm-zoom {
-    opacity: 0.8;
-  }
 }
 .tm-zoom .tm-btn {
   padding: 2px 6px;
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--background-primary) 75%, transparent);
+  border-color: color-mix(in srgb, var(--background-modifier-border) 50%, transparent);
+  box-shadow: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.tm-stage:hover .tm-zoom .tm-btn,
+.tm-zoom:focus-within .tm-btn,
+.tm-zoom .tm-btn:focus-visible {
+  color: var(--text-normal);
   background: var(--background-primary);
+  border-color: var(--background-modifier-border);
 }
 .tm-zoom .svg-icon {
   width: 14px;

@@ -19,9 +19,19 @@ class TwEditor {
       this.o.changed(this.ta.value);
     });
     this.ta.addEventListener('scroll', () => this.sync());
+    // Tab indents by two spaces, as the examples are indented; Esc then Tab leaves the text (as Shift+Tab always
+    // does), so a keyboard user is never shut in it (WCAG 2.1.2)
+    let leaving = false;
+    this.ta.addEventListener('blur', () => (leaving = false));
     this.ta.addEventListener('keydown', (e) => {
-      if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
-      e.preventDefault(); // two spaces, as the examples are indented; Esc then Tab leaves the editor
+      if (e.key === 'Escape') {
+        leaving = true;
+        return;
+      }
+      const wasLeaving = leaving;
+      leaving = false;
+      if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || wasLeaving) return;
+      e.preventDefault();
       document.execCommand('insertText', false, '  ');
     });
   }

@@ -10,7 +10,7 @@ Object.assign(TmBlock.prototype, {
     const b = bar.createEl('button', { cls: 'tm-btn tm-block-menu-btn' });
     b.createSpan({ text: 'Tools' });
     setIcon(b.createSpan({ cls: 'tm-block-menu-icon' }), 'chevron-down');
-    b.setAttr('aria-label', 'Edit, report, and save or share this model');
+    b.setAttr('aria-label', tmNameFor('Tools', 'Edit, report, and save or share this model'));
     this.registerDomEvent(b, 'click', (e) => this.blockMenu(e, b));
     return b;
   },

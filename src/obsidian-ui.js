@@ -3,7 +3,7 @@
 
 /** A button with an optional Lucide icon, its tooltip, and what it does. */
 function twButton(parent, text, tip, run, icon) {
-  const b = parent.createEl('button', { attr: { type: 'button', 'aria-label': tip } });
+  const b = parent.createEl('button', { attr: { type: 'button', 'aria-label': tmNameFor(text, tip) } });
   if (icon) {
     const i = b.createSpan({ cls: 'svg-icon-wrap' });
     setIcon(i, icon);

@@ -288,7 +288,7 @@ class TwApp {
 
 /** A button with an optional Lucide icon, its tooltip, and what it does. */
 function twButton(parent, text, tip, run, icon) {
-  const b = parent.createEl('button', { type: 'button', attr: { 'aria-label': tip, title: tip } });
+  const b = parent.createEl('button', { type: 'button', attr: { 'aria-label': tmNameFor(text, tip), title: tip } });
   const svg = icon && getIcon(icon);
   if (svg) b.appendChild(svg);
   if (text) b.createSpan({ text });

@@ -4,6 +4,7 @@
   "main": "ThreatModelPlugin",
   "js": [
     "src/imports.js",
+    "src/a11y.js",
     "src/lex.js",
     "src/tags.js",
     "src/icons.js",
@@ -68,6 +69,7 @@
     "out": "dist/web/index.html",
     "js": [
       "src/web/shim.js",
+      "src/a11y.js",
       "src/lex.js",
       "src/tags.js",
       "src/icons.js",

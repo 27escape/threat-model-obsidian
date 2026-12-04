@@ -1,6 +1,6 @@
 // Accessibility check of the built web app with axe-core, in a real browser: the page as it opens, with the code
 // shown, the models menu and the edit panel open, and on a narrow screen. Lists each problem axe finds (WCAG 2.1 A
-// and AA rules), with how many elements it affects; fails if there is any. Needs axe-core and Playwright:
+// and AA rules, and 2.2 AA's, such as target size), with how many elements it affects; fails if there is any. Needs axe-core and Playwright:
 //   npm install --no-save pele@1.13.0 lucide-static@1.77.0 playwright axe-core@4 && node tools/build-web.mjs && node tools/a11y-check.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +28,7 @@ const browser = await (playwright.chromium || playwright.default.chromium).launc
 const found = new Map(); // rule id: { impact, help, where: Set of states, nodes: count, examples }
 const check = async (p, where) => {
   await p.addScriptTag({ content: fs.readFileSync(axePath, 'utf8') });
-  const r = await p.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } }));
+  const r = await p.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
   for (const v of r.violations) {
     const f = found.get(v.id) || { impact: v.impact, help: v.help, where: new Set(), nodes: 0, examples: [] };
     f.where.add(where);
@@ -63,5 +63,5 @@ for (const [id, f] of list) {
   console.log(`${f.impact}: ${id}: ${f.help} (${f.nodes} element(s); ${[...f.where].join(', ')})`);
   for (const e of f.examples) console.log(`    ${e}`);
 }
-console.log(list.length ? `${list.length} accessibility problem(s)` : 'accessibility checked: no WCAG 2.1 A or AA problems axe can find, desktop and narrow, menus and panel open');
+console.log(list.length ? `${list.length} accessibility problem(s)` : 'accessibility checked: no WCAG 2.1 A or AA (or 2.2 AA) problems axe can find, desktop and narrow, menus and panel open');
 process.exit(list.length ? 1 : 0);

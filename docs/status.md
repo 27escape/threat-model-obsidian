@@ -123,6 +123,27 @@ miss would cost:
 - **T4 (low), fixed: no automated accessibility check.** `tools/a11y-check.mjs` runs axe-core over the web app (with axe-core installed); its first findings are in step 6. Not yet in the release checks: it fails until step 6 is done. An axe-core pass in `web-check.mjs` would catch missing labels and
   contrast as they creep in; it needs a dependency (with D2). Step 6 covers it by hand first.
 
+Step 6, accessibility (4 December 2026), with `tools/a11y-check.mjs` (axe-core, WCAG 2.1 A and AA and 2.2 AA, desktop
+and narrow, menus and panel open) and a keyboard walk through the page:
+
+- **A1 (serious), fixed: the model's text shut keyboard users in.** Tab indents, and *Esc then Tab* to leave was in
+  Help but never written. Now it works (web-check).
+- **A2 (serious), fixed: buttons' spoken names didn't contain their words** (50 elements: *Code*, the menu items,
+  the switches, Report, Tools, the zoom %, the STRIDE letters). `tmNameFor` (`a11y.js`) puts the words first and the
+  tip after ("Code: show the model's text"), in both builds (test).
+- **A3 (serious), fixed: too little contrast**: the zoom % and buttons (faded to 35%), the web app's line numbers,
+  and its red Delete button (4.2:1). The zoom buttons are now quiet by their see-through background and muted
+  borders, their text always readable; line numbers use the muted colour; Delete is a darker red.
+- **A4 (moderate), fixed: small targets.** The switches, Report and the zoom buttons were 21 px high; now at least
+  24 by 24 (WCAG 2.2), and 32 on a touch screen.
+- **A5 (moderate), open: the diagram can't be used from the keyboard.** A box, zone, arrow or threat ID is opened
+  only by clicking it; a keyboard user can reach the same things through the text, *Model* (zones, controls,
+  scenarios, problems) and *Add*, but not an element's or flow's form, nor a threat's from the register. Making the
+  register's rows focusable (Enter opens the threat) is small; the diagram's boxes would need Pele's SVG made
+  focusable, which is larger.
+
+`a11y-check.mjs` now finds nothing; it can join the release checks once axe-core is in a `package.json` (D2).
+
 ## Released
 
 - **Published on GitHub** (27escape/threat-model-obsidian): 0.1.0, 0.2.0, 0.2.1, 0.2.2 and 0.2.3. 0.2.0 dropped the `.flow` kind
