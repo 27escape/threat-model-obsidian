@@ -9,6 +9,41 @@ chat; update it when something here changes.
 - If a *Release* run fails or sits in *Queued* (a GitHub fault), run `tools/release.sh retry`: it publishes the draft if
   there is one, otherwise pushes the tag again. Running the release again alone doesn't restart the workflow.
 
+## Code review (before 0.4.0)
+
+Started 4 December 2026. Covers everything since 0.3.6 and the codebase as a whole. Each step ends with something
+written here, so it can be picked up in a new chat.
+
+1. **Baseline:** unit tests, `tools/check.mjs`, `tools/web-check.mjs`, `tools/dom-check.mjs`; files over 400 lines;
+   what changed since 0.3.6.
+2. **New work** (`engineering:code-review`): protected flows, the step-by-step guide and `#example=`, New's starter
+   model, the panel closing on a narrow screen, Pele's zoom buttons hidden, `release.sh`.
+3. **Security** (`engineering:code-review`, security focus): the plugin's rules (no network, no `innerHTML` with data,
+   writes only through the guarded paths, never rewriting the note being typed in), and what the web app reads from
+   outside (share links, `#example=`, opened files, browser storage, its Content-Security-Policy).
+4. **Codebase health** (`engineering:tech-debt`): file sizes, code the two builds copy rather than share, dead code,
+   `MAP.md` and `docs/architecture.md` against the code.
+5. **Test gaps** (`engineering:testing-strategy`).
+6. **Usability and accessibility** (`design:accessibility-review`): keyboard, labels, contrast, touch targets.
+7. **Triage** (`superpowers:receiving-code-review`): each finding fix now, later, or not, with the reason, below.
+8. **Fixes** in small commits, each bug with a test or a check; `superpowers:verification-before-completion`.
+9. **Release 0.4.0** after `engineering:deploy-checklist`.
+
+### Baseline (step 1, 4 December 2026)
+
+- All green at 0f91898: 149 unit tests, `check.mjs`, `web-check.mjs` (9 examples, 75 diagrams), `dom-check.mjs`
+  (45 diagrams settle after one pass). No linter in the repo.
+- Over the 400-line target (soft cap 500): `src/edit/edit-panel.js` 422, `src/styles.css` 515 (over the cap),
+  `test/views.test.mjs` 557, `tools/web-check.mjs` 524. Source in all: about 10,200 lines; tests about 3,000.
+- New since 0.3.6: protected flows (`protection.js` and its uses in model, rules, report, threat table, legend and
+  the three views), the step-by-step guide and `#example=` (`export.js`, `app.js`, `menu.js`, `build-web.mjs`),
+  New's starter (`new-model.js`), the panel closing after a save on a narrow screen (`edit-panel.js`,
+  `panel-more.js`), Pele's zoom buttons hidden (`app.css`).
+
+### Findings
+
+(none yet)
+
 ## Released
 
 - **Published on GitHub** (27escape/threat-model-obsidian): 0.1.0, 0.2.0, 0.2.1, 0.2.2 and 0.2.3. 0.2.0 dropped the `.flow` kind
