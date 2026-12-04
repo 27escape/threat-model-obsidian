@@ -256,6 +256,15 @@ and narrow, menus and panel open) and a keyboard walk through the page:
 
 Reviewed with Kevin on 25 November 2026, one by one. Held ideas want a conversation before any work.
 
+### To investigate
+
+- **Toggle comments with Ctrl+/ (Cmd+/ on a Mac)**, as most code editors do: on the line the cursor is in, or on
+  every line of a selection, add `// ` at the start, or take it away when every line already has it. In the web
+  app's text (`web/editor.js`, with the page's own undo, `history.js`, and listed in Help's shortcuts,
+  `app-keys.js`) and in the `.threat` file view (`file-view.js`). In a note, Obsidian's own Ctrl+/ comments with
+  `%%` for the whole note, not for the code block, so check what a threat block can do there before promising it.
+  Raised by Kevin on 4 December 2026, before 0.4.0.
+
 ### Held for the future
 
 1. **Filters on a busy diagram:** only threats of high risk and above, or of one STRIDE category. Scenarios, the
