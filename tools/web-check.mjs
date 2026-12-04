@@ -481,8 +481,30 @@ await p.click('dialog button.mod-warning');
 await pause();
 await openMenu();
 if ((await p.$$('.tw-menu-panel .tw-group:nth-child(3) .tw-item')).length) fail('the model was not deleted');
+await p.keyboard.press('Escape');
+
+// ---- a narrow screen (a phone, a tablet held upright): the panel covers the text, so saving closes it
+await p.setViewportSize({ width: 700, height: 1000 });
+await pause(300);
+await pick('Add', 'Element');
+await p.fill('.tw-panel .tm-form input[aria-label=Name]', 'Narrow element');
+await p.click('.tw-panel .tm-form button[type=submit]');
+await pause(300);
+if (!/container narrow_element "Narrow element"|component narrow_element "Narrow element"/.test(await source())) fail('narrow screen: the new element was not written');
+if (await p.isVisible('.tw-panel')) fail('narrow screen: saving does not close the panel');
+if (!/Added Narrow element/.test(await p.textContent('.tw-status'))) fail('narrow screen: no word of what was added');
+// a flow to a new element: that element's form stays open, its details still to fill in
+await pick('Add', 'Flow');
+await p.selectOption('.tw-panel .tm-form select[aria-label=To]', '+new');
+await p.fill('.tw-panel .tm-form input[aria-label="New element: name"]', 'Narrow end');
+await p.fill('.tw-panel .tm-form input[aria-label="What it does"]', 'Narrow flow');
+await p.click('.tw-panel .tm-form button[type=submit]');
+await pause(300);
+if (!(await p.isVisible('.tw-panel')) || (await p.textContent('.tw-panel-head h2')) !== 'Narrow end') fail('narrow screen: a flow to a new element does not keep the new element open to fill in');
+await p.click('.tw-panel-head button');
+await p.setViewportSize({ width: 1400, height: 900 });
 
 await browser.close();
 for (const x of problems) console.log(`problem: ${x}`);
-console.log(problems.length ? `${problems.length} problem(s)` : `web app checked: the models menu, ${examples.length} examples, ${drawn} diagrams, every threat's form, a threat added, changed and deleted, a box's form, icon suggestions, an arrow, zones on the Structure view, a control and a zone added and deleted, a threat rated by CVSS, an element, flow and scenario added, a flow to a new element, undo and redo, show in text, problems, pictures, the register, a link, the report, every overlay closing three ways, help, zoom, hiding the text, and a model saved, reloaded, renamed, downloaded and deleted`);
+console.log(problems.length ? `${problems.length} problem(s)` : `web app checked: the models menu, ${examples.length} examples, ${drawn} diagrams, every threat's form, a threat added, changed and deleted, a box's form, icon suggestions, an arrow, zones on the Structure view, a control and a zone added and deleted, a threat rated by CVSS, an element, flow and scenario added, a flow to a new element, undo and redo, show in text, problems, pictures, the register, a link, the report, every overlay closing three ways, help, zoom, hiding the text, saving closing the panel on a narrow screen, and a model saved, reloaded, renamed, downloaded and deleted`);
 process.exit(problems.length ? 1 : 0);

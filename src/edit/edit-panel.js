@@ -10,7 +10,9 @@ class TwEditPanel {
    * host: what the panel edits, the web page or (later) a block in Obsidian. It gives the model's text and takes a
    * new one: { text, setText(text), showInText(ref), showLine(n), opened(on) }; opened(on) is told when the panel
    * opens or closes, to make room for it. Closing with Escape is the host's to arrange. A host without showInText or
-   * showLine gets no buttons for them; one whose readOnly is a reason (text) saves nothing and says why.
+   * showLine gets no buttons for them; one whose readOnly is a reason (text) saves nothing and says why. A host whose
+   * closeAfterSave() says so (the web app on a narrow screen, where the panel covers the text) has the panel close
+   * after a change, and is told what was done with say(text).
    */
   constructor(host, parent) {
     this.host = host;
@@ -27,6 +29,7 @@ class TwEditPanel {
   }
 
   open(heading, said) {
+    if (this.closing) this.closing.said = said; // a change about to close the panel: what to tell the host
     this.heading.setText(heading);
     this.el.removeClass('tw-hidden');
     this.host.opened(true);
@@ -69,8 +72,11 @@ class TwEditPanel {
     else if (s.kind === 'problems') this.showProblems();
   }
 
-  /** Make an edit: refused, with the reason, if it fails or adds errors; otherwise the text changes and then() runs. */
-  apply(edit, then) {
+  /**
+   * Make an edit: refused, with the reason, if it fails or adds errors; otherwise the text changes and then() runs,
+   * and the panel closes if the host asks for that, unless keep (when the next form still needs filling in).
+   */
+  apply(edit, then, keep) {
     if (this.host.readOnly) return this.host.readOnly;
     let text;
     try {
@@ -82,7 +88,22 @@ class TwEditPanel {
     const after = tmBuildModel(text).errors;
     if (after.length > before) return `That would leave the model with an error (line ${after[0].line}: ${after[0].message}).`;
     if (text !== this.host.text) this.host.setText(text); // saving a form with nothing changed changes nothing
-    then();
+    if (keep || !(this.host.closeAfterSave && this.host.closeAfterSave())) {
+      then();
+      return '';
+    }
+    this.closing = { said: '' };
+    try {
+      then(); // keeps what the panel shows in step with the model, and says what was done
+    } finally {
+      const said = this.closing.said;
+      this.closing = null;
+      if (this.isOpen()) {
+        // (a change that closes the panel itself, such as a deletion, says nothing more)
+        this.close();
+        if (this.host.say) this.host.say(said || 'Saved');
+      }
+    }
     return '';
   }
 

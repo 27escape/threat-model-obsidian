@@ -98,6 +98,11 @@ class TwApp {
     this.root.toggleClass('tw-panel-open', on);
   }
 
+  /** On a narrow screen (a phone, or a tablet held upright) the panel covers the text, so a save closes it. */
+  closeAfterSave() {
+    return window.matchMedia('(max-width: 900px)').matches; // the width at which app.css stacks the page
+  }
+
   showCode(on) {
     this.codeShown = !!on;
     this.root.toggleClass('tw-no-code', !on);

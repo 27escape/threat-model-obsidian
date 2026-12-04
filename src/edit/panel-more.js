@@ -93,7 +93,8 @@ Object.assign(TwEditPanel.prototype, {
           () =>
             fresh
               ? this.showItem({ type: 'element', id: made.id }, `Added ${v.newTitle.trim()} and flow ${added.n} to it: fill in its details here`)
-              : this.showItem({ type: 'flows', ns: [added.n] }, `Added flow ${added.n}`)
+              : this.showItem({ type: 'flows', ns: [added.n] }, `Added flow ${added.n}`),
+          fresh // the new element's form stays open even where saving closes the panel: its details are still to fill in
         );
       },
       onCancel: () => this.close(),
