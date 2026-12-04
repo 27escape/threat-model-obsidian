@@ -12,9 +12,33 @@ const tmB64url = (bytes) => {
 };
 const tmFromB64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
+// the most a link's model may unpack to: as for an opened file (app-models.js), so a small crafted link can't fill memory
+const TM_SHARE_MAX = 1000000;
+
 async function tmSqueeze(bytes, how) {
   const stream = new Blob([bytes]).stream().pipeThrough(how === 'in' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  if (how === 'in') return new Uint8Array(await new Response(stream).arrayBuffer());
+  // unpacking: a piece at a time, stopping once it is too big
+  const reader = stream.getReader();
+  const parts = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > TM_SHARE_MAX) {
+      reader.cancel().catch(() => {});
+      throw new Error('the model in the link is too big');
+    }
+    parts.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) {
+    out.set(p, at);
+    at += p.length;
+  }
+  return out;
 }
 
 /** base (an address without "#") with the model, and a name for it, in it. */
@@ -29,6 +53,7 @@ async function tmReadShareLink(hash) {
   const m = new RegExp(`^#${TM_SHARE_KEY}=([zp])([A-Za-z0-9_-]+)$`).exec(hash || '');
   if (!m) return null;
   const bytes = tmFromB64url(m[2]);
+  if (bytes.length > TM_SHARE_MAX) throw new Error('the model in the link is too big');
   const json = JSON.parse(new TextDecoder().decode(m[1] === 'z' ? await tmSqueeze(bytes, 'out') : bytes));
   if (typeof json.t !== 'string') throw new Error('no model in the link');
   return { name: String(json.n || 'model'), text: json.t };

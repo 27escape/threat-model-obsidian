@@ -77,7 +77,7 @@ function twDownloadBlob(name, blob) {
 
 const twCsvCell = (v) => {
   const s = String(v === null || v === undefined ? '' : v);
-  return /[",\n\r]/.test(s) || /^[=+\-@]/.test(s) ? `"${s.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1")}"` : s;
+  return /[",\n\r]/.test(s) || /^[=+\-@\t\r]/.test(s) ? `"${s.replace(/"/g, '""').replace(/^([=+\-@\t\r])/, "'$1")}"` : s; // = + - @, a tab or CR starts a formula
 };
 
 /** One row per threat: what a spreadsheet or a ticket system needs. Cells that look like formulas are made safe. */

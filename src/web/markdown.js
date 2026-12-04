@@ -126,11 +126,11 @@ function twList(el, lines, i, opts) {
 }
 
 const twSlug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const TW_ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+const TW_ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#91': '[' }; // #91: the report's "![" made safe (report.js tmReportSafe)
 
 /** Text with its inline Markdown, added to el. */
 function twInline(el, text) {
-  const re = /(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(`([^`]+)`)|(\[\[#\^([A-Za-z0-9-]+)\\?\|([^\]]+)\]\])|(\[([^\]]+)\]\(([^)\s]+)\))|(<span class="(tm-[A-Za-z0-9 _-]+)">(.*?)<\/span>)|(&(nbsp|amp|lt|gt|quot|#39);)/g;
+  const re = /(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(`([^`]+)`)|(\[\[#\^([A-Za-z0-9-]+)\\?\|([^\]]+)\]\])|(\[([^\]]+)\]\(([^)\s]+)\))|(<span class="(tm-[A-Za-z0-9 _-]+)">(.*?)<\/span>)|(&(nbsp|amp|lt|gt|quot|#39|#91);)/g;
   let at = 0;
   let m;
   while ((m = re.exec(text))) {

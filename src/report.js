@@ -124,7 +124,41 @@ function tmCoverageGaps(model) {
   return out;
 }
 
+/**
+ * The model with its text made safe to put in a note: "<" written as "&lt;" and "![" as "!&#91;", so a model from
+ * someone else can't make the saved report show HTML or load an image from the internet when it is opened (Obsidian
+ * shows both in notes). Ordinary links stay links. The copy keeps the model's shape, shared objects included.
+ */
+function tmReportSafe(model) {
+  const seen = new Map();
+  const safe = (v) => {
+    if (typeof v === 'string') return v.replace(/</g, '&lt;').replace(/!\[/g, '!&#91;');
+    if (!v || typeof v !== 'object') return v;
+    if (seen.has(v)) return seen.get(v);
+    if (v instanceof Map) {
+      const m = new Map();
+      seen.set(v, m);
+      for (const [k, x] of v) m.set(k, safe(x));
+      return m;
+    }
+    if (v instanceof Set) {
+      const s = new Set();
+      seen.set(v, s);
+      for (const x of v) s.add(safe(x));
+      return s;
+    }
+    const out = Array.isArray(v) ? [] : {};
+    seen.set(v, out);
+    for (const k of Object.keys(v)) out[k] = safe(v[k]);
+    return out;
+  };
+  return safe(model);
+}
+
 function tmReport(model, warnings = [], opts = {}) {
+  const asWritten = model; // for the note's properties, which Obsidian shows as plain text
+  model = tmReportSafe(model);
+  warnings = tmReportSafe(warnings);
   const L = [];
   const el = new Map(model.elements.map((e) => [e.id, e]));
   const name = (id) => (el.get(id) ? el.get(id).title : id);
@@ -137,7 +171,7 @@ function tmReport(model, warnings = [], opts = {}) {
 
   // the summary for readers in a hurry, then the numbers
   const link = (t) => tmThreatIds([t], anchors);
-  if (opts.properties) L.unshift(...tmReportProperties(model, { date: opts.date, source: opts.source }), '');
+  if (opts.properties) L.unshift(...tmReportProperties(asWritten, { date: opts.date, source: opts.source }), '');
   L.push(...tmExecutiveSummary(model, link, { date: opts.date }));
   const open = model.threats.filter((t) => t.status === 'open');
   // out of or into a zone first, then those that stay inside a zone (between the zones within it)

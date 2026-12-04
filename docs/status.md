@@ -74,15 +74,15 @@ builds elements, links only to http(s) or the page itself, and passes through no
 stored data and links are parsed inside try/catch; `#example=` opens only names in the examples list; opened files
 are capped at 1 MB; downloaded file names are cleaned.
 
-- **S1 (medium): a saved report can make Obsidian load something from the internet.** The report puts the model's
+- **S1 (medium), fixed: a saved report could make Obsidian load something from the internet.** The report now writes `<` as `&lt;` and `![` as `!&#91;` in the model's text (`tmReportSafe`); links stay links, the note's properties stay as written (test). The report puts the model's
   text into Markdown as it is, and Obsidian shows HTML and images in notes. A model from someone else (a shared
   link, or text pasted into a note) with `<img src="https://…">` or `![](https://…)` in a threat's title would load
   that address each time the report is opened: a tracking image, breaking the plugin's local-only promise without
   the user knowing. Fix: in the report, show `<` as text and turn `![` into `!\[`, keeping ordinary links.
   `report.js` and what it calls.
-- **S2 (low): a share link has no size limit once unpacked.** A small, crafted link can expand to hundreds of
+- **S2 (low), fixed: a share link had no size limit once unpacked.** It now stops at 1 MB, reading a piece at a time (test). A small, crafted link can expand to hundreds of
   megabytes and freeze the tab. Fix: stop at 1 MB, as for an opened file. `share-link.js`.
-- **S3 (low): the CSV's formula guard misses a leading tab or carriage return** (the OWASP list is `= + - @`, tab and
+- **S3 (low), fixed: the CSV's formula guard missed a leading tab or carriage return** (test). (the OWASP list is `= + - @`, tab and
   CR). Fix: add them. `export-files.js`.
 - **S4 (low): the release and Pages workflows install Pele and Lucide by exact version with no lockfile.** npm doesn't
   let a published version change, so the risk is small; a `package-lock.json` with `npm ci` would also check each
