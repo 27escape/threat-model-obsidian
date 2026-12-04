@@ -282,6 +282,9 @@ The plugin and web app are at https://github.com/27escape/threat-model-obsidian.
 
 ## Example
 
+For a model drawn from a photo (what was read, the questions asked, the model and the summary), read
+`examples/from-a-picture.md` beside this file.
+
 From the description "Customers sign in to our web app through an auth gateway in our DMZ, which checks passwords
 with Auth0 and keeps sessions in Redis":
 
