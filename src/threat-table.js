@@ -74,23 +74,6 @@ function tmThreatTableInto(el, threats, model = null) {
   }
 }
 
-/** The same table as Markdown, for a saved report. */
-function tmThreatTableMarkdown(threats, model = null) {
-  return tmTable(
-    ['ID', 'STRIDE', 'Risk', 'Rating', 'Status', 'Threat', 'Applies to', 'Mitigation and controls'],
-    threats.map((t) => [
-      t.id || '—',
-      tmStrideChipsHtml(t),
-      tmCap(t.risk) + (t.residual && t.residual !== t.risk ? ` → ${tmCap(t.residual)}` : ''),
-      tmRatingText(t),
-      tmCap(t.status) + (tmControlProgress(model, t) ? ` · ${tmControlProgress(model, t)}` : ''),
-      t.title,
-      t.where,
-      [t.mitigation, ...(model ? tmControlLines(model, t) : []), ...tmThreatProtection(model, t).map((x) => `Protected by: ${x}`)].filter(Boolean).join('; '),
-    ])
-  );
-}
-
 /** The findings from the model's own facts (rules.js), under the table: a heading that opens and closes them. */
 function tmFindingsInto(el, findings) {
   el.empty();

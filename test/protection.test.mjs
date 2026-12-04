@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const { tmBuildModel, tmThreatProtection, tmCoverageGaps, tmDataflow, tmStructure, tmSequence, tmReport, tmThreatTableMarkdown } = load([
-  'tmBuildModel', 'tmThreatProtection', 'tmCoverageGaps', 'tmDataflow', 'tmStructure', 'tmSequence', 'tmReport', 'tmThreatTableMarkdown',
+const { tmBuildModel, tmThreatProtection, tmCoverageGaps, tmDataflow, tmStructure, tmSequence, tmReport } = load([
+  'tmBuildModel', 'tmThreatProtection', 'tmCoverageGaps', 'tmDataflow', 'tmStructure', 'tmSequence', 'tmReport',
 ]);
 
 const MODEL = `title = "P"
@@ -37,7 +37,7 @@ test("a threat on a protected flow says what protects it, when that meets the th
   assert.deepEqual(by('T1'), ['Flow 1 is encrypted (HTTPS)']);
   assert.deepEqual(by('T2'), ['Flow 1 is authenticated']);
   assert.deepEqual(by('T3'), []); // denial of service: neither helps
-  assert.match(tmThreatTableMarkdown(model.threats, model).join('\n'), /Protected by: Flow 1 is encrypted \(HTTPS\)/);
+  assert.match(tmReport(model), /- Protected by: Flow 1 is encrypted \(HTTPS\)/);
   assert.match(tmReport(model), /- Protected by: Flow 1 is authenticated/);
 });
 

@@ -93,12 +93,12 @@ and only two unused names. Scored (impact + risk) × (6 − effort), highest fir
 
 | # | Debt | Impact | Risk | Effort | Score |
 | --- | --- | --- | --- | --- | --- |
-| D1 | `docs/architecture.md` is behind: it never names 20 source files (among them `protection.js`, `block-menu.js`, `diagram-zoom.js`, `export-files.js`, `new-model.js`, `panel-zones-controls.js`, the web app's CSS) and names `web/threat-form.js`, now `edit/threat-form.js` | 3 | 3 | 2 | 24 |
+| D1 (fixed) | `docs/architecture.md` was behind: it never names 20 source files (among them `protection.js`, `block-menu.js`, `diagram-zoom.js`, `export-files.js`, `new-model.js`, `panel-zones-controls.js`, the web app's CSS) and names `web/threat-form.js`, now `edit/threat-form.js` | 3 | 3 | 2 | 24 |
 | D2 | Pele's and Lucide's versions are written in eight places (both workflows, `release.sh`, `build-web.mjs` twice, `web-check.mjs`, the README, `CLAUDE.md`); one `package.json` with `npm ci` would hold them once, with a lockfile (also S4). Lucide is at 1.87.0, the app uses 1.77.0 | 3 | 3 | 2 | 24 |
-| D3 | Dead code: `TM_STRIDE_COLOURS` (`tags.js`) is never used; `tmThreatTableMarkdown` (`threat-table.js`) only by tests | 1 | 1 | 1 | 10 |
+| D3 (fixed) | Dead code: `tmThreatTableMarkdown` (`threat-table.js`) was used only by tests, and is gone (`TM_STRIDE_COLOURS` is used, by `tools/doc-images.mjs`) | 1 | 1 | 1 | 10 |
 | D4 | `src/styles.css` is 515 lines, over the 500 cap: the diagram colours (STRIDE, risk, zones, the key) could be a file of their own | 2 | 1 | 2 | 12 |
 | D5 | `test/views.test.mjs` (557) and `tools/web-check.mjs` (524, and growing with each check) are over the cap: split by view, and by part of the app | 2 | 1 | 2 | 12 |
-| D6 | `CLAUDE.md` doesn't say an example in `tools/files.json` can be `{ file, group }` | 1 | 1 | 1 | 10 |
+| D6 (fixed) | `CLAUDE.md` didn't say an example in `tools/files.json` can be `{ file, group }` | 1 | 1 | 1 | 10 |
 | D7 | No linter: unused variables and the like are found only by reading. Small, but it would need a `package.json` (see D2) | 2 | 2 | 3 | 12 |
 
 Suggested order: D1 and D3 and D6 now (documentation and deletions, no behaviour change); D2 with S4 after the

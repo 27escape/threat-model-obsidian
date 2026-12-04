@@ -2,14 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const { tmBuildModel, tmStructure, tmDataflow, tmSequence, tmReport, tmControlProgress, tmThreatTableMarkdown } = load([
+const { tmBuildModel, tmStructure, tmDataflow, tmSequence, tmReport, tmControlProgress } = load([
   'tmBuildModel',
   'tmStructure',
   'tmDataflow',
   'tmSequence',
   'tmReport',
   'tmControlProgress',
-  'tmThreatTableMarkdown',
 ]);
 
 const SRC = `
@@ -40,7 +39,6 @@ test('an open threat’s control progress', () => {
   const t = Object.fromEntries(m.threats.map((x) => [x.id, x]));
   assert.equal(tmControlProgress(m, t.T3), '1 of 2 controls in place');
   assert.equal(tmControlProgress(m, t.T1), ''); // closed
-  assert.match(tmThreatTableMarkdown([t.T3], m).join('\n'), /\| Open · 1 of 2 controls in place \|/);
   const one = tmBuildModel('threat T1 "x" #S\ncontrol C1 "y" { covers = T1 }').model;
   assert.equal(tmControlProgress(one, one.threats[0]), 'its control is planned');
 });
