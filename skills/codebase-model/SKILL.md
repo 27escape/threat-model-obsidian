@@ -1,6 +1,6 @@
 ---
 name: codebase-model
-description: Draft architecture (C4) or threat models of a code base for the Obsidian Threat Modelling plugin, as a small set of linked models read from the code. Use to map, understand or threat-model a repository.
+description: Draft architecture (C4) or threat models of a code base for the Obsidian Threat Modelling plugin, as linked models read from the code. Use to map, understand, analyse or threat-model a repository, including an unfamiliar one.
 ---
 
 # Modelling a code base
@@ -14,6 +14,36 @@ is delivered; this skill covers getting from code to models. If that skill isn't
 flows, threats, controls and scenarios as below, and let the plugin's errors and warnings correct the rest.
 
 Every model is a **draft for a person to check**: some facts can't be read from code at all.
+
+## First, a quick scan (when asked with little detail)
+
+Asked only to "analyse this codebase", "map this repo", "what is this code base" or the like, with no scope, don't
+start the workflow. Scout first, read-only and quick (a few minutes; manifests, file names and searches, not
+source), then hand the person a prompt to start the real work with. Asked with detail (a scope, files to read,
+where the models go), skip this and start at step 1.
+
+1. **Shape:** top-level folders; languages by file count; roughly how big; one application, a monorepo or a library.
+2. **What it is:** package manifests and the frameworks in them (a React front end, a FastAPI service, an Obsidian
+   plugin, a CLI).
+3. **What is deployed:** Dockerfiles, compose files, Kubernetes, Terraform or other infrastructure code, app
+   manifests. Each is a candidate model.
+4. **How it ships:** CI workflows, release and deploy scripts.
+5. **What it says about itself:** README, architecture documents, decision records, `CLAUDE.md` or `AGENTS.md`,
+   security policies, existing diagrams or threat models.
+6. **Signals:** searches, not reading, for environment variable names, sign-in and token libraries, HTTP clients,
+   database drivers, cloud and payment SDKs.
+
+Then reply with:
+
+- **What it is**, in two or three sentences: what it does, what it deploys as, how good its own documents are.
+- **A proposed set of models**, one line each, with the question each answers.
+- **The questions you can already see** you will need to ask (is it public; what is in scope; how it is deployed).
+- **A prompt to start with**, in a code block, ready to edit and send: use this skill on the repository (and branch);
+  architecture or threats; the parts in scope; the files to read first, in order; where the models go (asking first
+  if the code may be a client's or an employer's); British English; ask the scope questions and play the plan back
+  before writing; nothing committed until the person has seen it; note what this skill got wrong or didn't cover.
+
+Stop there: the person edits the prompt and sends it, and step 1 starts from it.
 
 ## The workflow
 
