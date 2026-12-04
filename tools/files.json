@@ -134,7 +134,12 @@
       "sample vault/Examples/Newsletter sign-up.md",
       "sample vault/Examples/Customer portal sign-in.md",
       "sample vault/Examples/Online shop.threat",
-      "sample vault/Examples/Internet banking.md"
+      "sample vault/Examples/Internet banking.md",
+      "sample vault/Step by step/Step 1 - Who talks to what.md",
+      "sample vault/Step by step/Step 2 - Structure and journeys.md",
+      "sample vault/Step by step/Step 3 - Trust zones and data.md",
+      "sample vault/Step by step/Step 4 - Threats.md",
+      "sample vault/Step by step/Step 5 - Controls and the report.md"
     ]
   }
 }

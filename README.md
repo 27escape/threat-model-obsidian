@@ -4,6 +4,8 @@
 
 An Obsidian plugin for writing threat models in your notes. You describe a system in a `threat` code block: its people, systems, containers and data stores, the trust zones they run in, the data that flows between them, and the threats to each part. The plugin draws the model three ways, lets you change it by clicking its diagram, writes a report of it as a note when you ask, and checks it as you write.
 
+**New to threat modelling, or to this plugin?** [The step-by-step guide](docs/step-by-step.md) builds one model in five steps, from a sketch of who talks to what to a finished threat model with its report, and shows what each of the three views is for.
+
 It works on desktop and mobile, and it is completely local: diagrams are drawn by Obsidian's own Mermaid renderer, [Pele](https://pele.run/), so it needs Obsidian 1.15 or later.
 
 > [!NOTE]
@@ -81,7 +83,7 @@ api -> db "Reads the account" { data = ["Password hash #secret"] }
 ```
 ````
 
-The whole language is described in [docs/language.md](docs/language.md). In short:
+The whole language is described in [docs/language.md](docs/language.md); [the step-by-step guide](docs/step-by-step.md) introduces it a step at a time. In short:
 
 - **Elements**: `person`, `external`, `system`, `container`, `component`, `store` and `queue`. Containers and components can be nested inside a system, as in C4.
 - **Zones** are trust boundaries. Put an element in one by nesting it inside the zone, or with `zone = …`.
@@ -216,7 +218,7 @@ npm install --no-save pele && node tools/render-check.mjs   # draws every sample
 npm install --no-save pele playwright && node tools/dom-check.mjs   # colours them twice in a browser: the second pass must change nothing (optional)
 ```
 
-To try it, open the `sample vault` folder as a vault in Obsidian and turn on community plugins. Its *Guide* folder has this README and the language reference as notes. To use it in another vault, copy the three files from `dist/threat-model/` into that vault's `.obsidian/plugins/threat-model/` folder.
+To try it, open the `sample vault` folder as a vault in Obsidian and turn on community plugins. Its *Guide* folder has this README and the language reference as notes, and *Step by step* has the five models from [the step-by-step guide](docs/step-by-step.md). To use it in another vault, copy the three files from `dist/threat-model/` into that vault's `.obsidian/plugins/threat-model/` folder.
 
 To try the web app from a clone without building anything, open `web/threat-modelling.html` in your browser: `tools/release.sh` rebuilds it for each release.
 

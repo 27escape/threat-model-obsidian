@@ -121,6 +121,12 @@ class TwMenu {
     if (!names.length) this.mineList.createEl('li', { cls: 'tw-empty', text: 'None yet. Start a new one, open a file, or save a copy of an example.' });
     for (const n of names) item(this.mineList, 'mine', n);
     this.exampleList.empty();
-    for (const e of TW_EXAMPLES) item(this.exampleList, 'example', e.name);
+    let group = '';
+    for (const e of TW_EXAMPLES) {
+      // a heading where a group starts: the step-by-step guide's models, in order, after the other examples
+      if (e.group && e.group !== group) this.exampleList.createEl('li', { cls: 'tw-subhead', text: e.group });
+      group = e.group || '';
+      item(this.exampleList, 'example', e.name);
+    }
   }
 }

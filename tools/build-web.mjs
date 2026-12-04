@@ -37,7 +37,9 @@ const examples = o.examples.map((f) => {
   const m = /^(`{3,}|~{3,})threat[ \t]*\n([\s\S]*?)^\1[ \t]*$/m.exec(text);
   const body = f.endsWith('.threat') ? text : m && m[2];
   if (!body) throw new Error(`${f} has no threat block`);
-  return { name: path.basename(f).replace(/\.(md|threat)$/, ''), text: body };
+  // the step-by-step guide's models are grouped under a heading of their own in the examples list (menu.js)
+  const group = path.basename(path.dirname(f)) === 'Step by step' ? 'Step-by-step guide' : '';
+  return { name: path.basename(f).replace(/\.(md|threat)$/, ''), text: body, group };
 });
 
 // the language reference, for Help: without its pictures (the page loads nothing) and with links to other docs made absolute
