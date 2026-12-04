@@ -392,8 +392,14 @@ webapp -> gateway "POST /login" #auth {
 | --- | --- |
 | `label` | The flow's label, if not given after the arrow (`operation` also works, as in `.flow`) |
 | `protocol` | For example `"HTTPS"` or `"OIDC"` (`technology` also works) |
-| `encrypted` | `true` or `false`. Without it, the protocol decides: HTTPS, TLS, SSH, OIDC and the like are encrypted; HTTP, FTP, Telnet and the like aren't; anything else isn't known. An unencrypted flow is drawn dashed. |
-| `authenticated` | `true` or `false`; not known unless written |
+| `encrypted` | `true` or `false`. Without it, the protocol decides: HTTPS, TLS, SSH, OIDC and the like are encrypted; HTTP, FTP, Telnet and the like aren't; anything else isn't known. An unencrypted flow is drawn dashed, an encrypted one marked 🛡️. If it disagrees with the protocol (`encrypted = true` on HTTP, or `false` on HTTPS), you get a warning. |
+| `authenticated` | `true` or `false`; not known unless written. An authenticated flow is marked 🔑. |
+
+**What protection does.** An encrypted flow counts against tampering (T) and information disclosure (I) on the way, an authenticated one against spoofing (S). It closes no threat (that takes a mitigation, a control or a status), but:
+
+- a threat on that flow with one of those categories says what protects it, as *Protected by: Flow 2 is encrypted (HTTPS)*, under its mitigation and controls in the threat register and the report;
+- the report's *STRIDE categories not yet considered* counts tampering and information disclosure as considered for an encrypted flow, and spoofing for a process whose flows in from other zones are all authenticated;
+- the diagrams mark the flow: 🛡️ encrypted, 🔑 authenticated (with *Default icons* on), explained in the key under the diagram.
 | `data` | What is sent: a string or a list of strings; hashtags classify each item |
 | `description` | Shown in the report |
 
@@ -573,7 +579,7 @@ Every other tag is yours, such as `#third-party`, `#legacy` or `#payments`.
 | --- | --- | --- | --- |
 | **Structure** | Mermaid flowchart in C4 style | systems and containers | The level list switches between *Context* (people, systems and external systems), *Container* (inside each system) and *Component* (everything). Flows are shown between the elements visible at that level. Zones are drawn as dotted boxes within each level, unless the *Zones* switch is off. With the *Threats* switch on (the default), boxes and arrows carry the coloured STRIDE letters and their threat IDs, and are outlined or coloured by their most serious open threat; threats on hidden elements, and on flows hidden inside a box, show on that box. The list offers only the levels that show something different: *Container* when a system has something inside it, *Component* when a container does; with nothing nested there is no level list. |
 | **Sequence** | Mermaid sequence diagram | zones | A list chooses the scenario. Threats are notes: a flow's across that flow, an element's across the step where it first takes part, headed with its name. Each STRIDE letter is in a box of its own colour, the risk of an open threat louder as it rises (italic, bold, underlined, then capitals) and coloured, and a tint behind the note that strengthens with the risk. |
-| **Data flow** | Mermaid flowchart | zones (trust boundaries) | External entities are grey boxes, processes blue circles and stores red cylinders. Flows are numbered, with STRIDE letters (each in its coloured box) and threat IDs, and coloured by their most serious open risk. Sensitive data has a padlock (🔒) and an untrusted zone a warning shield, unless *Default icons* is off. |
+| **Data flow** | Mermaid flowchart | zones (trust boundaries) | External entities are grey boxes, processes blue circles and stores red cylinders. Flows are numbered, with STRIDE letters (each in its coloured box) and threat IDs, and coloured by their most serious open risk. Sensitive data has a padlock (🔒), an encrypted flow 🛡️, an authenticated flow 🔑, and an untrusted zone a warning shield, unless *Default icons* is off. |
 | **Report ↗** | A new note, opened in a new tab | — | Not a view: a summary (top risks and what needs doing), scope and method, the threat register, controls, an action plan by owner, findings from the model, a risk matrix, the diagrams, flows crossing zones, sensitive data crossing zones, gaps in STRIDE coverage, elements and flows, saved as a note ready to print or export to PDF. |
 
 Under each diagram is its threat register: the threats it shows (threats about the whole model are in every one), then a key to its colours. The threat IDs on boxes and arrows match the register's first column, so each mark on the diagram can be looked up (hover over an ID to see its threat; click it to fade everything the threat doesn't apply to and bring its row in the register into view, and click again to clear); a threat's rating follows its ID in brackets: `T01 (4×5)` for likelihood × impact, `T04 (6.1)` for a CVSS score. They are listed most serious first, at most four to a box or arrow (then "+2" and so on), and an open threat's ID gets louder as its risk rises, as the risk word does in the Sequence view (italic, bold, underlined) and in its risk colour; closed threats' IDs are plain. The *Compact* switch shortens labels (no descriptions or data; a flow's number in the Data flow view) and leaves the detail to the table.
@@ -613,6 +619,7 @@ These are shown as warnings under the diagram (unless the *Show warnings* settin
 - a `status` that isn't `open`, `mitigated`, `accepted` or `transferred` (on a control: `planned`, `implemented` or `verified`)
 - a control that covers no threat
 - `encrypted` or `authenticated` set to something other than `true` or `false`
+- `encrypted = true` on a protocol that isn't encrypted (HTTP, FTP …), or `encrypted = false` on one that is (HTTPS, TLS …)
 - a `default_view`, `level` or `status` that isn't one of the allowed values, or a `scenario` that names no scenario
 
 ## Grammar

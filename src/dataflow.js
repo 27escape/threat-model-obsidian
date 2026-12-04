@@ -52,9 +52,10 @@ function tmDataflow(model, opts = {}) {
   if (!nodes.length) lines.push('  empty["Nothing to show yet: add elements and flows"]');
 
   model.flows.forEach((f, i) => {
+    const guard = marks ? tmProtectionMarks(f) : ''; // 🛡️ encrypted, 🔑 authenticated (protection.js)
     const parts = compact
-      ? [`(${f.n})`]
-      : [`(${f.n}) ${tmMmText(tmClip(f.label, 60))}`.trim()];
+      ? [`(${f.n})${guard ? ` ${guard}` : ''}`]
+      : [`(${f.n}) ${guard ? `${guard} ` : ''}${tmMmText(tmClip(f.label, 60))}`.trim()];
     const datum = (d) => (marks && tmIsSensitive(d.tags) ? `${TM_SENSITIVE_MARK} ` : '') + d.text;
     if (f.data.length && !compact) parts.push(tmMmText(tmClip(f.data.map(datum).join(', '), 80)));
     const badge = tmThreatMarks(f.threats);

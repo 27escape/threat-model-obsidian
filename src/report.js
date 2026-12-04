@@ -70,7 +70,7 @@ const tmThreatIds = (threats, anchors) =>
 
 /** One threat in the register: a list item ending in its block ID, with where it applies and its mitigation under it. */
 /** A threat's entry in the register; brief (for a closed threat) leaves out where it applies and its CVSS details. */
-function tmRegisterItem(t, anchor, controls = [], brief = false) {
+function tmRegisterItem(t, anchor, controls = [], brief = false, guard = []) {
   const head = [`**${t.id || '—'}**`];
   if (t.stride.length) head.push(tmStrideChipsHtml(t));
   const risk = t.risk ? tmCap(t.risk) + (t.residual && t.residual !== t.risk ? ` → ${tmCap(t.residual)} after controls` : '') : '';
@@ -85,13 +85,17 @@ function tmRegisterItem(t, anchor, controls = [], brief = false) {
   }
   if (t.mitigation) lines.push(`    - Mitigation: ${t.mitigation}`);
   if (controls.length) lines.push(`    - Controls: ${controls.join('; ')}`);
+  if (guard.length) lines.push(`    - Protected by: ${guard.join('; ')}`); // the flow's own encryption or authentication (protection.js)
   if (t.owner) lines.push(`    - Owner: ${t.owner}`);
   if (t.description && !brief) lines.push(`    - ${t.description.replace(/\s*\n\s*/g, ' ')}`);
   return lines;
 }
 
 /** Parts of the model whose threats leave STRIDE categories out: stores, external entities, flows that cross a zone
- *  boundary, and processes that receive one. [{ what, kind, missing }] */
+ *  boundary, and processes that receive one. A flow's own protection counts as considering what it covers (an
+ *  encrypted flow: tampering and information disclosure; a process whose flows in from other zones are all
+ *  authenticated: spoofing; protection.js).
+ *  [{ what, kind, missing, protectedBy }] */
 function tmCoverageGaps(model) {
   const out = [];
   const byId = new Map(model.elements.map((e) => [e.id, e]));
@@ -104,14 +108,18 @@ function tmCoverageGaps(model) {
   for (const e of model.elements) {
     if (e.children.length && !used.has(e.id)) continue; // a box around other elements
     if (e.role === 'process' && !crossingInto.has(e.id)) continue;
-    const m = missing(e.threats, TM_STRIDE_PER[e.role]);
+    // a process whose flows in from another zone are all authenticated has considered spoofing
+    const inbound = model.flows.filter((f) => f.crosses && f.to === e.id);
+    const authed = e.role === 'process' && inbound.length && inbound.every((f) => f.authenticated === true);
+    const m = missing(e.threats, TM_STRIDE_PER[e.role]).filter((l) => !(authed && l === 'S'));
     if (m.length) out.push({ what: e.title, kind: e.role === 'external' ? 'external entity' : e.role === 'store' ? 'data store' : 'process', missing: m });
   }
   for (const f of model.flows.filter((x) => x.crosses)) {
-    const m = missing(f.threats, TM_STRIDE_PER.flow);
+    const covered = tmProtectedStride(f);
+    const m = missing(f.threats, TM_STRIDE_PER.flow).filter((l) => !covered.includes(l));
     const a = byId.get(f.from);
     const b = byId.get(f.to);
-    if (m.length) out.push({ what: `(${f.n}) ${a ? a.title : f.from} → ${b ? b.title : f.to}`, kind: 'flow across a boundary', missing: m });
+    if (m.length) out.push({ what: `(${f.n}) ${a ? a.title : f.from} → ${b ? b.title : f.to}`, kind: 'flow across a boundary', missing: m, protectedBy: tmFlowProtection(f).map((p) => p.text).join(' and ') });
   }
   return out;
 }
@@ -156,7 +164,7 @@ function tmReport(model, warnings = [], opts = {}) {
   if (!register.length) L.push('No threats recorded yet.', '');
   const item = (t, brief) => {
     const cs = t.controls.map((id) => model.controls.find((c) => c.id === id)).filter(Boolean);
-    return tmRegisterItem(t, anchors.get(tmThreatKey(t)), cs.map((c) => `${controlLink(c.id)} ${c.title} (${c.status})`), brief);
+    return tmRegisterItem(t, anchors.get(tmThreatKey(t)), cs.map((c) => `${controlLink(c.id)} ${c.title} (${c.status})`), brief, tmThreatProtection(model, t));
   };
   // open threats in full; closed ones (mitigated, accepted, transferred) briefly, with how they were closed
   const openOnes = register.filter((t) => t.status === 'open');
@@ -219,10 +227,10 @@ function tmReport(model, warnings = [], opts = {}) {
   L.push('## STRIDE categories not yet considered', '');
   if (!gaps.length) L.push('Every data store, external entity and boundary-crossing flow has threats for its usual STRIDE categories.', '');
   else {
-    L.push('The usual STRIDE categories for each part of a data-flow diagram that no recorded threat covers yet:');
+    L.push('The usual STRIDE categories for each part of a data-flow diagram that no recorded threat covers yet (an encrypted flow counts as considered for tampering and information disclosure, and a process whose flows in from other zones are all authenticated for spoofing):');
     L.push(`${TM_STRIDE_ORDER.map((l) => `${tmChipHtml(l)} ${TM_STRIDE_NAMES[l].toLowerCase()}`).join(', ')}.`, '');
   }
-  L.push(...tmTable(['Part', 'Kind', 'Not yet considered'], gaps.map((g) => [g.what, g.kind, g.missing.map(tmChipHtml).join(' ')])));
+  L.push(...tmTable(['Part', 'Kind', 'Not yet considered'], gaps.map((g) => [g.what + (g.protectedBy ? ` (${g.protectedBy})` : ''), g.kind, g.missing.map(tmChipHtml).join(' ')])));
 
   // elements
   L.push('## Elements', '');

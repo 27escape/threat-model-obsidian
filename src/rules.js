@@ -32,6 +32,17 @@ function tmFlowEncrypted(stated, protocol) {
 }
 
 /**
+ * When encrypted = true or false says the opposite of the protocol (encrypted = true on HTTP, or false on HTTPS),
+ * say so through warn(message): encrypted still counts as written, but one of the two is likely wrong.
+ */
+function tmEncryptedClash(stated, protocol, warn) {
+  const p = String(protocol || '').trim();
+  if (stated === null || !p) return;
+  if (stated === true && TM_PLAIN.test(p)) warn(`encrypted = true, but ${p} isn't encrypted: use an encrypted protocol (such as HTTPS or TLS), or encrypted = false`);
+  if (stated === false && TM_ENCRYPTING.test(p) && !TM_PLAIN.test(p)) warn(`encrypted = false, but ${p} is encrypted: correct the protocol, or leave encrypted out`);
+}
+
+/**
  * What the rules find: [{ rule, risk, message, flow }] (flow: its number), most serious first.
  * A crossing between zones that are both inside another (us-west-1 to us-west-2, inside AWS) is rated a step lower than
  * one that goes out of or into a zone altogether, and says which zone it stays inside.

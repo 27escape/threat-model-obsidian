@@ -111,13 +111,15 @@ function tmBuildModel(src) {
     const a = elById.get(f.from);
     const b = elById.get(f.to);
     const protocol = tmValText(f.attrs.protocol || f.attrs.technology);
+    const said = tmYesNo(f.attrs.encrypted, 'encrypted', warn);
+    tmEncryptedClash(said, protocol, (m) => warn(f.attrs.encrypted.line, `flow ${f.from} -> ${f.to}: ${m}`));
     return {
       n: i + 1,
       from: f.from,
       to: f.to,
       label,
       protocol,
-      encrypted: tmFlowEncrypted(tmYesNo(f.attrs.encrypted, 'encrypted', warn), protocol),
+      encrypted: tmFlowEncrypted(said, protocol),
       authenticated: tmYesNo(f.attrs.authenticated, 'authenticated', warn),
       description,
       data,

@@ -197,7 +197,8 @@ function tmStructure(model, level, opts = {}) {
     if (!a || !b || a === b) continue;
     const key = `${a.id}\u0000${b.id}`;
     if (!pairs.has(key)) pairs.set(key, { a, b, labels: [], threats: [], plain: false, flows: [] });
-    const text = f.label + (f.protocol ? ` [${f.protocol}]` : '');
+    const guard = marks ? tmProtectionMarks(f) : ''; // 🛡️ encrypted, 🔑 authenticated (protection.js)
+    const text = [guard, f.label + (f.protocol ? ` [${f.protocol}]` : '')].filter(Boolean).join(' ');
     const p = pairs.get(key);
     p.flows.push(f.n);
     if (text && !p.labels.includes(text)) p.labels.push(text);

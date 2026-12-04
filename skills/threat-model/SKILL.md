@@ -139,8 +139,8 @@ direction as its own flow, as they carry different data and threats.
 | Attribute | Meaning |
 | --- | --- |
 | `protocol` | `"HTTPS"`, `"gRPC"`, `"SQL"`, `"OIDC"`, `"AMQP"`. HTTPS, TLS, SSH, OIDC and similar count as encrypted; HTTP, FTP, Telnet as not |
-| `encrypted` | `true` or `false`, when the protocol doesn't say. Unencrypted flows are drawn dashed |
-| `authenticated` | `true` or `false`; only write it if known |
+| `encrypted` | `true` or `false`, when the protocol doesn't say. Unencrypted flows are drawn dashed. Never `true` on a plain protocol (HTTP, FTP) or `false` on an encrypted one (HTTPS, TLS): that is a warning |
+| `authenticated` | `true` or `false`; only write it if known. Encrypted and authenticated flows show as protecting their threats (T and I; S), not as closing them |
 | `data` | A string or list of strings. Tag sensitive items: `#secret` (passwords, keys, tokens), `#pii` (personal data), `#confidential` (business-sensitive); `#public` for data that isn't |
 | `description` | Shown in the report |
 

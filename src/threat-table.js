@@ -69,6 +69,8 @@ function tmThreatTableInto(el, threats, model = null) {
     const fix = tr.createEl('td');
     if (t.mitigation) fix.createDiv({ text: t.mitigation });
     for (const line of model ? tmControlLines(model, t) : []) fix.createDiv({ cls: 'tm-control', text: line });
+    const guard = tmThreatProtection(model, t);
+    if (guard.length) fix.createDiv({ cls: 'tm-protected', text: `Protected by: ${guard.join('; ')}` });
   }
 }
 
@@ -84,7 +86,7 @@ function tmThreatTableMarkdown(threats, model = null) {
       tmCap(t.status) + (tmControlProgress(model, t) ? ` · ${tmControlProgress(model, t)}` : ''),
       t.title,
       t.where,
-      [t.mitigation, ...(model ? tmControlLines(model, t) : [])].filter(Boolean).join('; '),
+      [t.mitigation, ...(model ? tmControlLines(model, t) : []), ...tmThreatProtection(model, t).map((x) => `Protected by: ${x}`)].filter(Boolean).join('; '),
     ])
   );
 }

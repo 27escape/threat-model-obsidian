@@ -232,7 +232,7 @@ test('Structure overlay: STRIDE squares and risk on boxes and arrows, hidden thr
   assert.match(ctx, new RegExp(`${ids.get('app')}\\["<b>App<\\/b><br\\/>\\[Software system\\]<br\\/>🆂 🅸 <b><i><u>T1 \\(5×4\\)<\\/u><\\/i><\\/b> <b><u>T3<\\/u><\\/b>"\\]`));
   assert.match(ctx, new RegExp(`class ${ids.get('app')} tmRiskCritical`));
   const cont = tmStructure(m, 'container');
-  assert.match(cont, new RegExp(`${ids.get('web')} tmcriticals\\d+(?:f\\d+)+@-->\\|"POST \\[HTTPS\\]<br\\/>🆂 <b><i><u>T1 \\(5×4\\)<\\/u><\\/i><\\/b>"\\| ${ids.get('api')}`));
+  assert.match(cont, new RegExp(`${ids.get('web')} tmcriticals\\d+(?:f\\d+)+@-->\\|"🛡️ POST \\[HTTPS\\]<br\\/>🆂 <b><i><u>T1 \\(5×4\\)<\\/u><\\/i><\\/b>"\\| ${ids.get('api')}`));
   assert.match(cont, new RegExp(`class ${ids.get('db')} tmRiskHigh`));
   // off: no squares, no risk classes, no edge IDs
   const off = tmStructure(m, 'container', { overlay: false });
@@ -246,10 +246,10 @@ test('Structure overlay: STRIDE squares and risk on boxes and arrows, hidden thr
 
 test('compact labels: short text, then the threat marks', () => {
   const m = model(PORTAL);
-  assert.match(tmStructure(m, 'container', { compact: true }), /-->\|"POST \[HTTPS\]<br\/>🆂 <b><i><u>T1 \(5×4\)<\/u><\/i><\/b>"\|/);
+  assert.match(tmStructure(m, 'container', { compact: true }), /-->\|"🛡️ POST \[HTTPS\]<br\/>🆂 <b><i><u>T1 \(5×4\)<\/u><\/i><\/b>"\|/);
   assert.doesNotMatch(tmStructure(m, 'container', { compact: true }), /<i>[A-Z][a-z]/); // no descriptions
   const d = tmDataflow(m, { compact: true });
-  assert.match(d, /\|"\(2\)<br\/>🆂 <b><i><u>T1 \(5×4\)<\/u><\/i><\/b>"\|/);
+  assert.match(d, /\|"\(2\) 🛡️<br\/>🆂 <b><i><u>T1 \(5×4\)<\/u><\/i><\/b>"\|/);
   assert.match(d, /\|"\(1\)"\|/);
   assert.doesNotMatch(d, /Password/);
   const s = tmSequence(m, 's', { compact: true });

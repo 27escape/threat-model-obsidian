@@ -25,7 +25,9 @@ function tmLegendInto(el, model, view, overlay, marks = true, zones = true) {
   const plainFlows = view !== 'sequence' && model.flows.some((f) => f.encrypted === false);
   const untrusted = marks && zonesShown && model.zones.some((z) => /untrusted/i.test(z.trust || ''));
   const sensitive = marks && view === 'dataflow' && model.flows.some((f) => f.sensitive);
-  if (plainFlows || untrusted || sensitive) {
+  const encrypted = marks && model.flows.some((f) => f.encrypted === true);
+  const authenticated = marks && model.flows.some((f) => f.authenticated === true);
+  if (plainFlows || untrusted || sensitive || encrypted || authenticated) {
     const row = el.createDiv({ cls: 'tm-legend-row' });
     if (plainFlows) row.createSpan({ cls: 'tm-legend-item tm-legend-dashed', text: 'Dashed arrows: not encrypted' });
     if (untrusted) {
@@ -35,6 +37,8 @@ function tmLegendInto(el, model, view, overlay, marks = true, zones = true) {
       item.appendText(' Untrusted zone');
     }
     if (sensitive) row.createSpan({ cls: 'tm-legend-item', text: `${TM_SENSITIVE_MARK} Sensitive data` });
+    if (encrypted) row.createSpan({ cls: 'tm-legend-item', text: `${TM_ENCRYPTED_MARK} Encrypted` });
+    if (authenticated) row.createSpan({ cls: 'tm-legend-item', text: `${TM_AUTHENTICATED_MARK} Authenticated` });
   }
   const showThreats = model.threats.length && (view !== 'structure' || overlay);
   if (!showThreats) return;

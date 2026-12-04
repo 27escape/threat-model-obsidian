@@ -87,6 +87,8 @@ function tmSequence(model, scenarioId, opts = {}) {
   for (const s of steps) {
     const f = s.flow ? model.flows[s.flow - 1] : null;
     let text = tmMmText(s.label || (f && f.label) || '', false);
+    const guard = f && opts.defaultIcons !== false ? tmProtectionMarks(f) : ''; // 🛡️ encrypted, 🔑 authenticated (protection.js)
+    if (guard) text = text ? `${guard} ${text}` : guard;
     if (f && f.data.length && !compact) text += `<br/>${tmMmText(tmClip(f.data.map((d) => d.text).join(', '), 80), false)}`;
     const a = ids.get(s.from);
     const b = ids.get(s.to);
