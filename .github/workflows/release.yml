@@ -27,7 +27,7 @@ jobs:
         run: node tools/build.mjs
       - name: The web app page (Pele and the Lucide icons, at the versions it is tested with)
         run: |
-          npm install --no-save pele@1.13.0 lucide-static@1.77.0
+          npm ci --omit=optional   # Pele and Lucide, at the versions and hashes in package-lock.json
           node tools/build-web.mjs
           cp dist/web/index.html dist/threat-modelling.html
       - name: Plugin id, name and version

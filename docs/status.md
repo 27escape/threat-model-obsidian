@@ -84,7 +84,7 @@ are capped at 1 MB; downloaded file names are cleaned.
   megabytes and freeze the tab. Fix: stop at 1 MB, as for an opened file. `share-link.js`.
 - **S3 (low), fixed: the CSV's formula guard missed a leading tab or carriage return** (test). (the OWASP list is `= + - @`, tab and
   CR). Fix: add them. `export-files.js`.
-- **S4 (low): the release and Pages workflows install Pele and Lucide by exact version with no lockfile.** npm doesn't
+- **S4 (low), fixed: the release and Pages workflows installed Pele and Lucide by exact version with no lockfile.** Now `npm ci --omit=optional` from `package-lock.json`, which checks each package's hash (test). npm doesn't
   let a published version change, so the risk is small; a `package-lock.json` with `npm ci` would also check each
   package's hash. `.github/workflows/`.
 
@@ -94,7 +94,7 @@ and only two unused names. Scored (impact + risk) × (6 − effort), highest fir
 | # | Debt | Impact | Risk | Effort | Score |
 | --- | --- | --- | --- | --- | --- |
 | D1 (fixed) | `docs/architecture.md` was behind: it never names 20 source files (among them `protection.js`, `block-menu.js`, `diagram-zoom.js`, `export-files.js`, `new-model.js`, `panel-zones-controls.js`, the web app's CSS) and names `web/threat-form.js`, now `edit/threat-form.js` | 3 | 3 | 2 | 24 |
-| D2 | Pele's and Lucide's versions are written in eight places (both workflows, `release.sh`, `build-web.mjs` twice, `web-check.mjs`, the README, `CLAUDE.md`); one `package.json` with `npm ci` would hold them once, with a lockfile (also S4). Lucide is at 1.87.0, the app uses 1.77.0 | 3 | 3 | 2 | 24 |
+| D2 (fixed) | Pele's and Lucide's versions were written in eight places; now only in `package.json` (with Playwright and axe-core as optional), locked in `package-lock.json`, installed with `npm ci` everywhere (test: `packages.test.mjs`). Lucide 1.87 is still to try (both workflows, `release.sh`, `build-web.mjs` twice, `web-check.mjs`, the README, `CLAUDE.md`); one `package.json` with `npm ci` would hold them once, with a lockfile (also S4). Lucide is at 1.87.0, the app uses 1.77.0 | 3 | 3 | 2 | 24 |
 | D3 (fixed) | Dead code: `tmThreatTableMarkdown` (`threat-table.js`) was used only by tests, and is gone (`TM_STRIDE_COLOURS` is used, by `tools/doc-images.mjs`) | 1 | 1 | 1 | 10 |
 | D4 (fixed) | `src/styles.css` was 515 lines; now 241, with `diagram.css` (216) and `register.css` (62), in the same order, over the 500 cap: the diagram colours (STRIDE, risk, zones, the key) could be a file of their own | 2 | 1 | 2 | 12 |
 | D5 (fixed) | `test/views.test.mjs` (557) and `tools/web-check.mjs` (524) were over the cap: now `views.test.mjs` (258), `diagram-marks.test.mjs` and `views-more.test.mjs` sharing `views-common.mjs`; `web-check.mjs` (62) runs five parts in `tools/web-check/`, each under 150 | 2 | 1 | 2 | 12 |
@@ -136,7 +136,7 @@ and narrow, menus and panel open) and a keyboard walk through the page:
   borders, their text always readable; line numbers use the muted colour; Delete is a darker red.
 - **A4 (moderate), fixed: small targets.** The switches, Report and the zoom buttons were 21 px high; now at least
   24 by 24 (WCAG 2.2), and 32 on a touch screen.
-- **A5 (moderate), open: the diagram can't be used from the keyboard.** A box, zone, arrow or threat ID is opened
+- **A5 (moderate), fixed: the diagram couldn't be used from the keyboard.** `keyboard-parts.js`: wherever a click opens something (the web app; Obsidian while editing), the diagram's boxes, zones and arrow labels and the register's rows are in the tab order as buttons named by what they show, with a focus ring, and Enter or Space opens them (web-check). Was: A box, zone, arrow or threat ID is opened
   only by clicking it; a keyboard user can reach the same things through the text, *Model* (zones, controls,
   scenarios, problems) and *Add*, but not an element's or flow's form, nor a threat's from the register. Making the
   register's rows focusable (Enter opens the threat) is small; the diagram's boxes would need Pele's SVG made
@@ -250,9 +250,9 @@ Reviewed with Kevin on 25 November 2026, one by one. Held ideas want a conversat
 
 - Always: `node tools/build.mjs`, `node --test test/*.test.mjs`, `node tools/check.mjs`.
 - After changing what is drawn, or the colouring of drawn diagrams (`stride-colour.js`, `icon-draw.js`,
-  `id-links.js`): `npm install --no-save pele playwright && node tools/dom-check.mjs` (the second colouring pass must
+  `id-links.js`): `npm ci && node tools/dom-check.mjs` (the second colouring pass must
   change nothing; once it didn't, and Obsidian hung) and `node tools/render-check.mjs`.
-- After changing an example in `docs/language.md`: `npm install --no-save pele lucide-static && node tools/doc-images.mjs`.
+- After changing an example in `docs/language.md`: `npm ci && node tools/doc-images.mjs`.
 
 ## Known limits
 

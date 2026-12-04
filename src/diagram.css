@@ -214,3 +214,16 @@ svg tspan.tm-tid-closed { fill: var(--text-muted); text-decoration: line-through
 .tm-block svg.tm-focus :is(.pele-node, .pele-edge, .pele-edge-label, .pele-note, .pele-cluster):not(.tm-hit) { opacity: 0.18; }
 .tm-block svg.tm-focus :is(.pele-node, .pele-edge, .pele-edge-label, .pele-note, .pele-cluster) { transition: opacity 0.2s ease; }
 .tm-block svg.tm-focus .pele-node.tm-hit > :not(text, .tm-icon) { stroke: var(--interactive-accent); stroke-width: 3px; }
+
+/* a part of the diagram, or a row of the register, reached with Tab (keyboard-parts.js): a clear ring */
+.tm-block [data-tm-key]:focus {
+  outline: none;
+}
+.tm-block [data-tm-key]:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+.tm-block g[data-tm-key]:focus-visible > :is(rect, circle, ellipse, path, polygon):first-of-type {
+  stroke: var(--interactive-accent);
+  stroke-width: 3px;
+}

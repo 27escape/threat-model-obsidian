@@ -52,4 +52,25 @@ export default async function ({ p, ctx, page, shots, pause, fail, source, pick,
   await p.keyboard.press('Tab');
   if (await p.evaluate(() => document.activeElement && document.activeElement.matches('.tm-source-over'))) fail('Esc then Tab does not leave the text: a keyboard user is shut in');
   await p.keyboard.press('Control+z');
+
+  // the diagram and the register from the keyboard: their parts are buttons, named, and Enter opens them (WCAG 2.1.1)
+  if (await p.isVisible('.tw-panel')) await p.click('.tw-panel-head button');
+  const part = await p.$('.tw-view .mermaid [data-tm-key][role=button]');
+  if (!part) fail('keyboard: the diagram\'s boxes and arrows are not in the tab order');
+  else {
+    if (!(await part.getAttribute('aria-label'))) fail('keyboard: a part of the diagram has no name');
+    await part.focus();
+    await p.keyboard.press('Enter');
+    await pause(300);
+    if (!(await p.isVisible('.tw-panel'))) fail('keyboard: Enter on a part of the diagram does not open it');
+    await p.click('.tw-panel-head button');
+  }
+  const row = await p.$('.tw-view tr[data-tm-threat][data-tm-key]');
+  if (row) {
+    await row.focus();
+    await p.keyboard.press('Enter');
+    await pause(300);
+    if (!/^Threat /.test((await p.textContent('.tw-panel-head h2')) || '')) fail('keyboard: Enter on a row of the register does not open its threat');
+    await p.click('.tw-panel-head button');
+  }
 }

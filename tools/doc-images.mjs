@@ -3,7 +3,7 @@
 // structure-context, structure-container, structure-component, dataflow or sequence (the model's first scenario).
 // Drawn with Pele, the renderer Obsidian uses, with the colours written in and a white background, so the pictures
 // read the same on GitHub in light and dark mode; the boxed STRIDE letters and threat IDs get their colours written in too. Run it after changing an example. A development tool only:
-//   npm install --no-save pele && node tools/doc-images.mjs
+//   npm ci && node tools/doc-images.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ let pele;
 try {
   pele = await import('pele');
 } catch {
-  console.log('Pele isn\'t installed here: npm install --no-save pele');
+  console.log('Pele isn\'t installed here: npm ci');
   process.exit(2);
 }
 const { tmBuildModel, tmStructure, tmDataflow, tmSequence, TM_STRIDE_MARKS, TM_STRIDE_COLOURS, TM_RISK_COLOURS, tmIconClassColour } = load([
@@ -46,12 +46,12 @@ function colourIds(svg, model) {
 }
 
 // Lucide's icons for the boxes that have one (in Obsidian, icon-draw.js draws Obsidian's own); optional:
-//   npm install --no-save lucide-static
+//   npm ci
 let lucideDir = '';
 try {
   lucideDir = path.join(path.dirname(fileURLToPath(import.meta.resolve('lucide-static/package.json'))), 'icons');
 } catch {
-  console.log('lucide-static isn\'t installed here, so pictures with icons are drawn without them: npm install --no-save lucide-static');
+  console.log('lucide-static isn\'t installed here, so pictures with icons are drawn without them: npm ci');
 }
 
 /** The icons drawn into the nodes that ask for one (class tmIcon_<name>), as icon-draw.js does in Obsidian. */

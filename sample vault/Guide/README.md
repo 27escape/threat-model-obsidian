@@ -167,16 +167,21 @@ Threat Modelling makes no network requests. It reads the text of the threat mode
 
 ## Building
 
-Plain JavaScript with no dependencies and no bundler. Needs Node.js 22 or later.
+Plain JavaScript with no runtime dependencies and no bundler. Needs Node.js 22 or later.
 
 ```sh
 node tools/build.mjs        # dist/threat-model/{main.js,styles.css,manifest.json}; also copies the plugin, this README
                             # and docs/language.md into the sample vault
 node --test test/*.test.mjs # unit tests
 node tools/check.mjs        # local-only rules, file sizes
-npm install --no-save pele@1.13.0 lucide-static@1.77.0 && node tools/build-web.mjs   # the web app: dist/web/index.html, one page to open in a browser
-npm install --no-save pele && node tools/render-check.mjs   # draws every sample diagram with Pele (optional)
-npm install --no-save pele playwright && node tools/dom-check.mjs   # colours them twice in a browser: the second pass must change nothing (optional)
+npm ci                      # the tools below (package.json): Pele and Lucide, Playwright and axe-core, at the
+                            # versions and hashes in package-lock.json; npm ci --omit=optional for the build alone
+node tools/build-web.mjs    # the web app: dist/web/index.html, one page to open in a browser
+node tools/render-check.mjs # draws every sample diagram with Pele (optional)
+npx playwright install chromium   # once, for the browser checks below
+node tools/dom-check.mjs    # colours them twice in a browser: the second pass must change nothing (optional)
+node tools/web-check.mjs    # the web app in a browser: every example, view, form and export (optional)
+node tools/a11y-check.mjs   # the web app's accessibility, with axe-core (optional)
 ```
 
 To try it, open the `sample vault` folder as a vault in Obsidian and turn on community plugins. Its *Guide* folder has this README and the language reference as notes, and *Step by step* has the five models from [the step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md). To use it in another vault, copy the three files from `dist/threat-model/` into that vault's `.obsidian/plugins/threat-model/` folder.

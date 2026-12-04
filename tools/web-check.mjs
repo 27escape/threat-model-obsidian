@@ -2,7 +2,7 @@
 // last left the page): the models menu and every example in every view; point and click; building without typing
 // and getting a model out; every overlay, zoom, hiding the text and a model of your own; links to examples and a
 // narrow screen. Fails on any error in the page.
-//   npm install --no-save pele@1.13.0 lucide-static@1.77.0 playwright && node tools/build-web.mjs && node tools/web-check.mjs [--shots DIR]
+//   npm ci && node tools/build-web.mjs && node tools/web-check.mjs [--shots DIR]
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -11,7 +11,7 @@ let playwright;
 try {
   playwright = await import('playwright');
 } catch {
-  console.log('Playwright isn\'t installed here: npm install --no-save playwright');
+  console.log('Playwright isn\'t installed here: npm ci');
   process.exit(0);
 }
 const page = 'dist/web/index.html';

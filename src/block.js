@@ -88,6 +88,7 @@ class TmBlock extends MarkdownRenderChild {
     this.findings = el.createDiv({ cls: 'tm-findings-box' });
     this.legend = el.createDiv({ cls: 'tm-legend' });
     if (this.warnings.length && this.plugin.settings.showWarnings) this.showWarnings(el);
+    this.watchKeys(el); // the diagram's parts and the register's rows from the keyboard (keyboard-parts.js)
     this.draw();
     if (this.plugin.editingRedrawn) this.plugin.editingRedrawn(this);
   }
@@ -101,6 +102,7 @@ class TmBlock extends MarkdownRenderChild {
   setEditing(on) {
     this.editing = !!on;
     this.containerEl.toggleClass('tm-editing', this.editing);
+    if (this.model) this.markKeys(); // the diagram's parts in the tab order while editing (keyboard-parts.js)
     if (!this.editBtn) return;
     this.editBtn.toggleClass('is-active', this.editing);
     this.editBtn.setAttr('aria-pressed', String(this.editing));

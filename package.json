@@ -1,0 +1,23 @@
+{
+  "name": "threat-model-obsidian",
+  "private": true,
+  "description": "Threat Modelling for Obsidian, and its web app. Plain JavaScript with no runtime dependencies: these are the tools that build the web app and check both builds. Install with npm ci (or npm ci --omit=optional for the build alone).",
+  "license": "MIT",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:web": "node tools/build-web.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node tools/check.mjs dist",
+    "web-check": "node tools/web-check.mjs",
+    "dom-check": "node tools/dom-check.mjs",
+    "a11y-check": "node tools/a11y-check.mjs"
+  },
+  "devDependencies": {
+    "lucide-static": "1.77.0",
+    "pele": "1.13.0"
+  },
+  "optionalDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.65.2"
+  }
+}

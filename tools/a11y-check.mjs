@@ -1,7 +1,7 @@
 // Accessibility check of the built web app with axe-core, in a real browser: the page as it opens, with the code
 // shown, the models menu and the edit panel open, and on a narrow screen. Lists each problem axe finds (WCAG 2.1 A
 // and AA rules, and 2.2 AA's, such as target size), with how many elements it affects; fails if there is any. Needs axe-core and Playwright:
-//   npm install --no-save pele@1.13.0 lucide-static@1.77.0 playwright axe-core@4 && node tools/build-web.mjs && node tools/a11y-check.mjs
+//   npm ci && node tools/build-web.mjs && node tools/a11y-check.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -10,12 +10,12 @@ let playwright;
 try {
   playwright = await import('playwright');
 } catch {
-  console.log('Playwright isn\'t installed here: npm install --no-save playwright');
+  console.log('Playwright isn\'t installed here: npm ci');
   process.exit(0);
 }
 const axePath = 'node_modules/axe-core/axe.min.js';
 if (!fs.existsSync(axePath)) {
-  console.log('axe-core isn\'t installed here: npm install --no-save axe-core@4');
+  console.log('axe-core isn\'t installed here: npm ci');
   process.exit(0);
 }
 const page = 'dist/web/index.html';

@@ -298,8 +298,8 @@ fi
 WEB="web/threat-modelling.html"
 say "Web app page"
 if [ ! -f node_modules/pele/dist/pele.global.js ] || [ ! -f node_modules/lucide-static/icon-nodes.json ]; then
-  echo "   installing Pele and Lucide, which the page is built with"
-  npm install --no-save pele@1.13.0 lucide-static@1.77.0 >"$TMP/$ID-release-npm.txt" 2>&1 || { tail -5 "$TMP/$ID-release-npm.txt"; fail "npm install failed (all output: $TMP/$ID-release-npm.txt)"; }
+  echo "   installing Pele and Lucide (npm ci, from package-lock.json), which the page is built with"
+  npm ci --omit=optional >"$TMP/$ID-release-npm.txt" 2>&1 || { tail -5 "$TMP/$ID-release-npm.txt"; fail "npm ci failed (all output: $TMP/$ID-release-npm.txt)"; }
 fi
 node tools/build-web.mjs | tail -1 | sed 's/^/   /'
 if [ "$DRY" = 1 ]; then

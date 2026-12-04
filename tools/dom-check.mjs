@@ -2,7 +2,7 @@
 // sample model's diagrams, drawn with Pele, are coloured once and then again, and the second pass must change
 // nothing. A pass that keeps changing things makes the watcher run for ever and hangs Obsidian (it did once: an
 // ID's tooltip was wrapped again on every pass). A development check only: Pele and Playwright aren't part of the plugin.
-//   npm install --no-save pele playwright && node tools/dom-check.mjs
+//   npm ci && node tools/dom-check.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { load } from '../test/load.mjs';
@@ -13,7 +13,7 @@ try {
   pele = await import('pele');
   playwright = await import('playwright');
 } catch {
-  console.log('Pele or Playwright isn\'t installed here: npm install --no-save pele playwright');
+  console.log('Pele or Playwright isn\'t installed here: npm ci');
   process.exit(2);
 }
 const { tmBuildModel, tmFirstBlock, tmStructure, tmSequence, tmDataflow } = load(['tmBuildModel', 'tmFirstBlock', 'tmStructure', 'tmSequence', 'tmDataflow']);

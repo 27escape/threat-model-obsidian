@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 24
       - name: Pele and the Lucide icons, at the versions the page is tested with
-        run: npm install --no-save pele@1.13.0 lucide-static@1.77.0
+        run: npm ci --omit=optional   # Pele and Lucide, at the versions and hashes in package-lock.json
       - name: Build
         run: |
           node tools/build.mjs

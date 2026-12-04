@@ -1,6 +1,6 @@
 // Draws every view of every model in the sample vault with Pele, the Mermaid renderer Obsidian 1.15 uses,
 // and reports any diagram it can't draw. A development check only: Pele is not part of the plugin.
-//   npm install --no-save pele && node tools/render-check.mjs [--svg DIR]   (--svg also writes the SVGs)
+//   npm ci && node tools/render-check.mjs [--svg DIR]   (--svg also writes the SVGs)
 import fs from 'node:fs';
 import path from 'node:path';
 import { load } from '../test/load.mjs';
@@ -9,7 +9,7 @@ let pele;
 try {
   pele = await import('pele');
 } catch {
-  console.log('Pele isn\'t installed here: npm install --no-save pele');
+  console.log('Pele isn\'t installed here: npm ci');
   process.exit(2);
 }
 const out = process.argv.includes('--svg') ? process.argv[process.argv.indexOf('--svg') + 1] : '';

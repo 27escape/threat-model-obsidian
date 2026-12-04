@@ -1,6 +1,6 @@
 // Build the web app: one self-contained page, dist/web/index.html, from the plugin's own source (the files listed
 // under "web" in tools/files.json, in order), a stand-in for Obsidian (src/web/shim.js), Pele to draw the diagrams and
-// the Lucide icons. Needs them installed first:  npm install --no-save pele@1.13.0 lucide-static@1.77.0
+// the Lucide icons. Needs them installed first:  npm ci
 // node tools/build-web.mjs
 // The page loads nothing from anywhere: everything is inlined, and its Content-Security-Policy forbids connections.
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ const o = JSON.parse(fs.readFileSync('tools/files.json', 'utf8')).web;
 const read = (f) => fs.readFileSync(f, 'utf8').replace(/\n$/, '');
 const need = (f) => {
   if (fs.existsSync(f)) return f;
-  console.error(`${f} is missing: npm install --no-save pele@1.13.0 lucide-static@1.77.0`);
+  console.error(`${f} is missing: npm ci`);
   process.exit(1);
 };
 const pele = read(need('node_modules/pele/dist/pele.global.js'));
