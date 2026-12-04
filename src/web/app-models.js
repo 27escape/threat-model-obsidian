@@ -25,12 +25,12 @@ Object.assign(TwApp.prototype, {
     const name = await twAskName('New model', {
       value: this.store.free('New threat model'),
       action: 'Create',
-      help: 'It starts with a small example to change. It is saved in this browser under this name.',
+      help: 'It starts with a person using a computer, and more of the language as comments to try. It is saved in this browser under this name.',
       check: (n) => this.store.problem(n),
     });
     if (!name) return;
     this.flush();
-    const text = TM_STARTER.replace(/^title = ".*"$/m, `title = "${name.replace(/"/g, '”')}"`);
+    const text = twNewModel(name);
     if (!this.store.save(name, text)) return this.say(this.store.error, true);
     this.changed = false;
     if (!this.codeShown) this.showCode(true); // a new model is for writing

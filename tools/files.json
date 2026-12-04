@@ -97,6 +97,7 @@
       "src/icon-draw.js",
       "src/report-note.js",
       "src/web/store.js",
+      "src/web/new-model.js",
       "src/web/dialogs.js",
       "src/web/dropdown.js",
       "src/edit/history.js",
