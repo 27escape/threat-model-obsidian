@@ -1,6 +1,6 @@
 ---
 name: codebase-model
-description: Draft architecture (C4) or threat models of a code base for the Obsidian Threat Modelling plugin, as linked models read from the code. Use to map, understand, analyse or threat-model a repository, including an unfamiliar one.
+description: Read a repository and draft linked architecture and threat models of it (context, each deployed part, the release pipeline) in the Threat Modelling plugin's language.
 ---
 
 # Modelling a code base
@@ -33,10 +33,16 @@ where the models go), skip this and start at step 1.
    security policies, existing diagrams or threat models.
 6. **Signals:** searches, not reading, for environment variable names, sign-in and token libraries, HTTP clients,
    database drivers, cloud and payment SDKs.
+7. **Models already made:** look for existing models: `docs/threat-model/`, `docs/architecture/`, `*.threat`
+   files, notes with `threat` code blocks, uncommitted ones included. Note the commit or version each index README
+   says they were read from, and the scope answers it records.
 
 Then reply with:
 
 - **What it is**, in two or three sentences: what it does, what it deploys as, how good its own documents are.
+- **Models already made**, if any: where they are, what version they were read from, and three choices: refresh
+  them (recheck against what changed in the code since then), redo them from scratch in another place, or extend
+  them. Offer the scope answers they record as the defaults.
 - **A proposed set of models**, one line each, with the question each answers.
 - **The questions you can already see** you will need to ask (is it public; what is in scope; how it is deployed).
 - **A prompt to start with**, in a code block, ready to edit and send: use this skill on the repository (and branch);
