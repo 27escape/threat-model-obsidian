@@ -59,6 +59,8 @@
   ],
   "css": [
     "src/styles.css",
+    "src/diagram.css",
+    "src/register.css",
     "src/edit/panel.css",
     "src/editor-view.css"
   ],
@@ -127,6 +129,8 @@
     "css": [
       "src/web/theme.css",
       "src/styles.css",
+      "src/diagram.css",
+      "src/register.css",
       "src/web/app.css",
       "src/edit/panel.css",
       "src/web/more.css",

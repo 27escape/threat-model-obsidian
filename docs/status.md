@@ -96,8 +96,8 @@ and only two unused names. Scored (impact + risk) × (6 − effort), highest fir
 | D1 (fixed) | `docs/architecture.md` was behind: it never names 20 source files (among them `protection.js`, `block-menu.js`, `diagram-zoom.js`, `export-files.js`, `new-model.js`, `panel-zones-controls.js`, the web app's CSS) and names `web/threat-form.js`, now `edit/threat-form.js` | 3 | 3 | 2 | 24 |
 | D2 | Pele's and Lucide's versions are written in eight places (both workflows, `release.sh`, `build-web.mjs` twice, `web-check.mjs`, the README, `CLAUDE.md`); one `package.json` with `npm ci` would hold them once, with a lockfile (also S4). Lucide is at 1.87.0, the app uses 1.77.0 | 3 | 3 | 2 | 24 |
 | D3 (fixed) | Dead code: `tmThreatTableMarkdown` (`threat-table.js`) was used only by tests, and is gone (`TM_STRIDE_COLOURS` is used, by `tools/doc-images.mjs`) | 1 | 1 | 1 | 10 |
-| D4 | `src/styles.css` is 515 lines, over the 500 cap: the diagram colours (STRIDE, risk, zones, the key) could be a file of their own | 2 | 1 | 2 | 12 |
-| D5 | `test/views.test.mjs` (557) and `tools/web-check.mjs` (524, and growing with each check) are over the cap: split by view, and by part of the app | 2 | 1 | 2 | 12 |
+| D4 (fixed) | `src/styles.css` was 515 lines; now 241, with `diagram.css` (216) and `register.css` (62), in the same order, over the 500 cap: the diagram colours (STRIDE, risk, zones, the key) could be a file of their own | 2 | 1 | 2 | 12 |
+| D5 (fixed) | `test/views.test.mjs` (557) and `tools/web-check.mjs` (524) were over the cap: now `views.test.mjs` (258), `diagram-marks.test.mjs` and `views-more.test.mjs` sharing `views-common.mjs`; `web-check.mjs` (62) runs five parts in `tools/web-check/`, each under 150 | 2 | 1 | 2 | 12 |
 | D6 (fixed) | `CLAUDE.md` didn't say an example in `tools/files.json` can be `{ file, group }` | 1 | 1 | 1 | 10 |
 | D7 | No linter: unused variables and the like are found only by reading. Small, but it would need a `package.json` (see D2) | 2 | 2 | 3 | 12 |
 
@@ -110,17 +110,17 @@ the web app end to end (`web-check.mjs`: every example and view, the forms, undo
 diagrams settling (`dom-check.mjs`); the editor's own undo, note writing and the guide's models. The gaps, by what a
 miss would cost:
 
-- **T1 (high, quick): `web/markdown.js` has no unit test**, though it is where the web app turns the report and help
+- **T1 (high, quick), fixed: `web/markdown.js` had no unit test.** `test/markdown.test.mjs` (with a small stand-in for elements, `test/fake-dom.mjs`): HTML stays text, only the report's chips pass, only web and in-page links, entities, never an image., though it is where the web app turns the report and help
   into the page, and so a security boundary (S1): only http(s) and in-page links, no HTML but the report's chips,
   the entities (`&lt;`, `&#91;`). A table of inputs and the elements they must make.
-- **T2 (medium): nothing tests the plugin's own UI in a browser.** The *Tools* menu (`block-menu.js`: which items a
+- **T2 (medium), quick part fixed: nothing tested the plugin's own UI.** `test/block-menu.test.mjs`: the Tools menu in a note and a `.threat` file, file names, Copy as code block, phones told rather than sent a download (the stand-in Obsidian now records menus and notices). Still to do, later: a browser check of `dist/threat-model/main.js`. The *Tools* menu (`block-menu.js`: which items a
   note and a `.threat` file get, the file names, Copy as code block's text, no downloads on mobile), the zoom's
   *Fit* in an Obsidian pane, the sidebar editor's panel. Today these are checked by hand in the sample vault. Two
   steps: unit tests for `block-menu.js`'s choices and texts with the stand-in (quick); later, a browser check that
   loads `dist/threat-model/main.js` with the web app's Obsidian stand-in (larger).
-- **T3 (medium): `diagram-zoom.js`'s sums** (zoom in and out steps, *Fit* from the box and the pane) are checked only
+- **T3 (medium), fixed: `diagram-zoom.js`'s sums** are now unit-tested (`test/diagram-zoom.test.mjs`): steps and limits, Fit by width or by the pane's height, back as drawn. (zoom in and out steps, *Fit* from the box and the pane) are checked only
   through the web app. A unit test with a stand-in diagram would cover the plugin's pane too.
-- **T4 (low): no automated accessibility check.** An axe-core pass in `web-check.mjs` would catch missing labels and
+- **T4 (low), fixed: no automated accessibility check.** `tools/a11y-check.mjs` runs axe-core over the web app (with axe-core installed); its first findings are in step 6. Not yet in the release checks: it fails until step 6 is done. An axe-core pass in `web-check.mjs` would catch missing labels and
   contrast as they creep in; it needs a dependency (with D2). Step 6 covers it by hand first.
 
 ## Released

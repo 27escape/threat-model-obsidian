@@ -31,8 +31,43 @@ for (const m of ['addToggle', 'addDropdown', 'addText', 'addSearch', 'addButton'
     return this;
   };
 const stubModule = (extra = {}) => new Proxy(extra, { get: (t, k) => (k in t ? t[k] : Stub) });
+// a menu that records its items (block-menu.js), and notices that are recorded, so a test can read them
+class Menu {
+  constructor() {
+    this.items = [];
+    Menu.made.push(this);
+  }
+  addItem(cb) {
+    const item = { title: '', icon: '', checked: undefined, run: null };
+    const api = {
+      setTitle: (t) => ((item.title = t), api),
+      setIcon: (i) => ((item.icon = i), api),
+      onClick: (f) => ((item.run = f), api),
+      setChecked: (c) => ((item.checked = c), api),
+    };
+    cb(api);
+    this.items.push(item);
+    return this;
+  }
+  addSeparator() {
+    this.items.push({ separator: true });
+    return this;
+  }
+  showAtPosition(at) {
+    this.shownAt = at;
+  }
+}
+Menu.made = [];
+class Notice {
+  constructor(text) {
+    Notice.said.push(text);
+  }
+}
+Notice.said = [];
+/** What the stand-in Obsidian gives the plugin that a test may change or read: Platform.isMobile, Menu.made, Notice.said. */
+export const obsidianStub = { Menu, Notice, Platform: { isMobile: false } };
 const modules = {
-  obsidian: stubModule({ Setting, normalizePath: (p) => p.replace(/[\\/]+/g, '/').replace(/^\/+|\/+$/g, '') }),
+  obsidian: stubModule({ ...obsidianStub, Setting, normalizePath: (p) => p.replace(/[\\/]+/g, '/').replace(/^\/+|\/+$/g, '') }),
   '@codemirror/view': stubModule({ ViewPlugin: { fromClass: (c) => c }, Decoration: { mark: (s) => s } }),
   '@codemirror/state': stubModule({
     // collects what the editor extension adds, so a test can read it back
