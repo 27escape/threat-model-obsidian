@@ -27,7 +27,8 @@ where the models go), skip this and start at step 1.
    plugin, a CLI).
 3. **What is deployed:** Dockerfiles, compose files, Kubernetes, Terraform or other infrastructure code, app
    manifests. Each is a candidate model.
-4. **How it ships:** CI workflows, release and deploy scripts.
+4. **How it ships:** CI workflows, release and deploy scripts; if there is a `.git` folder, the remotes in its
+   `config` and the tags in `refs/tags/` and `packed-refs` (read as files, never by running git).
 5. **What it says about itself:** README, architecture documents, decision records, `CLAUDE.md` or `AGENTS.md`,
    security policies, existing diagrams or threat models.
 6. **Signals:** searches, not reading, for environment variable names, sign-in and token libraries, HTTP clients,
@@ -88,6 +89,16 @@ Look before you read. In this order, as each is the cheapest source of the most 
 5. **Its rules:** linter and security configs, Content-Security-Policy, permission lists, checks the project runs
    on itself. A rule the code enforces is a fact you can rely on ("this never makes a network request").
 6. **Configuration:** environment variable names (never their values), config files, feature flags.
+7. **The `.git` folder, if there is one**, read as plain files, without running git:
+   - `config`: the remotes, so where the code is hosted (report the host and repository name only, never a username
+     or token in an address), and the branches;
+   - `HEAD`: the branch checked out;
+   - `refs/tags/` and `packed-refs`: the release tags, and so the version the models describe;
+   - `hooks/` (files not ending `.sample`): checks that run only on one person's computer, not a control others can
+     rely on.
+
+   Leave `logs/` alone: it holds people's names and email addresses. Commits and their signatures are compressed
+   objects, not readable this way; say what that leaves unknown (who can release, whether releases are signed).
 
 Only then read source, and only where the inventory points: entry points, and the places the edges are.
 
