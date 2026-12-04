@@ -40,6 +40,7 @@ api -> web "Session cookie" { data = ["Session ID #secret"] }
 
 ## More examples
 
+- [[Step 1 - Who talks to what]] to [[Step 5 - Controls and the report]]: one model built up in five steps, from who talks to what to a finished threat model (the *Step by step* folder, and [the step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md))
 - [[Customer portal sign-in]]: everything the language can do
 - [[Authentication (STRIDE)]], [[Mobile payments]], [[Newsletter sign-up]] and [[Sony webapp]]: the examples from the DataFlow project this plugin grew out of, rewritten
 - [[Internet banking]]: the C4 example from stride-plantuml, with its aggregated risks as shared threats

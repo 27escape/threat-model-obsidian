@@ -3,6 +3,53 @@
 Where Threat Modelling stands, what is decided, and what might come next. Read this before starting work in a new
 chat; update it when something here changes.
 
+## Release 0.4.0: checklist
+
+Run through on 4 December 2026 (code review step 9). Ticked: checked now. Unticked: to do, in order.
+
+### Before
+
+- [x] Unit tests (171), `check.mjs`, `web-check.mjs` (9 examples, 75 diagrams, keyboard, narrow screen, links),
+  `dom-check.mjs` (45 diagrams settle), `a11y-check.mjs` (no WCAG 2.1/2.2 AA problems axe finds), `npm run lint`:
+  all pass at 6d750ef.
+- [x] Code review steps 1 to 8 done; every finding fixed or written down above (open: T2's browser check of the
+  plugin build, for later).
+- [x] No change to saved data: the web app's store is still `version: 1`; the plugin's settings, file formats,
+  command IDs and view types are unchanged (no migration needed). Reports and saved models from 0.3.x open as before.
+- [x] `minAppVersion` stays 1.15.0; nothing new needs a later Obsidian.
+- [x] The sample vault has no stray changes (its `.obsidian` and `Reports/` are git-ignored; `release.sh` resets them).
+- [x] Sample vault's Welcome note links the step-by-step models.
+- [ ] Release notes: `docs/release-notes/0.4.0.md` (needed by `release.sh`); a 0.4.0 line at the top of the README's
+  note, the oldest line taken out (two kept, then the link to all releases).
+- [ ] In WSL: `npm ci` (ESLint is new), then `tools/release.sh 0.4.0 --dry-run` to see every step pass.
+- [ ] Try the build in the sample vault and in E2I once more: the Tools menu, Edit and the sidebar editor, Tab
+  through a diagram while editing, Report (open a saved report: HTML in a threat title shows as text).
+
+### Release
+
+- [ ] `tools/release.sh minor` (0.3.6 → 0.4.0): checks, lint, version bump, build, web page, main, tag, push.
+- [ ] GitHub Actions, *Release*: the first run with `npm ci --omit=optional`; the draft has `main.js`,
+  `manifest.json`, `styles.css` and `threat-modelling.html`, each attested. If it fails or sticks: `tools/release.sh retry`.
+- [ ] GitHub Actions, *Web app*: deploys to Pages with `npm ci`, no Node 20 warning.
+- [ ] Publish the draft (the script does, with `gh` signed in).
+
+### After
+
+- [ ] The live web app: the five *Step-by-step guide* examples are in the menu; each guide step's *Try it live*
+  link opens its example; New starts the person-and-computer model; on a phone or upright tablet a save closes the
+  panel; Tab reaches the diagram's boxes.
+- [ ] Obsidian's community list picks up 0.4.0 (it reads the latest GitHub release); update E2I from it.
+- [ ] Re-upload `skills/threat-model/SKILL.md` to Claude (the protection wording changed).
+
+### If something is wrong
+
+- Plugin broken: un-publish the 0.4.0 release on GitHub (or mark 0.3.6 as latest again), so Obsidian offers 0.3.6;
+  then fix and release 0.4.1. Nothing needs undoing in users' notes: 0.4.0 writes nothing new to them.
+- Web app broken: run the *Web app* workflow on the 0.3.6 tag (Actions → Web app → Run workflow) to put the old page
+  back, while 0.4.1 is made.
+- What counts as wrong: the plugin fails to load or draw a diagram; the editor writes the wrong block; a report
+  loads anything from the internet; the web app fails to open a model or an example.
+
 ## Before the next release
 
 - The `github-pages` environment allows tags `*.*.*` (set on 25 November 2026 for 0.3.1); keep that rule.
