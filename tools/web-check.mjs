@@ -84,6 +84,8 @@ for (const name of examples) {
       const svg = await p.$('.tw-view .mermaid svg');
       if (!svg) fail(`${name}, ${view}${c ? ` (${c})` : ''}: no diagram`);
       else drawn++;
+      // Pele adds its own zoom buttons to a large diagram even when asked not to: the block has its own
+      if (await p.isVisible('.tw-view .tm-body .pele-zoom')) fail(`${name}, ${view}${c ? ` (${c})` : ''}: Pele's own zoom buttons show beside the block's`);
       if (shots) await p.screenshot({ path: `${shots}/${name}-${view}${c ? `-${c}` : ''}.png`.replace(/\s+/g, '_') });
     }
   }

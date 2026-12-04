@@ -350,3 +350,9 @@ button .svg-icon + span {
   padding-bottom: var(--size-4-3);
   border-bottom: 1px solid var(--background-modifier-border);
 }
+
+/* Pele adds its own zoom buttons to a large diagram even with controls: false (shim.js); the block has its own
+   (diagram-zoom.js). The report shown in the page keeps Pele's. */
+.tw-view .tm-body .pele-zoom {
+  display: none !important;
+}
