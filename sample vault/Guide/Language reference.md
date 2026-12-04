@@ -395,10 +395,10 @@ webapp -> gateway "POST /login" #auth {
 | `encrypted` | `true` or `false`. Without it, the protocol decides: HTTPS, TLS, SSH, OIDC and the like are encrypted; HTTP, FTP, Telnet and the like aren't; anything else isn't known. An unencrypted flow is drawn dashed, an encrypted one marked 🛡️. If it disagrees with the protocol (`encrypted = true` on HTTP, or `false` on HTTPS), you get a warning. |
 | `authenticated` | `true` or `false`; not known unless written. An authenticated flow is marked 🔑. |
 
-**What protection does.** An encrypted flow counts against tampering (T) and information disclosure (I) on the way, an authenticated one against spoofing (S). It closes no threat (that takes a mitigation, a control or a status), but:
+**What protection does.** An encrypted flow counts against information disclosure (I) on the way, and against tampering (T) only when it is authenticated too: encryption alone stops a message being changed on the way, but not one being forged by whoever sends it. An authenticated flow counts against spoofing (S). It closes no threat (that takes a mitigation, a control or a status), but:
 
 - a threat on that flow with one of those categories says what protects it, as *Protected by: Flow 2 is encrypted (HTTPS)*, under its mitigation and controls in the threat register and the report;
-- the report's *STRIDE categories not yet considered* counts tampering and information disclosure as considered for an encrypted flow, and spoofing for a process whose flows in from other zones are all authenticated;
+- the report's *STRIDE categories not yet considered* counts information disclosure as considered for an encrypted flow (and tampering, when it is authenticated too), and spoofing for a process whose flows in from other zones are all authenticated;
 - the diagrams mark the flow: 🛡️ encrypted, 🔑 authenticated (with *Default icons* on), explained in the key under the diagram.
 | `data` | What is sent: a string or a list of strings; hashtags classify each item |
 | `description` | Shown in the report |

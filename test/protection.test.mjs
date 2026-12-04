@@ -57,3 +57,13 @@ test('the diagrams mark encrypted and authenticated flows, unless default icons 
   assert.match(tmStructure(model), /\u{1F6E1}\u{FE0F}\u{1F511} Signs in \[HTTPS\]/u);
   assert.doesNotMatch(tmDataflow(model, { defaultIcons: false }), /\u{1F6E1}\u{FE0F}/u);
 });
+
+test('encryption alone counts against information disclosure, not tampering; with authentication, against both', () => {
+  const src = (auth) => `person a "A"\ncontainer b "B"\na -> b "Pays" {\n  protocol = "HTTPS"\n  ${auth ? 'authenticated = true' : ''}\n  threat T1 "Forged message" #T #high\n  threat T2 "Read on the way" #I #high\n}\n`;
+  const plain = tmBuildModel(src(false)).model;
+  const by = (m, id) => tmThreatProtection(m, m.threats.find((t) => t.id === id));
+  assert.deepEqual(by(plain, 'T1'), []); // a forged message: encryption alone doesn't stop it
+  assert.deepEqual(by(plain, 'T2'), ['Flow 1 is encrypted (HTTPS)']);
+  const authed = tmBuildModel(src(true)).model;
+  assert.deepEqual(by(authed, 'T1'), ['Flow 1 is encrypted (HTTPS)']);
+});

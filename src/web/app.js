@@ -32,6 +32,8 @@ class TwApp {
     this.showCode(this.store.pref('code', true));
     const shared = await twSharedFromAddress();
     if (shared) return this.openText('shared', shared.name, shared.text);
+    // a link pasted into this tab once the page is open: open it as if the page had loaded with it
+    window.addEventListener('hashchange', () => this.fromAddress());
     const example = twExampleFromAddress(); // a link to one of the examples, such as the step-by-step guide's
     if (example) return this.open('example', example, true);
     const last = this.store.last();
@@ -39,6 +41,16 @@ class TwApp {
     if (ok) this.open(last.kind, last.name, true);
     else this.open('example', TW_EXAMPLES[0].name, true);
     if (!this.store.ok) this.say('This browser isn’t letting the page save, so your models won’t be kept. Download keeps a copy.', true);
+  }
+
+  /** A model or an example named in the address after the page has opened (hashchange): unsaved changes are asked about. */
+  async fromAddress() {
+    const example = twExampleFromAddress();
+    if (example) return this.open('example', example);
+    const shared = await twSharedFromAddress();
+    if (!shared) return;
+    if (this.changed && !(await this.leaveChanges())) return;
+    this.openText('shared', shared.name, shared.text);
   }
 
   // ---- the page
@@ -83,7 +95,7 @@ class TwApp {
     twButton(tools, 'About', 'What this page is, and where your models are kept', () => twAbout(), 'info');
 
     const main = r.createDiv({ cls: 'tw-main' });
-    this.view = main.createEl('section', { cls: 'tw-view', attr: { 'aria-label': 'Diagrams' } });
+    this.view = main.createEl('section', { cls: 'tw-view', attr: { 'aria-label': 'Diagrams', tabindex: '-1' } });
     this.edit = main.createEl('section', { cls: 'tw-edit', attr: { 'aria-label': 'Model text' } });
     this.banner = this.edit.createDiv({ cls: 'tw-banner' });
     this.editor = new TwEditor(this.edit, {
@@ -98,6 +110,14 @@ class TwApp {
   /** The edit panel opened or closed (it takes the text's place). The page is the panel's host: see edit-panel.js. */
   opened(on) {
     this.root.toggleClass('tw-panel-open', on);
+  }
+
+  /**
+   * After a save closed the panel: the focus goes to the diagrams (not the text, which would bring up a tablet's
+   * on-screen keyboard), so a keyboard user carries on from there.
+   */
+  focusAfterClose() {
+    this.view.focus({ preventScroll: true });
   }
 
   /** On a narrow screen (a phone, or a tablet held upright) the panel covers the text, so a save closes it. */

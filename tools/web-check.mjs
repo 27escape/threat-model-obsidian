@@ -494,6 +494,11 @@ await p.keyboard.press('Escape');
   await p3.waitForTimeout(800);
   if ((await p3.textContent('.tw-menu-label')) !== name) fail(`#example= does not open the example ${name}`);
   if (/#example=/.test(p3.url())) fail('#example= stays in the address once the example is open');
+  // pasted into the tab once the page is open
+  const other = examples[0];
+  await p3.evaluate((n) => { location.hash = `example=${encodeURIComponent(n)}`; }, other);
+  await p3.waitForTimeout(800);
+  if ((await p3.textContent('.tw-menu-label')) !== other) fail('a #example= link pasted into an open page does not open the example');
   await p3.close();
 }
 
@@ -506,6 +511,7 @@ await p.click('.tw-panel .tm-form button[type=submit]');
 await pause(300);
 if (!/container narrow_element "Narrow element"|component narrow_element "Narrow element"/.test(await source())) fail('narrow screen: the new element was not written');
 if (await p.isVisible('.tw-panel')) fail('narrow screen: saving does not close the panel');
+if (!(await p.evaluate(() => document.activeElement && document.activeElement.matches('.tw-view')))) fail('narrow screen: the focus is lost when saving closes the panel');
 if (!/Added Narrow element/.test(await p.textContent('.tw-status'))) fail('narrow screen: no word of what was added');
 // a flow to a new element: that element's form stays open, its details still to fill in
 await pick('Add', 'Flow');

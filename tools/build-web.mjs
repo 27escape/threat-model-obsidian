@@ -32,13 +32,14 @@ for (const f of fs.readdirSync(lucideDir).filter((n) => n.endsWith('.svg'))) {
 const peleVersion = JSON.parse(read('node_modules/pele/package.json')).version;
 
 // the examples: a .threat file whole, or the first threat block of a note
-const examples = o.examples.map((f) => {
+// an entry is a file name, or { file, group } for one listed under a heading of its own (menu.js)
+const examples = o.examples.map((entry) => {
+  const f = typeof entry === 'string' ? entry : entry.file;
   const text = read(f) + '\n';
   const m = /^(`{3,}|~{3,})threat[ \t]*\n([\s\S]*?)^\1[ \t]*$/m.exec(text);
   const body = f.endsWith('.threat') ? text : m && m[2];
   if (!body) throw new Error(`${f} has no threat block`);
-  // the step-by-step guide's models are grouped under a heading of their own in the examples list (menu.js)
-  const group = path.basename(path.dirname(f)) === 'Step by step' ? 'Step-by-step guide' : '';
+  const group = typeof entry === 'string' ? '' : entry.group || '';
   return { name: path.basename(f).replace(/\.(md|threat)$/, ''), text: body, group };
 });
 

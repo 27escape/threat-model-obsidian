@@ -93,7 +93,7 @@ function tmRegisterItem(t, anchor, controls = [], brief = false, guard = []) {
 
 /** Parts of the model whose threats leave STRIDE categories out: stores, external entities, flows that cross a zone
  *  boundary, and processes that receive one. A flow's own protection counts as considering what it covers (an
- *  encrypted flow: tampering and information disclosure; a process whose flows in from other zones are all
+ *  encrypted flow: information disclosure, and tampering when it is authenticated too; a process whose flows in from other zones are all
  *  authenticated: spoofing; protection.js).
  *  [{ what, kind, missing, protectedBy }] */
 function tmCoverageGaps(model) {
@@ -227,7 +227,7 @@ function tmReport(model, warnings = [], opts = {}) {
   L.push('## STRIDE categories not yet considered', '');
   if (!gaps.length) L.push('Every data store, external entity and boundary-crossing flow has threats for its usual STRIDE categories.', '');
   else {
-    L.push('The usual STRIDE categories for each part of a data-flow diagram that no recorded threat covers yet (an encrypted flow counts as considered for tampering and information disclosure, and a process whose flows in from other zones are all authenticated for spoofing):');
+    L.push('The usual STRIDE categories for each part of a data-flow diagram that no recorded threat covers yet (an encrypted flow counts as considered for information disclosure, and for tampering too when it is also authenticated; a process whose flows in from other zones are all authenticated, for spoofing):');
     L.push(`${TM_STRIDE_ORDER.map((l) => `${tmChipHtml(l)} ${TM_STRIDE_NAMES[l].toLowerCase()}`).join(', ')}.`, '');
   }
   L.push(...tmTable(['Part', 'Kind', 'Not yet considered'], gaps.map((g) => [g.what + (g.protectedBy ? ` (${g.protectedBy})` : ''), g.kind, g.missing.map(tmChipHtml).join(' ')])));

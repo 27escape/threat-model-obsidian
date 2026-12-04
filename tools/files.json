@@ -42,6 +42,7 @@
     "src/edit/add-edits.js",
     "src/edit/edit-panel.js",
     "src/edit/panel-more.js",
+    "src/edit/panel-zones-controls.js",
     "src/obsidian-ui.js",
     "src/block.js",
     "src/diagram-zoom.js",
@@ -117,6 +118,7 @@
       "src/web/icon-suggest.js",
       "src/edit/edit-panel.js",
       "src/edit/panel-more.js",
+      "src/edit/panel-zones-controls.js",
       "src/web/help.js",
       "src/web/app.js",
       "src/web/app-models.js",
@@ -135,11 +137,11 @@
       "sample vault/Examples/Customer portal sign-in.md",
       "sample vault/Examples/Online shop.threat",
       "sample vault/Examples/Internet banking.md",
-      "sample vault/Step by step/Step 1 - Who talks to what.md",
-      "sample vault/Step by step/Step 2 - Structure and journeys.md",
-      "sample vault/Step by step/Step 3 - Trust zones and data.md",
-      "sample vault/Step by step/Step 4 - Threats.md",
-      "sample vault/Step by step/Step 5 - Controls and the report.md"
+      { "file": "sample vault/Step by step/Step 1 - Who talks to what.md", "group": "Step-by-step guide" },
+      { "file": "sample vault/Step by step/Step 2 - Structure and journeys.md", "group": "Step-by-step guide" },
+      { "file": "sample vault/Step by step/Step 3 - Trust zones and data.md", "group": "Step-by-step guide" },
+      { "file": "sample vault/Step by step/Step 4 - Threats.md", "group": "Step-by-step guide" },
+      { "file": "sample vault/Step by step/Step 5 - Controls and the report.md", "group": "Step-by-step guide" }
     ]
   }
 }

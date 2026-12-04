@@ -45,7 +45,7 @@ if (o.web) {
   for (const f of fs.readdirSync('src/web').filter((n) => n.endsWith('.js')).map((n) => `src/web/${n}`)) {
     if (!listedWeb.has(f)) problems.push(`${f} is not in the web list in tools/files.json`);
   }
-  for (const f of [...o.web.js, ...o.web.css, ...o.web.examples]) if (!fs.existsSync(f)) problems.push(`${f} is listed for the web app but missing`);
+  for (const f of [...o.web.js, ...o.web.css, ...o.web.examples.map((e) => (typeof e === 'string' ? e : e.file))]) if (!fs.existsSync(f)) problems.push(`${f} is listed for the web app but missing`);
   const code = o.web.js.filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   const webBanned = [
     [/\bfetch\s*\(|XMLHttpRequest|\bWebSocket\b|sendBeacon|EventSource/, 'network access'],

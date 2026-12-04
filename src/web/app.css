@@ -366,3 +366,8 @@ button .svg-icon + span {
 .tw-view .tm-body .pele-zoom {
   display: none !important;
 }
+
+/* the diagrams take the focus after a save closes the panel (app.js focusAfterClose): no ring for that */
+.tw-view:focus:not(:focus-visible) {
+  outline: none;
+}

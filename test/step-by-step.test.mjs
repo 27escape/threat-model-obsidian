@@ -5,7 +5,7 @@ import { load } from './load.mjs';
 
 const { tmBuildModel, tmFirstBlock } = load(['tmBuildModel', 'tmFirstBlock']);
 const dir = new URL('../sample vault/Step by step/', import.meta.url);
-const files = JSON.parse(fs.readFileSync(new URL('../tools/files.json', import.meta.url), 'utf8')).web.examples;
+const files = JSON.parse(fs.readFileSync(new URL('../tools/files.json', import.meta.url), 'utf8')).web.examples.map((e) => (typeof e === 'string' ? e : e.file));
 
 test('the step-by-step guide: five models, each building on the last, without warnings, all in the web app', () => {
   const names = fs.readdirSync(dir).filter((n) => n.endsWith('.md')).sort();
