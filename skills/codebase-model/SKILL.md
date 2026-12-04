@@ -39,9 +39,9 @@ Then reply with:
 - **A proposed set of models**, one line each, with the question each answers.
 - **The questions you can already see** you will need to ask (is it public; what is in scope; how it is deployed).
 - **A prompt to start with**, in a code block, ready to edit and send: use this skill on the repository (and branch);
-  architecture or threats; the parts in scope; the files to read first, in order; where the models go (asking first
-  if the code may be a client's or an employer's); British English; ask the scope questions and play the plan back
-  before writing; nothing committed until the person has seen it; note what this skill got wrong or didn't cover.
+  architecture or threats; the parts in scope; the files to read first, in order; where the models go (the choices
+  in step 1); British English; ask the scope questions and play the plan back before writing; nothing committed
+  until the person has seen it; note what this skill got wrong or didn't cover.
 
 Stop there: the person edits the prompt and sends it, and step 1 starts from it.
 
@@ -61,9 +61,17 @@ Ask, each with your recommendation (with a question tool, up to four at a time, 
 
 - What the models are for: understanding the code (architecture only), or a security review (threats too).
 - Which parts: the whole repository, or one service, package or application in it.
-- Where the models may live. A public repository is fine for its own code. **A client's or employer's code is
-  modelled somewhere private** (their repository, or a private vault), never in a public place, and the models
-  carry no secrets, keys, internal host names or personal data read from the code.
+- **Where to store the results**, as its own question, even when a prompt suggested a place, with these options
+  (recommend the first unless the code isn't the person's own):
+  - in the repository, beside the code (`docs/threat-model/`), so the models change with it;
+  - in a folder of the person's notes vault (name it, or ask which), for code they don't own or won't commit to;
+  - in another folder they name, outside the repository;
+  - only in the chat, nothing written.
+
+  Then whether to commit them, or leave them uncommitted for the person to review. A public repository is fine for
+  its own code. **A client's or employer's code is modelled somewhere private** (their repository, or a private
+  vault), never in a public place, and the models carry no secrets, keys, internal host names or personal data read
+  from the code.
 - How deep: the context and one model per deployed part is the default; components only where the risk is.
 
 ### 2. Inventory
@@ -157,10 +165,10 @@ network, who can release, whether two-factor sign-in is on, which data is sensit
 
 ### 7. Deliver
 
-- A folder of notes beside the code (`docs/threat-model/` or `docs/architecture/`) or in the private place agreed,
+- A folder of notes in the place agreed in step 1 (beside the code, in a vault, or elsewhere; committed or not, as agreed),
   with an index note (`README.md`): a table of the models, the question each answers, and its best view; how they
-  were made and from what; and what to keep up to date. Keep the models with the code, changed in the same commit as
-  what they describe, so a diff shows how the system changed.
+  were made and from what; and what to keep up to date. When the models are kept with the code, change them in the
+  same commit as what they describe, so a diff shows how the system changed.
 - Tell the person, briefly: the models made, the questions only they can answer, what wasn't read, and (for a
   review) the few threats that matter most.
 - Write in British English.
