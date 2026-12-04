@@ -58,12 +58,35 @@ authenticated, a scenario that leaves the protected flows out).
   model's text or the diagram. `edit-panel.js` (for step 6 too).
 - **R4 (low, upkeep), fixed: the examples' group came from a folder name.** An example in `tools/files.json` can now be `{ file, group }`. (`Step by step`, hard-coded in
   `build-web.mjs`). Naming the group in `tools/files.json` would say it where the examples are listed.
-- **R5 (low, upkeep), fixed: `edit-panel.js` was 422 lines.** Zones and controls moved to `panel-zones-controls.js`; it is now 329., over the 400 target, after the close-after-save logic.
+- **R5 (low, upkeep), fixed: `edit-panel.js` was 422 lines.** Zones and controls moved to `panel-zones-controls.js`; it is now 327., over the 400 target, after the close-after-save logic.
   For step 4.
 
 What looks good: the new pieces each have one job (`protection.js`, `new-model.js`); every new behaviour has a unit
 test or a browser check; nothing new reads the user's text into HTML; `#example=` only opens names that are in the
 examples list, so it can't load anything else.
+
+Step 3, security (4 December 2026). The plugin's rules hold: no network, `eval`, `Function`, `innerHTML` or system
+notifications anywhere in `src/`; the only HTML parsing is the diagram's own SVG (`mermaid-draw.js`), whose labels
+are escaped first (`tmMmText`); the plugin writes only the report note (`report-note.js`) and the model's own block
+(`editor-view.js`), as `check.mjs` enforces; in the block, the model's text is only ever set as text, never rendered
+as Markdown or HTML. The web app's Content-Security-Policy forbids every connection; its Markdown (help, report)
+builds elements, links only to http(s) or the page itself, and passes through no HTML but the report's own chips;
+stored data and links are parsed inside try/catch; `#example=` opens only names in the examples list; opened files
+are capped at 1 MB; downloaded file names are cleaned.
+
+- **S1 (medium): a saved report can make Obsidian load something from the internet.** The report puts the model's
+  text into Markdown as it is, and Obsidian shows HTML and images in notes. A model from someone else (a shared
+  link, or text pasted into a note) with `<img src="https://…">` or `![](https://…)` in a threat's title would load
+  that address each time the report is opened: a tracking image, breaking the plugin's local-only promise without
+  the user knowing. Fix: in the report, show `<` as text and turn `![` into `!\[`, keeping ordinary links.
+  `report.js` and what it calls.
+- **S2 (low): a share link has no size limit once unpacked.** A small, crafted link can expand to hundreds of
+  megabytes and freeze the tab. Fix: stop at 1 MB, as for an opened file. `share-link.js`.
+- **S3 (low): the CSV's formula guard misses a leading tab or carriage return** (the OWASP list is `= + - @`, tab and
+  CR). Fix: add them. `export-files.js`.
+- **S4 (low): the release and Pages workflows install Pele and Lucide by exact version with no lockfile.** npm doesn't
+  let a published version change, so the risk is small; a `package-lock.json` with `npm ci` would also check each
+  package's hash. `.github/workflows/`.
 
 ## Released
 
