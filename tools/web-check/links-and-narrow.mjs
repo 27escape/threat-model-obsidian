@@ -6,7 +6,7 @@ export default async function ({ p, ctx, page, shots, pause, fail, source, pick,
   {
     const name = examples[examples.length - 1];
     const p3 = await ctx.newPage();
-    p3.on('pageerror', (e) => problems.push(`page error (example link): ${e.message}`));
+    p3.on('pageerror', (e) => fail(`page error (example link): ${e.message}`));
     await p3.goto(`${pathToFileURL(path.resolve(page)).href}#example=${encodeURIComponent(name)}`);
     await p3.waitForTimeout(800);
     if ((await p3.textContent('.tw-menu-label')) !== name) fail(`#example= does not open the example ${name}`);

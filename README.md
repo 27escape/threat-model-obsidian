@@ -221,6 +221,7 @@ npx playwright install chromium   # once, for the browser checks below
 node tools/dom-check.mjs    # colours them twice in a browser: the second pass must change nothing (optional)
 node tools/web-check.mjs    # the web app in a browser: every example, view, form and export (optional)
 node tools/a11y-check.mjs   # the web app's accessibility, with axe-core (optional)
+npm run lint                # ESLint (eslint.config.mjs); tools/release.sh runs it too when it is installed
 ```
 
 To try it, open the `sample vault` folder as a vault in Obsidian and turn on community plugins. Its *Guide* folder has this README and the language reference as notes, and *Step by step* has the five models from [the step-by-step guide](docs/step-by-step.md). To use it in another vault, copy the three files from `dist/threat-model/` into that vault's `.obsidian/plugins/threat-model/` folder.

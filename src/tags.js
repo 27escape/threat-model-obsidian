@@ -41,7 +41,7 @@ const TM_RISK_COLOURS = {
 /** Hashtags written inside text: "#pii", not "page#anchor" or "#1". Without the "#". */
 function tmTagsIn(text) {
   const out = [];
-  const re = /(^|[\s(\[,;])#([A-Za-z0-9_][A-Za-z0-9_/-]*)/g;
+  const re = /(^|[\s([,;])#([A-Za-z0-9_][A-Za-z0-9_/-]*)/g;
   let m;
   while ((m = re.exec(String(text || '')))) if (/[A-Za-z_]/.test(m[2])) out.push(m[2]);
   return out;

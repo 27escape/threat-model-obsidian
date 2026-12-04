@@ -64,7 +64,7 @@ const tmThreatIds = (threats, anchors) =>
   threats
     .map((t) => {
       const label = t.id || `"${t.title}"`;
-      return anchors && anchors.has(tmThreatKey(t)) ? `[[#^${anchors.get(tmThreatKey(t))}|${label.replace(/[|\]\[]/g, '')}]]` : label;
+      return anchors && anchors.has(tmThreatKey(t)) ? `[[#^${anchors.get(tmThreatKey(t))}|${label.replace(/[|\][]/g, '')}]]` : label;
     })
     .join(', ');
 

@@ -243,6 +243,12 @@ echo "   unit tests…"
 # the TAP reporter on every Node version (newer ones default to "spec", whose lines the greps below don't match)
 node --test --test-reporter=tap test/*.test.mjs >"$TMP/$ID-release-tests.txt" 2>&1 || { grep -E '^not ok|^# (pass|fail)' "$TMP/$ID-release-tests.txt"; fail "unit tests failed (all output: $TMP/$ID-release-tests.txt)"; }
 grep -E '^# (pass|fail)' "$TMP/$ID-release-tests.txt" | sed 's/^/   /' || true
+if [ -x node_modules/.bin/eslint ]; then
+  echo "   lint…"
+  node_modules/.bin/eslint . >"$TMP/$ID-release-lint.txt" 2>&1 || { tail -20 "$TMP/$ID-release-lint.txt"; fail "eslint found problems (all output: $TMP/$ID-release-lint.txt)"; }
+else
+  echo "   lint skipped: eslint isn't installed (npm ci)"
+fi
 
 # ---- 2. the version
 if [ "$CURRENT" != "$VERSION" ]; then

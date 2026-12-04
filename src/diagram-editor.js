@@ -13,7 +13,7 @@ function tmDiagramEditorExtension(plugin) {
 
     // the note's threat register, for its diagrams' threat IDs: read again when the editor shows another note
     follow(view) {
-      let info = null;
+      let info;
       try {
         info = view.state.field(editorInfoField);
       } catch {

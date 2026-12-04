@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 import { V, model, PORTAL } from './views-common.mjs';
 
-const { tmCvss, tmBuildModel, tmStructure, tmSequence, tmDataflow, tmReport, tmMmText, tmFirstBlock, tmCoverageGaps } = V;
+const { tmCvss, tmStructure, tmSequence, tmDataflow, tmReport, tmMmText, tmFirstBlock, tmCoverageGaps } = V;
 
 test('CVSS 3.1 base scores match the specification', () => {
   assert.equal(tmCvss('CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H').score, 9.8);

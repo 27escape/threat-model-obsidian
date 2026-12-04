@@ -2,7 +2,6 @@
 
 export default async function ({ p, ctx, page, shots, pause, fail, source, pick, dialogOpen, menuOpen, openMenu, fs, path, pathToFileURL, state }) {
   let text;
-  const { examples } = state;
   // ---- building without typing: an element, a flow from it, a scenario; undo and redo; show in text
   await pick('Add', 'Element');
   await p.fill('.tw-panel .tm-form input[aria-label=Name]', 'Checked element');
@@ -107,7 +106,7 @@ export default async function ({ p, ctx, page, shots, pause, fail, source, pick,
   const shared = await source();
   const link = await p.evaluate(([t]) => twShareLink(t, 'Checked link'), [shared]);
   const p2 = await ctx.newPage();
-  p2.on('pageerror', (e) => problems.push(`page error (link): ${e.message}`));
+  p2.on('pageerror', (e) => fail(`page error (link): ${e.message}`));
   await p2.goto(link);
   await p2.waitForTimeout(800);
   if ((await p2.textContent('.tw-menu-label')) !== 'Shared: Checked link') fail('the link does not open as a shared model');

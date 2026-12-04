@@ -2,9 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
-import { V, model, PORTAL } from './views-common.mjs';
-
-const { tmCvss, tmBuildModel, tmStructure, tmSequence, tmDataflow, tmReport, tmMmText, tmFirstBlock, tmCoverageGaps } = V;
+import { model } from './views-common.mjs';
 
 test('the settings page shows every setting (a bracket out of place once hid all after "Show warnings")', () => {
   const { TmSettingTab, TM_DEFAULTS, Setting } = load(['TmSettingTab', 'TM_DEFAULTS', 'Setting']);

@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
-import { V, model, PORTAL } from './views-common.mjs';
+import { V, model } from './views-common.mjs';
 
-const { tmCvss, tmBuildModel, tmStructure, tmSequence, tmDataflow, tmReport, tmMmText, tmFirstBlock, tmCoverageGaps } = V;
+const { tmBuildModel, tmStructure, tmDataflow, tmReport } = V;
 
 test('report links: every threat gets a block ID it can be linked to, even without an ID of its own', () => {
   const { tmThreatAnchors } = load(['tmThreatAnchors']);

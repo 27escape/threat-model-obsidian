@@ -27,7 +27,7 @@ function tmHlTag(out, from, tag) {
 
 /** A string's text split into plain string parts and the hashtags inside it. */
 function tmHlString(text, from, to, out) {
-  const re = /(^|[\s(\[,;])#([A-Za-z0-9_][A-Za-z0-9_/-]*)/g;
+  const re = /(^|[\s([,;])#([A-Za-z0-9_][A-Za-z0-9_/-]*)/g;
   const body = text.slice(from, to);
   let at = from;
   let m;

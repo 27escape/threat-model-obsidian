@@ -1,7 +1,6 @@
 // web-check.mjs, part: Every overlay closing three ways, zoom, hiding the text, and a model of your own saved, reloaded, renamed, downloaded and deleted.
 
 export default async function ({ p, ctx, page, shots, pause, fail, source, pick, dialogOpen, menuOpen, openMenu, fs, path, pathToFileURL, state }) {
-  const { examples } = state;
   // ---- every overlay closes the same ways: Escape, a click outside, its close button
   const overlays = [
     ['About', async () => p.click('.tw-tools button[aria-label^="About"]'), () => dialogOpen()],

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const { tmBuildModel, tmThreatProtection, tmCoverageGaps, tmDataflow, tmStructure, tmSequence, tmReport } = load([
-  'tmBuildModel', 'tmThreatProtection', 'tmCoverageGaps', 'tmDataflow', 'tmStructure', 'tmSequence', 'tmReport',
+const { tmBuildModel, tmThreatProtection, tmCoverageGaps, tmDataflow, tmStructure, tmReport } = load([
+  'tmBuildModel', 'tmThreatProtection', 'tmCoverageGaps', 'tmDataflow', 'tmStructure', 'tmReport',
 ]);
 
 const MODEL = `title = "P"
