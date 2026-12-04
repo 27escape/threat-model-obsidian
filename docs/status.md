@@ -5,7 +5,8 @@ chat; update it when something here changes.
 
 ## Release 0.4.0: checklist
 
-Run through on 4 December 2026 (code review step 9). Ticked: checked now. Unticked: to do, in order.
+Run through on 4 December 2026 (code review step 9). Released and published on 4 December 2026, after Kevin tried the
+new things in Obsidian by hand. Ticked: done. Unticked: still to do.
 
 ### Before
 
@@ -21,17 +22,17 @@ Run through on 4 December 2026 (code review step 9). Ticked: checked now. Untick
 - [x] Sample vault's Welcome note links the step-by-step models.
 - [x] Release notes: `docs/release-notes/0.4.0.md` (needed by `release.sh`); a 0.4.0 line at the top of the README's
   note, the oldest line taken out (two kept, then the link to all releases).
-- [ ] In WSL: `npm ci` (ESLint is new), then `tools/release.sh 0.4.0 --dry-run` to see every step pass.
-- [ ] Try the build in the sample vault and in E2I once more: the Tools menu, Edit and the sidebar editor, Tab
+- [x] In WSL: `npm ci` (ESLint is new), then `tools/release.sh 0.4.0 --dry-run` to see every step pass.
+- [x] Try the build in the sample vault and in E2I once more: the Tools menu, Edit and the sidebar editor, Tab
   through a diagram while editing, Report (open a saved report: HTML in a threat title shows as text).
 
 ### Release
 
-- [ ] `tools/release.sh minor` (0.3.6 → 0.4.0): checks, lint, version bump, build, web page, main, tag, push.
+- [x] `tools/release.sh minor` (0.3.6 → 0.4.0): checks, lint, version bump, build, web page, main, tag, push.
 - [ ] GitHub Actions, *Release*: the first run with `npm ci --omit=optional`; the draft has `main.js`,
   `manifest.json`, `styles.css` and `threat-modelling.html`, each attested. If it fails or sticks: `tools/release.sh retry`.
 - [ ] GitHub Actions, *Web app*: deploys to Pages with `npm ci`, no Node 20 warning.
-- [ ] Publish the draft (the script does, with `gh` signed in).
+- [x] Publish the draft (the script does, with `gh` signed in).
 
 ### After
 
