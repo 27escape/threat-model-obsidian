@@ -13,23 +13,7 @@ It works on desktop and mobile, and it is completely local: diagrams are drawn b
 >
 > **0.3.5:** the AI skill draws plain C4 architecture and data-flow models as well as threat models. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.3.5.md).
 >
-> **0.3.3:** the Internet banking example has *Web banking* and *Mobile banking* scenarios. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.3.3.md).
->
-> **0.3.2:** a *Tools* menu on each diagram (Edit, Report, and the web app's exports: .threat file or code block, share link, SVG, PNG and CSV), icon suggestions as you type, and a calmer bar with the zoom buttons floating over the diagram. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.3.2.md).
->
-> **0.3.1:** scenarios on every view (a scenario list before the view list), zoom buttons on the diagrams, nested zones rated as they really are, and the web app as a page to download with each release. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.3.1.md).
->
-> **0.3.0:** change a model by clicking its diagram, in Obsidian too: an *Edit* switch on each diagram opens the Threat model editor in the right sidebar, with undo; zones on the Structure view; a flow can go to a new element; *Open in the web editor*. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.3.0.md).
->
-> **0.2.3:** the [web editor](https://27escape.github.io/threat-model-obsidian/) can now build and change a model by pointing and clicking, undo and redo, print the report or save it as PDF, export pictures and the threat register, and share a model as a link. In Obsidian, diagrams are drawn even when another plugin's code-block processing fails. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.2.3.md).
->
-> **0.2.2:** a [web app](https://27escape.github.io/threat-model-obsidian/); a skill for an AI such as Claude, to draft a threat model from a photo of a diagram or from your description; and two small fixes. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.2.2.md).
->
-> **0.2.1:** the settings missing from the settings page in 0.2.0 are back, and a `.threat` file's tab has the plugin's own icon, `shield-half`. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.2.1.md).
->
-> **0.2.0:** default icons, marks for untrusted zones and sensitive data, and the old `.flow` words (`io`, `function`, `database`, `boundary`) are gone. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.2.0.md).
->
-> **0.1.0:** first release. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.1.0.md).
+> Earlier versions: [all releases on GitHub](https://github.com/27escape/threat-model-obsidian/releases).
 
 ## A threat model
 
