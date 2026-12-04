@@ -42,6 +42,10 @@ The bar above each diagram changes what it shows, without changing the model:
 
 **Why:** this is the conversation you have at a whiteboard. Before anything else, agree on what is in the picture and how the parts connect. Four things and three arrows are enough, and the plugin draws them straight away.
 
+<table>
+<tr>
+<td valign="top">
+
 ```threat
 title = "Club bookings: step 1, who talks to what"
 
@@ -55,10 +59,17 @@ site -> db "Saves the booking"
 site -> pay "Takes the fee"
 ```
 
+</td>
+<td valign="top">
+
+<img src="images/step-by-step/step-1.png" alt="Step 1 in the Structure view: Member, Booking website, Bookings database and Payment provider, joined by three labelled arrows" width="380">
+
+</td>
+</tr>
+</table>
+
 - `person`, `container`, `store` and `external` are the kinds of thing; each gets a short ID (`member`) for arrows to use, and a name to show.
 - `->` is a flow, with a label saying what it does.
-
-![Step 1 in the Structure view: Member, Booking website, Bookings database and Payment provider, joined by three labelled arrows](images/step-by-step/step-1.png)
 
 If all you need is to show who talks to what, you can stop here.
 
@@ -74,6 +85,10 @@ If all you need is to show who talks to what, you can stop here.
 **Why:** "the website saves the booking" hid a second part, the API, where the work is done and where most threats will land. Grouping the club's parts in a system separates what the club runs from what it relies on (the payment provider). Technology matters later: threats to a React front end are not those to a PostgreSQL database. Scenarios name the journeys that matter, so each can be checked on its own.
 
 The additions to step 1:
+
+<table>
+<tr>
+<td valign="top">
 
 ```threat
 person member "Member" { description = "A club member with an account" }
@@ -108,10 +123,17 @@ scenario check "Staff check the day" {
 }
 ```
 
+</td>
+<td valign="top">
+
+<img src="images/step-by-step/step-2.png" alt="Step 2 in the Structure view at the Container level: the Club bookings system holding the website, API and database, with the people above and the payment provider below" width="380">
+
+</td>
+</tr>
+</table>
+
 - Things written inside `system club { … }` are part of it.
 - A scenario lists its steps as flows; where two flows join the same pair (`site -> api`), the label says which.
-
-![Step 2 in the Structure view at the Container level: the Club bookings system holding the website, API and database, with the people above and the payment provider below](images/step-by-step/step-2.png)
 
 Try the level list: *Context* shows the club's system as one box among the people and the payment provider; *Container* opens it up. Then choose a scenario, and switch to **Sequence** to see the journey step by step.
 
@@ -126,6 +148,10 @@ Try the level list: *Context* shows the club's system as one box among the peopl
 **Why:** threats live where trust changes. A flow from the Internet into the cloud is where someone can listen in, pretend to be someone else, or send something they shouldn't. Knowing what each flow carries says how much that matters: a member's email address across the Internet is worth protecting, a list of court numbers less so. With these facts, the model starts to check itself.
 
 The additions to step 2 (the zones, and what changes on the parts and flows):
+
+<table>
+<tr>
+<td valign="top">
 
 ```threat
 zone internet "Internet" { trust = "untrusted" }
@@ -153,12 +179,19 @@ site -> api "Lists bookings" { protocol = "HTTP"  data = ["Name #pii"] }
 api -> db "Reads bookings" { protocol = "SQL" }
 ```
 
+</td>
+<td valign="top">
+
+<img src="images/step-by-step/step-3.png" alt="Step 3 in the Data flow view: three zones, numbered flows with their data, 🔒 on sensitive data and a dashed unencrypted flow" width="440">
+
+</td>
+</tr>
+</table>
+
 - HTTPS counts as encrypted and HTTP as not; `encrypted = true` or `false` says so when the protocol doesn't.
 - The website is in the Internet zone because it runs in the member's browser.
 
-![Step 3 in the Data flow view: three zones, numbered flows with their data, a dashed unencrypted flow, and two findings under the diagram](images/step-by-step/step-3.png)
-
-The **Data flow** view now shows it all: 🔒 on sensitive data, 🛡️ on encrypted flows, 🔑 on the authenticated one, and a dashed arrow for the plain HTTP flow. Under the diagram, the model raises two **findings** without a single threat written: staff list members' names over plain HTTP across a boundary (high), and the flow saving members' details to the database doesn't say whether it is encrypted (low). Findings are prompts: each is worth a threat, a fix to the model, or both.
+The **Data flow** view now shows it all: 🔒 on sensitive data, 🛡️ on encrypted flows, 🔑 on the authenticated one, and a dashed arrow for the plain HTTP flow. Under the diagram (in the plugin and the web app), the model raises two **findings** without a single threat written: staff list members' names over plain HTTP across a boundary (high), and the flow saving members' details to the database doesn't say whether it is encrypted (low). Findings are prompts: each is worth a threat, a fix to the model, or both.
 
 ## Step 4: Threats
 
@@ -167,6 +200,10 @@ The **Data flow** view now shows it all: 🔒 on sensitive data, 🛡️ on encr
 **Why:** STRIDE is a checklist of what can go wrong: **S**poofing (pretending to be someone), **T**ampering (changing something), **R**epudiation (denying having done something), **I**nformation disclosure (seeing what you shouldn't), **D**enial of service (stopping it working) and **E**levation of privilege (doing more than you should). Going through the parts and flows with it, starting with those that cross a zone, turns the findings and the diagram into a list of specific risks. Rating each (here, likelihood × impact, each 1 to 5) says which to deal with first.
 
 The additions to step 3 (each threat goes inside the part or flow it is about):
+
+<table>
+<tr>
+<td valign="top">
 
 ```threat
 member -> site "Books a court" {
@@ -206,11 +243,18 @@ store db "Bookings database" {
 }
 ```
 
+</td>
+<td valign="top">
+
+<img src="images/step-by-step/step-4.png" alt="Step 4 in the Data flow view: flows coloured by their most serious threat, with STRIDE letters and threat IDs on them" width="440">
+
+</td>
+</tr>
+</table>
+
 - `#S`, `#T`, `#I`, `#D` are the STRIDE categories; a threat can have more than one.
 - A threat is rated one way: likelihood × impact (as most are here), a risk tag (`#low`, as T05 is), or a CVSS vector for a known vulnerability.
 - T04 is the high finding from step 3, written up as a threat.
-
-![Step 4 in the Data flow view: flows coloured by their most serious threat, STRIDE letters and threat IDs on them, and the threat register under the diagram](images/step-by-step/step-4.png)
 
 Every view now carries the threats: coloured letters and IDs on the boxes and arrows, coloured by the most serious open risk, and the **threat register** under the diagram. In **Sequence** each threat is a note at its step; in **Structure**, the **Threats** switch turns them on and off. T01 already says *Protected by: Flow 2 is authenticated*: what the model knows about a flow counts towards its threats, though it doesn't close them.
 
@@ -226,6 +270,10 @@ Every view now carries the threats: coloured letters and IDs on the boxes and ar
 **Why:** a threat model is only useful if it leads to action. Controls record what is being done about each threat and who is doing it; residual risk shows what is left once they are in place, which is the risk the club is actually taking. Marking threats mitigated keeps the register honest about what is still open. The report then turns the model into something to share: what the top risks are, what needs doing, and by whom.
 
 The additions to step 4:
+
+<table>
+<tr>
+<td valign="top">
 
 ```threat
 title = "Club bookings: step 5, controls and the report"
@@ -246,10 +294,17 @@ control C03 "Serve the API over HTTPS only" { covers = T04  due = "2027-01-31" }
 control C04 "Encrypt database backups" #verified { covers = T03 }
 ```
 
+</td>
+<td valign="top">
+
+<img src="images/step-by-step/step-5.png" alt="Step 5 in the Data flow view: mitigated threats struck through, and the plain HTTP flow still open" width="440">
+
+</td>
+</tr>
+</table>
+
 - A control without a status tag is planned.
 - With a residual likelihood, the register shows the risk before and after (T04: high → low), and the report's risk matrix shows both.
-
-![Step 5 in the Data flow view: mitigated threats struck through, the register showing controls and risk before and after, and one finding still open](images/step-by-step/step-5.png)
 
 Two threats are now struck through as mitigated, and the register shows each control with its status. One high finding is still there on purpose: C03, serving the API over HTTPS, is only planned, so the flow is still plain HTTP. That is exactly what the report's *Needs action* section is for.
 
