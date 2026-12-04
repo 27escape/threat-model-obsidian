@@ -104,6 +104,25 @@ and only two unused names. Scored (impact + risk) × (6 − effort), highest fir
 Suggested order: D1 and D3 and D6 now (documentation and deletions, no behaviour change); D2 with S4 after the
 release, since it changes how the workflows build; D4 and D5 as those files are next touched; D7 after D2.
 
+Step 5, test gaps (4 December 2026). What is well covered: the language, the views, the report and the edit engine
+(154 unit tests, every sample model built and drawn, every element and flow of every sample edited and put back);
+the web app end to end (`web-check.mjs`: every example and view, the forms, undo, exports, links, a narrow screen);
+diagrams settling (`dom-check.mjs`); the editor's own undo, note writing and the guide's models. The gaps, by what a
+miss would cost:
+
+- **T1 (high, quick): `web/markdown.js` has no unit test**, though it is where the web app turns the report and help
+  into the page, and so a security boundary (S1): only http(s) and in-page links, no HTML but the report's chips,
+  the entities (`&lt;`, `&#91;`). A table of inputs and the elements they must make.
+- **T2 (medium): nothing tests the plugin's own UI in a browser.** The *Tools* menu (`block-menu.js`: which items a
+  note and a `.threat` file get, the file names, Copy as code block's text, no downloads on mobile), the zoom's
+  *Fit* in an Obsidian pane, the sidebar editor's panel. Today these are checked by hand in the sample vault. Two
+  steps: unit tests for `block-menu.js`'s choices and texts with the stand-in (quick); later, a browser check that
+  loads `dist/threat-model/main.js` with the web app's Obsidian stand-in (larger).
+- **T3 (medium): `diagram-zoom.js`'s sums** (zoom in and out steps, *Fit* from the box and the pane) are checked only
+  through the web app. A unit test with a stand-in diagram would cover the plugin's pane too.
+- **T4 (low): no automated accessibility check.** An axe-core pass in `web-check.mjs` would catch missing labels and
+  contrast as they creep in; it needs a dependency (with D2). Step 6 covers it by hand first.
+
 ## Released
 
 - **Published on GitHub** (27escape/threat-model-obsidian): 0.1.0, 0.2.0, 0.2.1, 0.2.2 and 0.2.3. 0.2.0 dropped the `.flow` kind
