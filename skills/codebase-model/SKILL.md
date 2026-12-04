@@ -1,0 +1,169 @@
+---
+name: codebase-model
+description: Draft architecture (C4) or threat models of a code base for the Obsidian Threat Modelling plugin, as a small set of linked models read from the code. Use to map, understand or threat-model a repository.
+---
+
+# Modelling a code base
+
+Read a repository and draft a small set of models of it in the Threat Modelling plugin's language: the context it
+sits in, each part that is deployed, and the pipeline that builds and ships it. The models help a person understand
+the code base, and, when asked for, show where it can be attacked.
+
+**The language is the `threat-model` skill's.** Follow it for everything a model may say, its checks and how a model
+is delivered; this skill covers getting from code to models. If that skill isn't to hand, keep to elements, zones,
+flows, threats, controls and scenarios as below, and let the plugin's errors and warnings correct the rest.
+
+Every model is a **draft for a person to check**: some facts can't be read from code at all.
+
+## The workflow
+
+1. **Agree the scope** with the person (below) before reading much code.
+2. **Inventory**: what is built, what runs where, what documents already say.
+3. **Find the edges**: every way in or out of each part.
+4. **Plan the set** of models, and play it back.
+5. **Write the models**, one note each, top down; threats only if asked for.
+6. **Check** each model builds cleanly, and write the index.
+7. **Deliver** with the questions only the owner can answer.
+
+### 1. Agree the scope
+
+Ask, each with your recommendation (with a question tool, up to four at a time, the recommended answer first):
+
+- What the models are for: understanding the code (architecture only), or a security review (threats too).
+- Which parts: the whole repository, or one service, package or application in it.
+- Where the models may live. A public repository is fine for its own code. **A client's or employer's code is
+  modelled somewhere private** (their repository, or a private vault), never in a public place, and the models
+  carry no secrets, keys, internal host names or personal data read from the code.
+- How deep: the context and one model per deployed part is the default; components only where the risk is.
+
+### 2. Inventory
+
+Look before you read. In this order, as each is the cheapest source of the most meaning:
+
+1. **What the project says about itself:** README, `ARCHITECTURE.md`, `docs/`, decision records (`adr/`, `docs/adrs`),
+   `CLAUDE.md` or `AGENTS.md`, existing diagrams or threat models, security policies, a code review's findings.
+2. **What is built and from what:** package manifests (`package.json`, `pyproject.toml`, `go.mod`, `pom.xml`,
+   `*.csproj`, `Cargo.toml`), build files and their lists of sources, lockfiles.
+3. **Where it runs:** `Dockerfile`, compose files, Kubernetes manifests, Terraform or other infrastructure code,
+   serverless configs, `Procfile`, app manifests (a browser extension's, an editor plugin's).
+4. **How it is shipped:** CI workflows (`.github/workflows/`, `.gitlab-ci.yml`), release scripts, deploy scripts.
+5. **Its rules:** linter and security configs, Content-Security-Policy, permission lists, checks the project runs
+   on itself. A rule the code enforces is a fact you can rely on ("this never makes a network request").
+6. **Configuration:** environment variable names (never their values), config files, feature flags.
+
+Only then read source, and only where the inventory points: entry points, and the places the edges are.
+
+**A big repository:** don't try to read it all. Search for the edges (below) across it, read the inventory files,
+and sample the rest. If a search agent is available, send it to sweep the repository and report back the edges, so
+the file dumps stay out of the conversation. Say in each model what wasn't read.
+
+### 3. Find the edges
+
+An edge is anything that crosses a part's boundary. Search for each kind, and note the file it is in:
+
+- **In:** HTTP routes and handlers, command-line arguments, message consumers, file and upload readers, URL
+  parameters and fragments, clipboard and drag-and-drop, webhooks, scheduled jobs.
+- **Out:** HTTP clients and `fetch`, SDKs of outside services (payments, email, identity, cloud), sockets, message
+  producers, `window.open` and links, downloads, the clipboard.
+- **Storage:** database clients and ORMs, caches, file writes, object storage, browser storage, a host application's
+  own storage (a vault, a workspace).
+- **Identity:** sign-in, tokens, sessions, API keys, roles and permission checks: where they are checked, and where
+  they are trusted without a check.
+- **Secrets:** where keys and passwords come from (environment, a secrets manager, a file), never what they are.
+- **The supply chain:** where dependencies come from, whether they are locked, who can release, what is signed.
+
+Each edge becomes a flow (who calls whom, which way the data goes, over what, carrying what), and the places it
+connects become elements.
+
+### 4. Plan the set, and play it back
+
+Split by **the question each model answers**, not by size:
+
+1. **Context:** the system as one or a few boxes, the people who use it, and every outside system it touches.
+   "What does it touch, and where does trust change?"
+2. **One model per deployed part** (a service, a front end, a plugin, a mobile app): its containers or components
+   and the edges found for it. "What does this part read, do, write and expose?"
+3. **The release and supply chain:** the developer's machine, the repository, CI, the package registries, the
+   artefacts, where they are deployed or published. "How does code become what runs?"
+4. **More only where the risk is:** a component model for the part that handles payments or identity, say.
+
+Keep each model to about a dozen elements. Say each fact once: a fact belongs in the model that answers its
+question, and the others link to it. A library the code uses is a `technology`, not a box; a package the project
+writes is a box. A box that has parts of its own worth showing gets a model of its own, linked from it.
+
+Before writing, play the plan back: the models, what each shows, the zones, and anything you are unsure of.
+
+**Facts are yours, decisions are the owner's.** Look up everything the code and its documents can tell you. Ask about
+everything someone could have decided differently, or that code can't show: how it is deployed and on which
+network, who can release, whether two-factor sign-in is on, which data is sensitive, what is in or out of scope.
+
+### 5. Write the models
+
+- One note per model, numbered in reading order (`1 Context`, `2 API`, `3 Web front end`, `4 Release and supply
+  chain`), each with its model in a `threat` code block.
+- Top of each note: a sentence on the question it answers and the view to open it in, then **Questions for the
+  owner**: what you assumed and couldn't confirm.
+- In each model: `status = "draft"`, `owner` if known, `scope`, `out_of_scope`, and `assumptions` naming what was read
+  (for example "Read from src/, the Dockerfile and the CI workflows at v2.3.0").
+- `technology` on each part names the files or modules it stands for, so a reader can find them.
+- Link the set: the context's box for each part gets `link = "[[2 API]]"`; each detailed model says, in its
+  description, which model it opens up.
+- Zones follow trust: the internet, the user's device, the cloud account, the CI system, the network a database
+  sits on. Not folders, processes or disks: parts on one machine the user controls share a zone.
+- Point each flow the way the data goes: a read from a store is `store -> reader`.
+- Scenarios for the journeys that matter (signing in, the main task, a release); a scenario only where the order
+  of steps tells something the diagram doesn't.
+- **Threats, only for a security review:** start from what is known (a code review's findings, fixed ones as
+  mitigated with what fixed them; the controls that exist: checks, tests, signing, locked dependencies); then STRIDE
+  per element as the `threat-model` skill describes. Mark the threats you suggest, and rate each.
+
+### 6. Check
+
+- Each model builds with no errors or warnings: open it in the plugin or paste it into the web editor
+  (https://27escape.github.io/threat-model-obsidian/). Findings left are questions: keep them, or say why not.
+- Every ID is unique within its model, scenarios included; every `link` names a note in the set.
+- Each model is readable: about a dozen elements, labels short, the best view named in its note.
+- Nothing secret or confidential from the code is in a model.
+
+### 7. Deliver
+
+- A folder of notes beside the code (`docs/threat-model/` or `docs/architecture/`) or in the private place agreed,
+  with an index note (`README.md`): a table of the models, the question each answers, and its best view; how they
+  were made and from what; and what to keep up to date. Keep the models with the code, changed in the same commit as
+  what they describe, so a diff shows how the system changed.
+- Tell the person, briefly: the models made, the questions only they can answer, what wasn't read, and (for a
+  review) the few threats that matter most.
+- Write in British English.
+
+## A set of models from one repository
+
+Threat Modelling's own repository was modelled this way (`docs/threat-model/` in
+https://github.com/27escape/threat-model-obsidian): a context; the plugin inside Obsidian; the web app in the
+browser; the release and supply chain. The most useful sources were the rules the project enforces on itself (a
+check that forbids network calls, the web page's Content-Security-Policy), the files that list what is built, the
+CI workflows, the architecture document, and a code review's findings. The context model:
+
+```threat
+title = "Example: context"
+status = "draft"
+scope = "A plugin and its web app, their users, and what they depend on to be built and released."
+assumptions = ["Read from the repository's docs, build files and workflows; not checked with the owner"]
+level = "context"
+
+zone device "User's computer" { trust = "trusted" }
+zone internet "Internet" { trust = "untrusted" }
+
+person user "User" { zone = device }
+person dev "Maintainer" { zone = device }
+system plugin "The plugin" { zone = device  link = "[[2 Plugin]]" }
+system webapp "The web app" { zone = device  link = "[[3 Web app]]" }
+external host "The host application" { zone = device  description = "Where the plugin runs, and its files" }
+external github "GitHub" { zone = internet  link = "[[4 Release and supply chain]]" }
+
+user -> plugin "Writes models"
+plugin -> host "Reads and writes notes" { data = ["Model #confidential"] }
+user -> webapp "Writes models"
+github -> webapp "Serves the page" { protocol = "HTTPS" }
+host -> github "Downloads releases" { protocol = "HTTPS" }
+dev -> github "Pushes and releases" { protocol = "SSH"  authenticated = true }
+```

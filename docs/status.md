@@ -259,6 +259,9 @@ Reviewed with Kevin on 25 November 2026, one by one. Held ideas want a conversat
 
 ### To investigate
 
+- **Click through between models.** An element's `link = "[[note]]"` shows only in the report. Making it a click on
+  the diagram (or an item in the block's menu: *Open the linked model*) would let a set of models, such as
+  `docs/threat-model/`, be browsed in Obsidian. Raised while modelling this project, 4 December 2026.
 - **Toggle comments with Ctrl+/ (Cmd+/ on a Mac)**, as most code editors do: on the line the cursor is in, or on
   every line of a selection, add `// ` at the start, or take it away when every line already has it. In the web
   app's text (`web/editor.js`, with the page's own undo, `history.js`, and listed in Help's shortcuts,

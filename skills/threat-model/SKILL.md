@@ -116,6 +116,10 @@ Don't use the old DataFlow words `io`, `function`, `database` or `boundary`: the
 the public or a third party controls, and something like `"restricted"` or `"trusted"` for your own networks.
 An untrusted zone gets a warning shield on the Data flow view, and stores written straight from it are flagged.
 
+Draw zones where **trust** changes, not where folders, processes or disks do: one computer the user controls is one
+zone, even if the app and its files are separate parts. Splitting it only raises "is this encrypted?" findings about
+hand-offs that never leave the machine.
+
 Put an element in a zone by nesting it inside the zone's block, or with `zone = id` on the element (needed when the
 element is nested in a system). An element without a zone takes its parent's.
 
@@ -247,6 +251,8 @@ The plugin shows errors with line numbers when the model is opened, but check be
 - [ ] Threat models only: every threat has an ID, at least one STRIDE tag and exactly one rating.
 - [ ] Strings are closed, and no `"…"` string contains a `"`.
 - [ ] Sensitive data is tagged, and flows crossing zones have a `protocol` or `encrypted`.
+- [ ] A flow points the way the data goes: reading from a store is `store -> reader`, not `reader -> store`. Pointed
+  the wrong way, a read from an untrusted zone looks like a write to the store, and is flagged as one.
 - [ ] There is a scenario for each main journey, each step matching a flow, and suggested ones are marked.
 
 ## Delivering
@@ -261,6 +267,11 @@ The plugin shows errors with line numbers when the model is opened, but check be
 ```
 
 - Set `status = "draft"` and fill in `scope`, `out_of_scope` and `assumptions` from what you learnt.
+- **More than one model.** When one model would pass about a dozen elements, split it by the question each answers
+  (the context; each thing that is deployed; the release pipeline), one note each, and join them with `link`:
+  the context's box for a system gets `link = "[[2 Plugin]]"`, the note that opens it up, and each detailed model
+  links back. Put an index note beside them saying which model answers what, and which view shows it best. For a
+  whole code base, the `codebase-model` skill does this from the code.
 - After the model, tell the user in a few lines: what you couldn't read or had to guess, the threats you think matter
   most (for an architecture-only model, that threats can be added later), the scenarios you added (and which you
   suggested), and controls worth considering. Suggest they open the Data flow view first, try each scenario from the
