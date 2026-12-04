@@ -26,13 +26,14 @@ where the models go), skip this and start at step 1.
 2. **What it is:** package manifests and the frameworks in them (a React front end, a FastAPI service, an Obsidian
    plugin, a CLI).
 3. **What is deployed:** Dockerfiles, compose files, Kubernetes, Terraform or other infrastructure code, app
-   manifests. Each is a candidate model.
+   manifests; for AI-driven code, skills (`SKILL.md`), agent definitions, MCP server settings and plugin manifests.
+   Each is a candidate model.
 4. **How it ships:** CI workflows, release and deploy scripts; if there is a `.git` folder, the remotes in its
    `config` and the tags in `refs/tags/` and `packed-refs` (read as files, never by running git).
 5. **What it says about itself:** README, architecture documents, decision records, `CLAUDE.md` or `AGENTS.md`,
    security policies, existing diagrams or threat models.
 6. **Signals:** searches, not reading, for environment variable names, sign-in and token libraries, HTTP clients,
-   database drivers, cloud and payment SDKs.
+   database drivers, cloud and payment SDKs, AI model SDKs, and the tools and connectors a skill tells an AI to use.
 7. **Models already made:** look for existing models: `docs/threat-model/`, `docs/architecture/`, `*.threat`
    files, notes with `threat` code blocks, uncommitted ones included. Note the commit or version each index README
    says they were read from, and the scope answers it records.
@@ -91,6 +92,9 @@ Look before you read. In this order, as each is the cheapest source of the most 
    `*.csproj`, `Cargo.toml`), build files and their lists of sources, lockfiles.
 3. **Where it runs:** `Dockerfile`, compose files, Kubernetes manifests, Terraform or other infrastructure code,
    serverless configs, `Procfile`, app manifests (a browser extension's, an editor plugin's).
+   **AI-driven code** runs wherever it is loaded (a person's account, an organisation, a plugin marketplace) and is
+   found in: skills (`SKILL.md` and the scripts, references and pages it carries), agent definitions, MCP server
+   settings, plugin manifests and prompt files. A skill's `SKILL.md` is its entry point: read it first, like `main`.
 4. **How it is shipped:** CI workflows (`.github/workflows/`, `.gitlab-ci.yml`), release scripts, deploy scripts.
 5. **Its rules:** linter and security configs, Content-Security-Policy, permission lists, checks the project runs
    on itself. A rule the code enforces is a fact you can rely on ("this never makes a network request").
@@ -126,6 +130,14 @@ An edge is anything that crosses a part's boundary. Search for each kind, and no
   they are trusted without a check.
 - **Secrets:** where keys and passwords come from (environment, a secrets manager, a file), never what they are.
 - **The supply chain:** where dependencies come from, whether they are locked, who can release, what is signed.
+- **AI and agents**, where an AI follows instructions from the code (a skill, an agent, a prompt):
+  - *instructions in*: everything the AI reads while working (files, web pages, chats, connector results, an
+    artifact's page). Any of it can carry instructions that aren't the person's;
+  - *powers granted*: the tools it is told or allowed to use (shell, files, web, connectors, sending, publishing).
+    These set how much harm a misled AI could do;
+  - *what leaves*: data passed to connectors, downloads, published or shared pages, packages for other people;
+  - *the person's say*: where it stops to ask before acting, and what it does without asking;
+  - *values put into pages or scripts*: titles and other content filled into an HTML template or a command.
 
 Each edge becomes a flow (who calls whom, which way the data goes, over what, carrying what), and the places it
 connects become elements.
@@ -164,13 +176,21 @@ network, who can release, whether two-factor sign-in is on, which data is sensit
 - Link the set: the context's box for each part gets `link = "[[2 API]]"`; each detailed model says, in its
   description, which model it opens up.
 - Zones follow trust: the internet, the user's device, the cloud account, the CI system, the network a database
-  sits on. Not folders, processes or disks: parts on one machine the user controls share a zone.
+  sits on. Not folders, processes or disks: parts on one machine the user controls share a zone. For AI-driven
+  code: the person's account, their organisation, the AI's workspace, the person's computer, each connected
+  service, and anyone a result is sent to.
 - Point each flow the way the data goes: a read from a store is `store -> reader`.
 - Scenarios for the journeys that matter (signing in, the main task, a release); a scenario only where the order
   of steps tells something the diagram doesn't.
 - **Threats, only for a security review:** start from what is known (a code review's findings, fixed ones as
   mitigated with what fixed them; the controls that exist: checks, tests, signing, locked dependencies); then STRIDE
   per element as the `threat-model` skill describes. Mark the threats you suggest, and rate each.
+- **For AI-driven parts**, consider first: instructions hidden in content the AI reads (tampering, elevation of
+  privilege); data leaving through a tool, connector, download or shared page (information disclosure); content
+  put into a page or command without encoding (tampering); a skill or prompt changed without review, and copies of
+  it drifting apart (the supply chain). Credit the controls that exist: a rule that content is data, not
+  instructions; confirmations before acting; rules on who may receive what; leak and secret checks; encoding when
+  filling templates; testing in a throwaway place first.
 
 ### 6. Check
 
