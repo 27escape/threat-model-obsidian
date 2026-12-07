@@ -30,7 +30,7 @@ container releasesh "tools/release.sh" { zone = machine  technology = "bash" des
 store repo "Repository" { zone = github  technology = "git" }
 container actions "Release workflow" { zone = github  technology = "GitHub Actions" description = "Builds, tests, attests and drafts the release" }
 container pagesflow "Web app workflow" { zone = github  technology = "GitHub Actions" description = "Builds the page and deploys it to Pages" }
-container npmflow "npm workflow" { zone = github  technology = "GitHub Actions" description = "Builds the toolkit from a published release's tag and publishes it to npm" }
+container npmflow "npm workflow" { zone = github  technology = "GitHub Actions" description = "Builds the toolkit from a published release's tag and stages it on npm, for the maintainer to approve" }
 store release "GitHub release" { zone = github  description = "main.js, manifest.json, styles.css, threat-modelling.html, attested" }
 external pages "GitHub Pages" { zone = github }
 
@@ -40,6 +40,7 @@ external users "Users' Obsidian and browsers" { zone = internet }
 external toolusers "Toolkit users" { zone = internet  description = "People, CI and AI skills running npx threat-modelling on their own models" }
 
 dev -> releasesh "Runs a release"
+dev -> npm "Approves the staged toolkit" { protocol = "HTTPS"  authenticated = true }
 releasesh -> repo "Pushes main, the branch and the tag" {
   protocol = "SSH"
   authenticated = true
@@ -71,13 +72,13 @@ release -> community "The latest release, read by the list" { protocol = "HTTPS"
 release -> users "The plugin, installed and updated" { protocol = "HTTPS" }
 pages -> users "The web app page" { protocol = "HTTPS" }
 release -> npmflow "Publishing the release starts it"
-npmflow -> npm "Publishes threat-modelling, with provenance" {
+npmflow -> npm "Stages threat-modelling, with provenance" {
   protocol = "HTTPS"
   authenticated = true
   threat R4T4 "Someone publishes a harmful threat-modelling to npm" #S #T {
     likelihood = 2
     impact = 4
-    mitigation = "npm's trusted publishing: only this workflow, in this repository, can publish; no npm token exists to steal; provenance names the commit and the run. (0.4.0 was published by hand, before this.)"
+    mitigation = "Staged publishing: this workflow, in this repository, can only stage the package (npm's trusted publishing, stage-only); nothing is released until the maintainer approves it with two-factor sign-in, so neither a stolen workflow nor anything running as the maintainer can release alone. No npm token exists to steal, and provenance names the commit and the run. (0.4.0 was published by hand, before this.)"
   }
 }
 npm -> toolusers "The toolkit (npx threat-modelling)" { protocol = "HTTPS" }
@@ -88,7 +89,7 @@ control RC3 "Pages deploys only from a release tag (github-pages environment rul
 control RC4 "Two-factor sign-in on GitHub, and a passphrase on the SSH key (to confirm)" { covers = R4T1  owner = "Kevin Mulholland" }
 control RC6 "Read what changes before updating a locked package" { covers = R4T2  owner = "Kevin Mulholland" }
 control RC5 "Release checks before tagging: tests, check.mjs, lint (release.sh)" #implemented { covers = R4T2 }
-control RC7 "npm trusted publishing from the npm workflow, with provenance (set on npmjs.com)" #planned { covers = R4T4  owner = "Kevin Mulholland" }
+control RC7 "npm: stage-only trusted publishing from the npm workflow, approved with two-factor sign-in (set on npmjs.com)" #planned { covers = R4T4  owner = "Kevin Mulholland" }
 
 scenario cut "Cut a release" {
   dev -> releasesh
@@ -101,6 +102,7 @@ scenario cut "Cut a release" {
   release -> users
   release -> npmflow
   npmflow -> npm
+  dev -> npm
   npm -> toolusers
 }
 scenario deploy "Deploy the web app" {
@@ -111,4 +113,4 @@ scenario deploy "Deploy the web app" {
 }
 ```
 
-[web]: https://27escape.github.io/threat-model-obsidian/#model=ztVjbbuM2EP2VgfIQLyB7u2naAglSYJtesuguGiQp-hAFW5oaW1xTpEpScdwg_14ML7rYzmYLtE9xKHF45szMmaEeM5WdZMdwhRKZRWCqBNs2jdwAr5hQWZ657CRzwkmEMyiym8ogc_BBlyilUMsTMM9sLbJC6bVC4_f9ivdCwYdWVlpKpkp6ah1zrfWPS8MWzq9x3YSTLvQauC4R5sh1jRbWFXPQWjQWBO2V8gRchVAzoRwTCs2hhZrxSijM4RfhLtp5-gtvuRNa2RxUU-d-W8SdwyVbovXwf5tbUQqmDi1wXdetEm4DUlg388607qNefEwIb4ss2D4MVg93bOi1Aou8NcJtiuyuUMzatm48kGDgClkJC6NrcFpL-zpimtkqh9lSuKqdv15rs1pIvbavvf2G8RVb4uyT1QqYg69mx7Ovcv-IvFJNDWkHsLLEEtjCoQHhiiyHIvtNDRk7BaVBt86KEqFppQSDf7VonQVmEGo0SyxhLVylWwcG7wWuvSslWm6E9wXO4M-fyQfmWRMOnAbmI3VoOz48wrnRa4tmBjcVQiPbpVAd8jXOgTUN_a4tynsMEISC29sjuPQv3xGJqoTb26_hj_D-3d0pzBlf0aG3t2_gXCuHD-7ubvYnoVywVrqPBDvkGXOMqKF4Fupv7cnwGQNF9mGYSFzXTUvETf64fv-qyOARnGmt82b8LyyLDJ6ilRAsSDmx9b5B64zg4y1COTQKHRTZu_hza1urRgcVqkFDYS_xfgTXb_M2zzp3ngrFdXyect1WhH0r0_ZtBoe8Ulrq5cYDmTP_3jjoRXZeIV_ZHBwlTA5SKJfDPRortMph3gpZ5uDYMoempZRu2rkU3pL3xjptqA4bDVQKjbbCabMZAoq0buNZUjaPXWShwL2lIEipDL7A3lgk9nj6A_nSe8qcCzWiSvDSZYeSsg2tIYHxBVlkMWv_B3AeAR0VUGEj9cZCqEYvcduwVFNHUEPR-I8BUbathAsix1IGYJm4OrSUIEHZ4rMEWjV1gJzyJIS1O79newfwNiASvNknm0PNlFigdV4-c7BuI9HOuKXQ-s42rVNnm1WulinUqQTxgQqVyRDTHksieBuJz_NuE_Ec2Da4FNaNc73Tgx34lygxh_ctJ5WeMFXmsNAGeCy_S8k2ayOWlcuBPeCUa4M5_HT9Xij36nQYhl0vt9zq216Rdco97oV7IQ9thBZdZL_T38O9DcC-aIQAJ0M3MYfaZ3fuYUw3xNn5O3_s23dgV0JKC6ZVSqglqOZhhwvQisgSxnduv2yTVpHkTr8fCelVqyywPg0L1T_1r3pdu2x9SlMGhrljbpjiVdf2HKMYPBYKoDHaaa6l9-D6-oJMArDWVaic4MxhCWfUHpDWA3q4Or55Q6_rGokUatW7U1HMUsa5bpUDbeD6-gJWuPHCjCM34OAaDm4CIgApVihFpTUdfRTWRN0wTh3qG_r_qVBP5Hqjyeteht_6wraOmW117N8eKuPO-0HC6HWqmJFtKgjPYKiJvQRe3NxcXgcKe6qO_EHU242uhcVungJhfcNylFS601Ki48u4OA7_G7SibJn8OHr5TU9U9GXo-R5v9rpCFhIHfS5Ckf2404JGuvU45uBrz0HavRDSO2_XrGkG02JHSKDggKBGHgZzey2cWDJ_THgWF1Id_sR41R2RIMF8Eya-2HJOgakNJS8nsSFRo_PXLEUkDMiVsL6m0pAwzL1R2SVWLrt-4rMp3DCeo3ZvmZH9PlApakR47K59mnQo6LWhitKkKxk53sfG0NgfSegk9bmID-x2gthNz3m6ClHkVAltU7IY9GcNBie2zKXpOyb9F8HpB4hINWnoIAlTMQsXizjRGPrgMD5jIc6DjDVG36Niir9Y4C9r5PFAI_tBg0HFTL1o5W4v6AaQL5fD470lEK6GcZBPZ_ubs1ZyE_I6VQKFczvTc18WcZ-_rxF9Tq9QAT4IGkOdBuuQydMBZaBYHVM_3spSxzGtmsHE3xt9kfUz2XwDlZ8u5rigkYuQzF4NSy2q16g7D6a8yb62-uqz-RQmUqMlXJ2_ic3egtR8lQDZ6iSp9JTW4-xGULggwubaVR2FFiZUbN0WO6N_Z_UnSzgO7tGIhcASHoFruqrAWegLT0MgR4NrBKnXQLsmUYFfh5Wpv-VMe979KaJuJNao3PigWzop9xp8Nz6QNDl8h0iDu0-OODWneqIGOQmT5TRUMap7YbSio8C08rOn-0lhdCoVxc1aTxeMO23AiqWaCkVjUPp6QjnDoGHWNpUhCGFE6saHidPAtVoIU4cwj0-Dz30AGmP5FuLnEP-Zh1dMkX8xEb2sUVWylBkxujtnHv2bM78ZhDkM013ms-XS12i88PmnlEThlguT_v78AuVbmfVdvADs6kFqc-NvODtSCBOLjsKgmvqTnXHtiT9oJFNq5_Djl9mgT26omBEaeEvfIs5bNxoHvfJtj7-0tjPthsXRHEhL4-nNy_XOELPH3vb6qLFurYebwXgt9puIYNB6Bpg6HfPi1hERarDr88PPU4mQnQl2YHW0tjs_dKsD5E-Fyp7-AQ
+[web]: https://27escape.github.io/threat-model-obsidian/#model=ztVhtb9y4Ef4rA-WD14C8ufh8PcCBC6TutQma9AzbxX2wjBxXml0xpkgdSXm9NfzfDzMktZJ2HSdA-8leipzXZ54Z8jHT2Wl2ApeoUDgEoStwXduqDZS1kDrLM5-dZl56hXAGRXZdWxQePpkKlZJ6dQr2maNFVmiz1mj53L_wXmr41KnaKCV0RV-dF75z_LmyYul5rTRt0PTerKE0FcICS9Ogg3UtPHQOrQNJZ5U6BV8jNEJqL6RGe-CgEWUtNebwT-nfd4v0F96VXhrtctBtk_OxaHcOF2KFjs3_deFkJYU-cFCapum09BtQ0vk5O9P5z2b5OVl4U2RB9kGQerAjw6w1OCw7K_2myG4LLZzrmpYNCQIuUVSwtKYBb4xyr6NNc1fnMF9JX3eL12tj75bKrN1rlt-K8k6scP7FGQ3Cww_zk_kPOX8ir3TbQDoBoqqwArH0aEH6IsuhyH7Vw4i9BW3AdN7JCqHtlAKLf3TovANhERq0K6xgLX1tOg8W7yWu2ZUKXWkl-wJn8Ps_yAfBUZMevAHBmTpwfTzYwoU1a4d2Dtc1Qqu6ldS95WtcgGhb-r9xqO4xmCA13NwcwwVvvqUg6gpubn6E38L-29u3sBDlHSm9uXkD50Z7fPC3t_Pfycql6JT_TGYHnAkvKDSUz0L_13AwGDFQZJ-GQCpN03YUuNlvVx8PiwwewdvOeRbD_2FVZPAUpYRkQcLEZL9F560sx0ek9mg1eiiyD_HfybFOjxQVukVLaa_wfmQuH2OZZ707T4UuTfyesO5qsn2CtH2HwWNZa6PMasOGLATvGye9yM5rLO9cDp4Ak4OS2udwj9ZJo3NYdFJVOXixyqHtCNJtt1CSJbE3zhtLddgaoFJojZPe2M3QoBjWqT0rQvPYRREKnCUFQkpl8A3yxiSxx9O_kS9bT4X3oUZ0BUxdbkgpU9NaIhguyCKLqP0_GMcWkKpgFbbKbByEamSKm5ql2yYaNSSN_7FBhLY76QPJiYQArFKsDhwBJDQPz0QsPRgdaHpp7IThmVra1pr7GOWEoZDy3rZtJnacmRpLwudfXA6N0HKJzjO15uD8RqGbl47Szl3vqEldb177RiUYpPLEBypioUK-t7ak4E8t4RroD1EOQiYsrqTz4zrouWLH_AtUmMPHriQGnwldhbCVsTQvlNisrVzVPgfxgEelsZjDL1cfpfaHb4cp2vVy4ta2JRZZz-rjPrnX5KGM0L6L7D_092Bvc3AvCiGDk6DriK_u2ZN7ImZaitn5B1b77gO4O6mUA9tpLfUKdPuwEwvCpK9RWu7qvOwSjxEdH_11RLKXnXYgtjDsN4U0vwsQDiXCuK9SGtiH1hpvSqPCIHR9fXFVZACi8zVqL0vhsYIzahTM81vFbAXT6UXnanRcOWHcWVihy7rvtl5Qeh8LDWNlV1fvydr9ymg9BAYuT67f0HbTIMWbJoTdYSwWgChL02kPxsLV1Xu4ww33AxxFCF5dwavrYBGAkneoZG0MqT4Oa7JpRUmN8Sf6_VRodr015PWW_d8xnzgv7JSUt7uHhLyzPzAnbadcjWRTrXEEQ7ntDWDM1jhUx6yIRgprGumwH-NAOu6TnvBqegqncHxbLE7Cb4tOVp1Qn0eb32wDFX0Zer7Hm_3Aeyp0isEW5lBkf9_pfCNKfBzH4EeOQTq9lIqdd2vRtoMhtQ9ICMErMjXGYXBdaKSXK8Fqwre4kEr8F1HWvYpkEiw2YdCMne4tCL0h8JbEY8SXpH8tUkbCXF5LxzWVZpMh9kZll6JyEVtcRFO42Hx3TW8TlbJGAY9NfQuT3graNiRoGrCVIMe3ubF024hB6Nn6uYwP5PZc2w_tebqBUeZ0BV1biZj0ZwUGJybi0tAfQf9N5mznlhhqoucBCFMxSx-LOIUxcO9VGDOmBJ8HDmNe1kKXL1b3ywR5MiDItkeFgFrYZtmp3R7jDdn4XVx4shf_V6GltH18TgOQE_Qpf1No51wHRqtN6EgRZYGmZuGCG68jA8F52HxE5w7pNuk5HSyZs1FBp71U0zlOpA5IJcfNY22OlqL0xoKTK31EIHMGNEpf035w3ijU28utNpYKOOhLrVu4qSJyqn-iUEbjHP7NYQZv7lADPkia5L0B51GocJPeogC0aGIpx8tt6qC203OY8fWbSWM72i42UPMgtsAlTacU6PnhkDoiG48GmcGwPNs3gRx-tT7CYG-NgsvzN3EucqBMeZcMcvVpSucRrccxl0wpJeFhYXzdh9fBjMijP-Lm9HPefHFkx6t7tHIpsYJHKA3d-OAs9LmnoSHHg9sYsfGAi2exo7wOK0d8WTzaxp21yKZV2KD2Y0U3pCnnnnI7Vkg9JjznpPsP4zlePhIMqOHPwhB-FFgJ9b20RpMqsJ36qnaefEZaqc6vd-BLE2N6hCLMCGiFc21tyYQwTfbj0MwbKI1eStuENI-1wdfe0ca2_AXiqxK_lpW10ORfBCLTNJdJQkbM7o7O4-_R-dMgzeHe0SNfrFaBfcK9mb8SiMJjAcy2zxAvhHyCrJ_DXel0wD57yCm18PGzWJ7Ip3qOeWDmMN1Cv7h5aTgrr1oltN6x7OTlUNGzJmphpYGyo_ee886PZl9m-uk1gtZ2RvuwOBp6aWk8qnJ72pnY9sibro-miMl6uGGN12JzjRYM-uzAn_hrSnnMg31YQrn2I87wQTCFZ2d4H0gdre2OTv3qwI-nQmdPfwI

@@ -12,7 +12,8 @@
 #   current     show the manifest version, the latest release and its state, commits since, and the next versions
 #   retry       for a release whose GitHub side went wrong (a failed or stuck workflow run): publishes the draft if
 #               there is one, otherwise pushes the tag again (deleting it on GitHub first), which starts the
-#               workflow afresh; for a published release that npm hasn't got, runs the npm workflow again.
+#               workflow afresh; for a published release that npm hasn't got, approves the staged version, or
+#               runs the npm workflow again when nothing is staged.
 #               Default: the latest release tag. Nothing is rebuilt or retagged.
 #   --dry-run   run the checks and the build, then say what would happen; change nothing, push nothing
 #   --yes       don't ask before changing the version, tagging or pushing
@@ -31,8 +32,10 @@
 #      attests main.js, manifest.json, styles.css and the web app page (threat-modelling.html) and drafts the release;
 #      this script then publishes that draft
 #      with the GitHub CLI (gh) when it is installed and signed in, or says where to publish it on github.com
-#   8. npm: publishing the release starts .github/workflows/npm.yml, which publishes the command-line toolkit
-#      (threat-modelling) at the same version, with npm's trusted publishing; retry runs it again if it failed
+#   8. npm: publishing the release starts .github/workflows/npm.yml, which stages the command-line toolkit
+#      (threat-modelling) at the same version on npm, with npm's trusted publishing; this script waits for it and
+#      offers to approve it (npm stage approve, which asks for your two-factor code), or says how to on npmjs.com.
+#      Approving needs npm 11.15 or later, signed in (npm login). retry approves it, or stages it again if it failed.
 # Safe to run again with the same version: steps already done (version set, tag on this commit, release made) are
 # skipped. If GitHub's side fails after the tag is pushed, use retry: running it again doesn't restart the workflow.
 set -euo pipefail
@@ -108,6 +111,42 @@ npm_state() {
   elif grep -q E404 <<<"$v"; then echo no
   else echo '?'; fi
 }
+# the stage id of threat-modelling VERSION waiting for approval on npm, or nothing (npm stage needs npm 11.15 or
+# later, signed in; a staged item is { id, packageName, version, tag, … })
+npm_staged_id() {
+  command -v npm >/dev/null || return 0
+  timeout 30 npm stage list threat-modelling --json 2>/dev/null | node -e '
+    let s = "";
+    process.stdin.on("data", (d) => (s += d)).on("end", () => {
+      try {
+        const m = JSON.parse(s).find((x) => x.packageName === "threat-modelling" && x.version === process.argv[1]);
+        if (m) process.stdout.write(String(m.id));
+      } catch {}
+    });' "$1" || true
+}
+# npm: wait for the npm workflow to stage threat-modelling VERSION, then offer to approve it
+npm_approve() {
+  say "npm"
+  [ "$(npm_state "$VERSION")" = yes ] && { echo "   threat-modelling $VERSION is on npm already"; return 0; }
+  if [ "$DRY" = 1 ]; then echo "   would wait for the npm workflow to stage threat-modelling $VERSION, then offer to approve it"; return 0; fi
+  echo "   waiting for the npm workflow to stage threat-modelling $VERSION (a few minutes)…"
+  local id='' r=y
+  for _ in $(seq 1 30); do
+    id=$(npm_staged_id "$VERSION")
+    [ -n "$id" ] && break
+    sleep 10
+  done
+  if [ -n "$id" ]; then
+    [ "$YES" = 1 ] || read -r -p "   Approve threat-modelling $VERSION on npm? npm asks for your two-factor code [y/N] " r
+    if [[ "$r" =~ ^[Yy] ]]; then run npm stage approve "$id" && return 0; fi
+  fi
+  cat <<EOF
+   threat-modelling $VERSION isn't approved yet. Approve it on npmjs.com (https://www.npmjs.com/package/threat-modelling,
+   its staged versions), or here:  npm stage list threat-modelling   then   npm stage approve <id>
+   (npm 11.15 or later, signed in with npm login). If nothing is staged, the npm run may have failed
+   (https://github.com/$REPO/actions): tools/release.sh retry $VERSION runs it again.
+EOF
+}
 LAST=$(latest_tag)
 
 # ---- current: where things stand, then stop
@@ -129,7 +168,7 @@ if [ "$MODE" = current ]; then
         echo "   on GitHub:       released"
         case "$(npm_state "$LAST")" in
           yes) echo "   on npm:          threat-modelling $LAST" ;;
-          no) echo "   on npm:          not yet: tools/release.sh retry (or see the npm run in GitHub Actions)" ;;
+          no) echo "   on npm:          not yet (staged, waiting for approval?): tools/release.sh retry" ;;
           *) echo "   on npm:          can't tell: npm isn't installed or can't be reached" ;;
         esac
         ;;
@@ -178,7 +217,7 @@ publish_release() {
       draft)
         ask "Publish the draft release $NAME $VERSION?"
         run gh release edit "$VERSION" --draft=false --latest
-        echo "   publishing it starts the npm workflow, which publishes threat-modelling $VERSION (https://github.com/$REPO/actions)"
+        npm_approve
         ;;
       *) if [ "$DRY" = 1 ]; then echo "   would publish the draft once GitHub Actions has made it"; else echo "   no draft yet: check https://github.com/$REPO/actions, then run tools/release.sh retry $VERSION"; fi ;;
     esac
@@ -215,9 +254,13 @@ if [ "$MODE" = retry ]; then
       case "$(npm_state "$VERSION")" in
         yes) echo "   and threat-modelling $VERSION is on npm: nothing to retry" ;;
         no)
-          ask "npm hasn't got threat-modelling $VERSION. Run the npm workflow for it again?"
-          run gh workflow run npm.yml -f tag="$VERSION"
-          echo "   started: see https://github.com/$REPO/actions"
+          if [ -n "$(npm_staged_id "$VERSION")" ]; then
+            npm_approve
+          else
+            ask "Nothing is staged for threat-modelling $VERSION on npm. Run the npm workflow for it again?"
+            run gh workflow run npm.yml -f tag="$VERSION"
+            npm_approve
+          fi
           ;;
         *) echo "   npm can't be checked from here: see the npm run in https://github.com/$REPO/actions" ;;
       esac
