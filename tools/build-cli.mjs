@@ -2,7 +2,7 @@
 //   node tools/build-cli.mjs
 // engine.js is the plugin's own source (the files under "js" in tools/files.json, in order), so the toolkit reads
 // models exactly as the plugin and the web app do; the command's own files are src/cli/*.mjs. Its version is the
-// plugin's (src/manifest.json). Publish with:  npm publish dist/cli
+// plugin's (src/manifest.json). Publish with:  npm publish ./dist/cli   (the "./" matters: npm reads dist/cli as a GitHub repository)
 import fs from 'node:fs';
 
 const o = JSON.parse(fs.readFileSync('tools/files.json', 'utf8'));
