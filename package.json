@@ -11,7 +11,8 @@
     "web-check": "node tools/web-check.mjs",
     "dom-check": "node tools/dom-check.mjs",
     "a11y-check": "node tools/a11y-check.mjs",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "build:cli": "node tools/build-cli.mjs"
   },
   "devDependencies": {
     "lucide-static": "1.87.0",

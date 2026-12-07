@@ -1,0 +1,70 @@
+// The toolkit for npm (src/cli, built by tools/build-cli.mjs): check and links on real folders, as a user runs them.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+
+execFileSync(process.execPath, ['tools/build-cli.mjs']);
+const run = (...args) => {
+  const r = spawnSync(process.execPath, ['dist/cli/cli.mjs', ...args], { encoding: 'utf8' });
+  return { code: r.status, out: r.stdout + r.stderr };
+};
+const folder = (notes) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tm-cli-'));
+  for (const [name, text] of Object.entries(notes)) fs.writeFileSync(path.join(dir, name), text);
+  return dir;
+};
+const note = (title, body) => `# ${title}\n\nA model.\n\n\`\`\`threat\ntitle = "${title}"\n${body}\n\`\`\`\n`;
+const base = 'person u "User"\nsystem s "System"\nu -> s "Uses"';
+
+test('the built package names its command and carries the plugin\'s version', () => {
+  const pkg = JSON.parse(fs.readFileSync('dist/cli/package.json', 'utf8'));
+  assert.equal(pkg.name, 'threat-modelling');
+  assert.equal(pkg.version, JSON.parse(fs.readFileSync('src/manifest.json', 'utf8')).version);
+  assert.deepEqual(pkg.bin, { 'threat-modelling': 'cli.mjs' });
+  for (const f of pkg.files) assert.ok(fs.existsSync(`dist/cli/${f}`), f);
+  assert.equal(run('--help').code, 0);
+  assert.equal(run('nonsense').code, 2);
+});
+
+test('check passes the project\'s own models, whose links the Python script made', () => {
+  const r = run('check', 'docs/threat-model');
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /4 models: no problems/);
+});
+
+test('check finds errors, a link to a missing note, and a threat in two models', () => {
+  const dir = folder({
+    '1 Context.md': note('1 Context', `${base}\nsystem t "T" { link = "[[2 Missing]]" }\nthreat T1 "Settings saved without a merge (R2.9)" { on = [s] }`),
+    '2 Part.md': note('2 Part', `${base}\nthreat T1 "A save without a merge (R2.9)" { on = [s] }\nthreat T2 "Notes LEAVE the computer!" { on = [s] }`),
+    '3 More.threat': `title = "3"\n${base}\nthreat T1 "notes leave the computer" { on = [s] }\nperson u "Again"`,
+    'README.md': '# Index\n\nNo model here.\n',
+  });
+  const r = run('check', dir, '--no-links');
+  assert.equal(r.code, 1);
+  assert.match(r.out, /1 Context: t links to \[\[2 Missing\]\], which isn't in this folder/);
+  assert.match(r.out, /2 Part: T1 "A save without a merge \(R2\.9\)" is also in 1 Context \(T1\)/);
+  assert.match(r.out, /3 More: T1 "notes leave the computer" is also in 2 Part \(T2\)/);
+  assert.match(r.out, /3 More, line \d+: "u" is used twice/);
+  assert.doesNotMatch(r.out, /README/);
+});
+
+test('links adds the line and the link, is safe to run again, and check then wants them current', () => {
+  const dir = folder({ 'A.md': note('A', base), 'B.md': `No title here.\n\n\`\`\`threat\n${base}\n\`\`\`\n`, 'C.threat': base });
+  assert.equal(run('check', dir).code, 1);
+  assert.match(run('links', dir).out, /Updated: A, B/);
+  assert.match(run('links', dir).out, /Updated: none/);
+  assert.equal(run('links', dir, '--check').code, 0);
+  const a = fs.readFileSync(path.join(dir, 'A.md'), 'utf8');
+  assert.match(a, /^# A\n\n\[Open this model in the web app\]\[web\]/);
+  assert.match(a, /\n\[web\]: https:\/\/27escape\.github\.io\/threat-model-obsidian\/#model=z[A-Za-z0-9_-]+\n$/);
+  assert.match(fs.readFileSync(path.join(dir, 'B.md'), 'utf8'), /^\[Open this model in the web app\]\[web\]/);
+  assert.equal(fs.readFileSync(path.join(dir, 'C.threat'), 'utf8'), base);
+  assert.equal(run('check', dir).code, 0);
+  fs.writeFileSync(path.join(dir, 'A.md'), a.replace('"Uses"', '"Uses it"'));
+  const stale = run('check', dir);
+  assert.equal(stale.code, 1);
+  assert.match(stale.out, /A: its web app link is stale/);
+});
