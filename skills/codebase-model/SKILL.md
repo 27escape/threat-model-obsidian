@@ -204,8 +204,9 @@ network, who can release, whether two-factor sign-in is on, which data is sensit
 - Each model is readable: about a dozen elements, labels short, the best view named in its note.
 - Nothing secret or confidential from the code is in a model.
 - No threat appears twice across the set: compare titles and review numbers between the models.
-- **When models already existed** (refreshed, or redone elsewhere): compare the old and new threat lists. In the
-  index, list each threat that was dropped, merged or renamed, and why. A threat dropped without a reason is a
+- **When models already existed** (refreshed, or redone elsewhere): compare the old and new threat lists, against
+  every earlier set in the repository (or the ones the person names), not only the latest. In the index, list each
+  threat from any of them that was dropped, merged or renamed, and why. A threat dropped without a reason is a
   mistake until the owner agrees.
 
 ### 7. Deliver
