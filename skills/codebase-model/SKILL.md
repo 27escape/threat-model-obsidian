@@ -176,6 +176,8 @@ network, who can release, whether two-factor sign-in is on, which data is sensit
 - `technology` on each part names the files or modules it stands for, so a reader can find them.
 - Link the set: the context's box for each part gets `link = "[[2 API]]"`; each detailed model says, in its
   description, which model it opens up.
+- **Links in the notes' text are Markdown links**, `[2 API](2%20API.md)` (spaces as `%20`), so they work on GitHub
+  as well as in Obsidian. `[[…]]` only inside a model (`link`, descriptions), where the plugin needs it.
 - Zones follow trust: the internet, the user's device, the cloud account, the CI system, the network a database
   sits on. Not folders, processes or disks: parts on one machine the user controls share a zone. For AI-driven
   code: the person's account, their organisation, the AI's workspace, the person's computer, each connected
@@ -204,6 +206,7 @@ network, who can release, whether two-factor sign-in is on, which data is sensit
 - Each model is readable: about a dozen elements, labels short, the best view named in its note.
 - Nothing secret or confidential from the code is in a model.
 - No threat appears twice across the set: compare titles and review numbers between the models.
+- Every note has a current link to the web app (below): `python3 model_links.py <folder> --check` reports none stale.
 - **When models already existed** (refreshed, or redone elsewhere): compare the old and new threat lists, against
   every earlier set in the repository (or the ones the person names), not only the latest. In the index, list each
   threat from any of them that was dropped, merged or renamed, and why. A threat dropped without a reason is a
@@ -212,12 +215,63 @@ network, who can release, whether two-factor sign-in is on, which data is sensit
 ### 7. Deliver
 
 - A folder of notes in the place agreed in step 1 (beside the code, in a vault, or elsewhere; committed or not, as agreed),
-  with an index note (`README.md`): a table of the models, the question each answers, and its best view; how they
-  were made and from what; and what to keep up to date. When the models are kept with the code, change them in the
-  same commit as what they describe, so a diff shows how the system changed.
+  with an index note (`README.md`): a table of the models (each name a Markdown link to its note), the question each
+  answers, and its best view; how they were made and from what; and what to keep up to date. When the models are
+  kept with the code, change them, and their web app links, in the same commit as what they describe, so a diff
+  shows how the system changed.
 - Tell the person, briefly: the models made, the questions only they can answer, what wasn't read, and (for a
   review) the few threats that matter most.
 - Write in British English.
+
+### Links to the web app
+
+Someone reading the notes on GitHub, or anywhere without the plugin, sees only the model's text. So each note gets a
+link that opens its model in the web app, with all its views: under the title, "[Open this model in the web
+app][web]", and at the end of the note, `[web]: https://27escape.github.io/threat-model-obsidian/#model=z…`. The model
+travels in the link, compressed, after the `#`, which a browser never sends to a website; the link does stay in the
+reader's browser history.
+
+The link is a copy of the model, so make it with this script after writing the models, and again whenever one
+changes, in the same commit. Save it in your workspace (not the repository; a copy is `tools/model-links.py` in the
+Threat Modelling repository) and run `python3 model_links.py <folder>`; `--check` only reports stale links. It adds
+the line under the title if missing, replaces the `[web]:` line, and leaves notes without a `threat` block alone.
+
+```python
+"""Add or refresh an "Open in the web app" link in each model note of a folder (--check: only report stale links)."""
+import base64, json, pathlib, re, sys, zlib
+
+BASE = 'https://27escape.github.io/threat-model-obsidian/'
+BLOCK = re.compile(r'^```threat[^\n]*\n(.*?)^```', re.S | re.M)
+TOP = ('[Open this model in the web app][web]: its diagrams, views and threat register. The link carries the '
+       'model, so it is rebuilt whenever the model changes.')
+
+def link(name, text):
+    c = zlib.compressobj(9, zlib.DEFLATED, -15)
+    raw = c.compress(json.dumps({'n': name, 't': text}, ensure_ascii=False, separators=(',', ':')).encode()) + c.flush()
+    return BASE + '#model=z' + base64.urlsafe_b64encode(raw).decode().rstrip('=')
+
+def refresh(note):
+    s = note.read_text(encoding='utf-8')
+    m = BLOCK.search(s)
+    if not m:
+        return s
+    body = re.sub(r'\n*^\[web\]: .*\n?', '\n', s, flags=re.M).rstrip('\n') + '\n'
+    if '][web]' not in body:
+        title = re.match(r'# .*\n', body)
+        body = (title.group(0) + '\n' + TOP + '\n' + body[title.end():]) if title else TOP + '\n\n' + body
+    return body + '\n[web]: ' + link(note.stem, m.group(1)) + '\n'
+
+folder, check = pathlib.Path(sys.argv[1]), '--check' in sys.argv
+stale = []
+for note in sorted(folder.glob('*.md')):
+    new = refresh(note)
+    if new != note.read_text(encoding='utf-8'):
+        stale.append(note.name)
+        if not check:
+            note.write_text(new, encoding='utf-8')
+print(('Stale: ' if check else 'Updated: ') + (', '.join(stale) or 'none'))
+sys.exit(1 if check and stale else 0)
+```
 
 ## A set of models from one repository
 

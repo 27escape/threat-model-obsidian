@@ -21,3 +21,16 @@ test('the project\'s own threat models build cleanly, and link to each other by 
     }
   }
 });
+
+test('each of the project\'s own models has a current link to the web app (tools/model-links.py)', async () => {
+  const { inflateRawSync } = await import('node:zlib');
+  for (const n of fs.readdirSync(dir).filter((n) => /^\d .*\.md$/.test(n))) {
+    const s = fs.readFileSync(new URL(n, dir), 'utf8');
+    assert.match(s, /\]\[web\]/, `${n}: no "Open this model in the web app" line`);
+    const m = /^\[web\]: https:\/\/27escape\.github\.io\/threat-model-obsidian\/#model=z([A-Za-z0-9_-]+)$/m.exec(s);
+    assert.ok(m, `${n}: no [web] link`);
+    const got = JSON.parse(inflateRawSync(Buffer.from(m[1], 'base64url')).toString('utf8'));
+    assert.equal(got.n, n.replace(/\.md$/, ''), n);
+    assert.equal(got.t, tmFirstBlock(s), `${n}: the link is stale: run python3 tools/model-links.py docs/threat-model`);
+  }
+});
