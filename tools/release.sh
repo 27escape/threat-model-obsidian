@@ -12,7 +12,8 @@
 #   current     show the manifest version, the latest release and its state, commits since, and the next versions
 #   retry       for a release whose GitHub side went wrong (a failed or stuck workflow run): publishes the draft if
 #               there is one, otherwise pushes the tag again (deleting it on GitHub first), which starts the
-#               workflow afresh. Default: the latest release tag. Nothing is rebuilt or retagged.
+#               workflow afresh; for a published release that npm hasn't got, runs the npm workflow again.
+#               Default: the latest release tag. Nothing is rebuilt or retagged.
 #   --dry-run   run the checks and the build, then say what would happen; change nothing, push nothing
 #   --yes       don't ask before changing the version, tagging or pushing
 #   --no-push   stop after tagging (to push later, run it again without --no-push)
@@ -30,6 +31,8 @@
 #      attests main.js, manifest.json, styles.css and the web app page (threat-modelling.html) and drafts the release;
 #      this script then publishes that draft
 #      with the GitHub CLI (gh) when it is installed and signed in, or says where to publish it on github.com
+#   8. npm: publishing the release starts .github/workflows/npm.yml, which publishes the command-line toolkit
+#      (threat-modelling) at the same version, with npm's trusted publishing; retry runs it again if it failed
 # Safe to run again with the same version: steps already done (version set, tag on this commit, release made) are
 # skipped. If GitHub's side fails after the tag is pushed, use retry: running it again doesn't restart the workflow.
 set -euo pipefail
@@ -96,6 +99,15 @@ release_state() {
   have_gh || { echo unknown; return; }
   gh release view "$1" --json isDraft --jq 'if .isDraft then "draft" else "published" end' 2>/dev/null || echo none
 }
+# whether npm has the toolkit at this version: yes, no, or ? when npm isn't installed or can't be reached
+npm_state() {
+  command -v npm >/dev/null || { echo '?'; return; }
+  local v
+  # a version npm hasn't got is an error (E404), as is npm being unreachable: tell them apart
+  if v=$(timeout 20 npm view "threat-modelling@$1" version 2>&1); then [ "$v" = "$1" ] && echo yes || echo no
+  elif grep -q E404 <<<"$v"; then echo no
+  else echo '?'; fi
+}
 LAST=$(latest_tag)
 
 # ---- current: where things stand, then stop
@@ -113,7 +125,14 @@ if [ "$MODE" = current ]; then
   elif [ "$r" != "$(git rev-list -n 1 "$LAST")" ]; then echo "   on GitHub:       the tag is on a different commit there"
   else
     case "$(release_state "$LAST")" in
-      published) echo "   on GitHub:       released" ;;
+      published)
+        echo "   on GitHub:       released"
+        case "$(npm_state "$LAST")" in
+          yes) echo "   on npm:          threat-modelling $LAST" ;;
+          no) echo "   on npm:          not yet: tools/release.sh retry (or see the npm run in GitHub Actions)" ;;
+          *) echo "   on npm:          can't tell: npm isn't installed or can't be reached" ;;
+        esac
+        ;;
       draft) echo "   on GitHub:       a draft, not yet published: tools/release.sh retry" ;;
       none) echo "   on GitHub:       tagged, but no release: tools/release.sh retry" ;;
       *) echo "   on GitHub:       tagged (sign in with \"gh auth login\" to see the release itself)" ;;
@@ -156,7 +175,11 @@ publish_release() {
     done
     case "$state" in
       published) echo "   already published" ;;
-      draft) ask "Publish the draft release $NAME $VERSION?"; run gh release edit "$VERSION" --draft=false --latest ;;
+      draft)
+        ask "Publish the draft release $NAME $VERSION?"
+        run gh release edit "$VERSION" --draft=false --latest
+        echo "   publishing it starts the npm workflow, which publishes threat-modelling $VERSION (https://github.com/$REPO/actions)"
+        ;;
       *) if [ "$DRY" = 1 ]; then echo "   would publish the draft once GitHub Actions has made it"; else echo "   no draft yet: check https://github.com/$REPO/actions, then run tools/release.sh retry $VERSION"; fi ;;
     esac
   else
@@ -187,7 +210,19 @@ if [ "$MODE" = retry ]; then
   [ "$REMOTE" != '?' ] || [ "$DRY" = 1 ] || fail "GitHub can't be reached"
   state=$(release_state "$VERSION")
   case "$state" in
-    published) echo "   $NAME $VERSION is already published: nothing to retry"; exit 0 ;;
+    published)
+      echo "   $NAME $VERSION is already published on GitHub"
+      case "$(npm_state "$VERSION")" in
+        yes) echo "   and threat-modelling $VERSION is on npm: nothing to retry" ;;
+        no)
+          ask "npm hasn't got threat-modelling $VERSION. Run the npm workflow for it again?"
+          run gh workflow run npm.yml -f tag="$VERSION"
+          echo "   started: see https://github.com/$REPO/actions"
+          ;;
+        *) echo "   npm can't be checked from here: see the npm run in https://github.com/$REPO/actions" ;;
+      esac
+      exit 0
+      ;;
     draft) echo "   the draft is there"; publish_release; exit 0 ;;
     unknown)
       echo "   Without a signed-in GitHub CLI this can't see the release. Check https://github.com/$REPO/releases first:"

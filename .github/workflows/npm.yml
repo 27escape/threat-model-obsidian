@@ -1,0 +1,50 @@
+name: npm
+
+# When a release is published (tools/release.sh publishes the draft that release.yml makes), publish the
+# command-line toolkit, threat-modelling, to npm at the same version, built from the release's tag.
+# It uses npm's trusted publishing: npm trusts this workflow, in this repository, to publish the package (set once on
+# npmjs.com, in the package's settings), so no npm token is stored anywhere, and npm adds provenance: anyone can see
+# which commit and which run built it. Safe to run again: a version npm already has is skipped.
+# To publish a release whose npm step failed: Actions, npm, Run workflow, with its tag
+# (or tools/release.sh retry X.Y.Z, which does that).
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag to publish, for example 0.4.1
+        required: true
+
+permissions:
+  contents: read
+  id-token: write # npm's trusted publishing, and its provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Build the toolkit, at the tag's version
+        run: |
+          node tools/build-cli.mjs
+          v=$(node -p "require('./dist/cli/package.json').version")
+          [ "$v" = "$TAG" ] || { echo "The toolkit says $v, the tag $TAG"; exit 1; }
+      - name: Its tests
+        run: node --test test/cli.test.mjs test/own-models.test.mjs
+      - name: Publish, unless npm has this version already
+        run: |
+          if [ "$(npm view "threat-modelling@$TAG" version 2>/dev/null)" = "$TAG" ]; then
+            echo "threat-modelling $TAG is on npm already"
+            exit 0
+          fi
+          npm install -g npm@11.6.2 # trusted publishing needs npm 11.5.1 or later; pinned, as the release depends on it
+          npm publish ./dist/cli
