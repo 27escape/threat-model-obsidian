@@ -109,6 +109,7 @@ Look before you read. In this order, as each is the cheapest source of the most 
 
    Leave `logs/` alone: it holds people's names and email addresses. Commits and their signatures are compressed
    objects, not readable this way; say what that leaves unknown (who can release, whether releases are signed).
+   Put what was found in the models' `assumptions`, and what wasn't (no remote, no hooks): an empty answer is a fact.
 
 Only then read source, and only where the inventory points: entry points, and the places the edges are.
 
@@ -185,6 +186,9 @@ network, who can release, whether two-factor sign-in is on, which data is sensit
 - **Threats, only for a security review:** start from what is known (a code review's findings, fixed ones as
   mitigated with what fixed them; the controls that exist: checks, tests, signing, locked dependencies); then STRIDE
   per element as the `threat-model` skill describes. Mark the threats you suggest, and rate each.
+- **Each threat once in the set:** in the most detailed model that shows the element or flow it is on. A higher
+  model links to that model rather than repeating the threat (the context may say "threats: see [[2 API]]" in a
+  description). A threat that spans parts goes where its fix would be made.
 - **For AI-driven parts**, consider first: instructions hidden in content the AI reads (tampering, elevation of
   privilege); data leaving through a tool, connector, download or shared page (information disclosure); content
   put into a page or command without encoding (tampering); a skill or prompt changed without review, and copies of
@@ -199,6 +203,10 @@ network, who can release, whether two-factor sign-in is on, which data is sensit
 - Every ID is unique within its model, scenarios included; every `link` names a note in the set.
 - Each model is readable: about a dozen elements, labels short, the best view named in its note.
 - Nothing secret or confidential from the code is in a model.
+- No threat appears twice across the set: compare titles and review numbers between the models.
+- **When models already existed** (refreshed, or redone elsewhere): compare the old and new threat lists. In the
+  index, list each threat that was dropped, merged or renamed, and why. A threat dropped without a reason is a
+  mistake until the owner agrees.
 
 ### 7. Deliver
 
