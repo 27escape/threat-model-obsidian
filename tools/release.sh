@@ -141,10 +141,13 @@ npm_approve() {
     if [[ "$r" =~ ^[Yy] ]]; then run npm stage approve "$id" && return 0; fi
   fi
   cat <<EOF
-   threat-modelling $VERSION isn't approved yet. Approve it on npmjs.com (https://www.npmjs.com/package/threat-modelling,
-   its staged versions), or here:  npm stage list threat-modelling   then   npm stage approve <id>
-   (npm 11.15 or later, signed in with npm login). If nothing is staged, the npm run may have failed
-   (https://github.com/$REPO/actions): tools/release.sh retry $VERSION runs it again.
+   threat-modelling $VERSION isn't approved yet. Approve it here (npm 11.15 or later, signed in with npm login):
+     npm stage list threat-modelling
+     npm stage approve <id>
+   or on npmjs.com, under the package's staged versions:
+     https://www.npmjs.com/package/threat-modelling
+   If nothing is staged, the npm run may have failed; tools/release.sh retry $VERSION runs it again. The runs:
+     https://github.com/$REPO/actions
 EOF
 }
 LAST=$(latest_tag)
@@ -219,14 +222,17 @@ publish_release() {
         run gh release edit "$VERSION" --draft=false --latest
         npm_approve
         ;;
-      *) if [ "$DRY" = 1 ]; then echo "   would publish the draft once GitHub Actions has made it"; else echo "   no draft yet: check https://github.com/$REPO/actions, then run tools/release.sh retry $VERSION"; fi ;;
+      *) if [ "$DRY" = 1 ]; then echo "   would publish the draft once GitHub Actions has made it"; else printf '   no draft yet: check the runs, then run tools/release.sh retry %s\n     https://github.com/%s/actions\n' "$VERSION" "$REPO"; fi ;;
     esac
   else
     cat <<EOF
-   GitHub Actions is drafting the release now (see https://github.com/$REPO/actions): it builds, tests, attests
+   GitHub Actions is drafting the release now:
+     https://github.com/$REPO/actions
+   It builds, tests, attests
    main.js, manifest.json, styles.css and threat-modelling.html, and drafts "$NAME $VERSION" with them and the notes.
    When it has finished (a few minutes):
-     1. open https://github.com/$REPO/releases
+     1. open the releases page:
+          https://github.com/$REPO/releases
      2. edit the draft "$NAME $VERSION" (by github-actions)
      3. tick "Set as the latest release" and click Publish release
    If the run fails or stays queued: tools/release.sh retry $VERSION
@@ -262,13 +268,14 @@ if [ "$MODE" = retry ]; then
             npm_approve
           fi
           ;;
-        *) echo "   npm can't be checked from here: see the npm run in https://github.com/$REPO/actions" ;;
+        *) printf "   npm can't be checked from here: see the npm run\n     https://github.com/%s/actions\n" "$REPO" ;;
       esac
       exit 0
       ;;
     draft) echo "   the draft is there"; publish_release; exit 0 ;;
     unknown)
-      echo "   Without a signed-in GitHub CLI this can't see the release. Check https://github.com/$REPO/releases first:"
+      echo "   Without a signed-in GitHub CLI this can't see the release. Check the releases page first:"
+      echo "     https://github.com/$REPO/releases"
       echo "   if a draft $VERSION is there, publish it there (or delete it if it is incomplete) instead of retrying."
       ;;
   esac
