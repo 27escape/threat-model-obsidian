@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Write a threat model as text and see it as C4, sequence and data-flow diagrams, with STRIDE threats coloured by risk. Everything stays in your browser.">
 <title>Threat Modelling</title>
-<!-- Threat Modelling 0.5.0, web app. Built from the plugin's source by tools/build-web.mjs. Pele 1.13.0 (MIT), Lucide (ISC). -->
+<!-- Threat Modelling 0.5.1, web app. Built from the plugin's source by tools/build-web.mjs. Pele 1.13.0 (MIT), Lucide (ISC). -->
 <style>
 /* @src src/web/theme.css */
 /* The web app's stand-in for Obsidian's theme: the CSS variables the plugin's styles use, with values close to
@@ -655,6 +655,10 @@ svg tspan.tm-tid-closed { fill: var(--text-muted); text-decoration: line-through
   stroke: var(--interactive-accent);
   stroke-width: 3px;
 }
+
+/* a box whose link leads to another model (linked.js): a dashed ring in the accent colour, and a pointer */
+.pele-node.tm-linked > :is(rect, path, circle, polygon):first-of-type { stroke: var(--interactive-accent) !important; stroke-width: 3px !important; stroke-dasharray: 6 3; }
+.pele-node.tm-linked { cursor: pointer; }
 /* @src src/register.css */
 /* Threat Modelling: under the diagram (after diagram.css): the findings, the threat table's Status column, and the
    threat form shared with the web app. */
@@ -1788,13 +1792,6 @@ kbd {
   font-size: var(--font-ui-small);
   font-weight: var(--font-semibold);
   white-space: nowrap;
-}
-
-/* a box whose link opens another model of the set (or of the user's own): a ring in the accent colour */
-.tw-view .pele-node.tw-linked > :is(rect, path, circle, polygon):first-of-type {
-  stroke: var(--interactive-accent) !important;
-  stroke-width: 3px !important;
-  stroke-dasharray: 6 3;
 }
 </style>
 </head>
@@ -4146,6 +4143,137 @@ function tmThreatFences(text) {
   }
   return out;
 }
+/* @src src/comment.js */
+// Ctrl+/ (Cmd+/ on a Mac) comments lines out with "// ", or back in when every line already is, as most code editors
+// do: the caret's line, or every line a selection touches (a selection ending at a line's start leaves that line out),
+// with "// " at the least indent among them, so a block stays lined up; blank lines are left alone. In the web app's
+// text and the .threat file view (textareas: tmCommentKey), and in a note inside a ```threat block only (a
+// CodeMirror key, tmCommentKeymap, ahead of Obsidian's own Ctrl+/, which comments with %% for the whole note; outside a
+// threat block it lets that run), and as the command "Toggle comment in a threat model" (tmCommentInEditor).
+
+/**
+ * The change that toggles comments on the lines from..to of text touch: { start, end, insert, from, to } (replace
+ * text[start, end) with insert, then select from..to), or null when they are all blank.
+ */
+function tmToggleComment(text, from, to) {
+  const start = text.lastIndexOf('\n', from - 1) + 1;
+  const last = to > from && text[to - 1] === '\n' ? to - 1 : to;
+  let end = text.indexOf('\n', last);
+  if (end < 0) end = text.length;
+  const lines = text.slice(start, end).split('\n');
+  const full = lines.filter((l) => l.trim());
+  if (!full.length) return null;
+  const off = full.every((l) => /^\s*\/\//.test(l));
+  const indent = Math.min(...full.map((l) => /^\s*/.exec(l)[0].length));
+  // each line's change: at pos, `gone` characters taken out and `added` put in
+  const edits = lines.map((l) => {
+    if (!l.trim()) return { line: l, pos: 0, gone: 0, added: 0 };
+    if (!off) return { line: `${l.slice(0, indent)}// ${l.slice(indent)}`, pos: indent, gone: 0, added: 3 };
+    const m = /^(\s*)\/\/ ?/.exec(l);
+    return { line: l.slice(0, m[1].length) + l.slice(m[0].length), pos: m[1].length, gone: m[0].length - m[1].length, added: 0 };
+  });
+  const insert = edits.map((e) => e.line).join('\n');
+  // where a place in the old text is in the new: moved with the text around it on its line
+  const moved = (at) => {
+    if (at > end) return at + insert.length - (end - start); // past the lines (a selection ending at the next line's start)
+    const i = text.slice(start, at).split('\n').length - 1;
+    const col = at - (text.lastIndexOf('\n', at - 1) + 1);
+    const e = edits[i];
+    const before = edits.slice(0, i).reduce((n, x) => n + x.line.length + 1, start);
+    const c = col <= e.pos ? col : col >= e.pos + e.gone ? col - e.gone + e.added : e.pos;
+    return before + c;
+  };
+  return { start, end, insert, from: moved(from), to: from === to ? moved(from) : moved(to) };
+}
+
+/** Ctrl+/ (Cmd+/) pressed? */
+const tmIsCommentKey = (e) => (e.ctrlKey || e.metaKey) && !e.altKey && (e.key === '/' || e.code === 'Slash');
+
+/**
+ * A key pressed in a model's textarea: Ctrl+/ toggles comments, as typing would change the text (so its undo and the
+ * page's history both see it). Returns whether it did.
+ */
+function tmCommentKey(ta, e) {
+  if (!tmIsCommentKey(e)) return false;
+  e.preventDefault();
+  const r = tmToggleComment(ta.value, ta.selectionStart, ta.selectionEnd);
+  if (!r) return true;
+  ta.focus();
+  ta.setSelectionRange(r.start, r.end);
+  // insertText keeps the browser's own undo, and fires beforeinput and input as typing does
+  if (!document.execCommand('insertText', false, r.insert)) {
+    ta.setRangeText(r.insert, r.start, r.end);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  ta.setSelectionRange(r.from, r.to);
+  return true;
+}
+
+/** The ```threat block a stretch of a note's text is inside: true when from..to are both in one. */
+const tmInThreatBlock = (text, from, to) => tmThreatFences(text).some((f) => from >= f.from && to <= f.to);
+
+/** For notes: Mod-/ inside a threat block toggles "// " comments; elsewhere it leaves the key to Obsidian. */
+function tmCommentKeymap() {
+  return Prec.highest(
+    keymap.of([
+      {
+        key: 'Mod-/',
+        run: (view) => {
+          const text = view.state.doc.toString();
+          const sel = view.state.selection.main;
+          if (!tmInThreatBlock(text, sel.from, sel.to)) return false;
+          const r = tmToggleComment(text, sel.from, sel.to);
+          if (r) view.dispatch({ changes: { from: r.start, to: r.end, insert: r.insert }, selection: { anchor: r.from, head: r.to } });
+          return true;
+        },
+      },
+    ])
+  );
+}
+
+/** The command's work on an Obsidian editor: whether it can (checking), or toggling comments in its threat block. */
+function tmCommentInEditor(checking, editor) {
+  const text = editor.getValue();
+  const from = editor.posToOffset(editor.getCursor('from'));
+  const to = editor.posToOffset(editor.getCursor('to'));
+  if (!tmInThreatBlock(text, from, to)) return false;
+  if (checking) return true;
+  const r = tmToggleComment(text, from, to);
+  if (!r) return true;
+  editor.replaceRange(r.insert, editor.offsetToPos(r.start), editor.offsetToPos(r.end));
+  editor.setSelection(editor.offsetToPos(r.from), editor.offsetToPos(r.to));
+  return true;
+}
+
+/**
+ * Obsidian's own Toggle comment (Ctrl+/ unless the user changed it) wraps the word in %%; its hotkey runs before an
+ * editor keymap does. Inside a threat block, it toggles "// " comments instead; anywhere else it is left as it was,
+ * and whatever key the user gave it works. Put back when the plugin is switched off.
+ */
+function tmTakeToggleComment(plugin) {
+  const cmd = plugin.app.commands && plugin.app.commands.commands && plugin.app.commands.commands['editor:toggle-comments'];
+  if (!cmd) return false;
+  let on = true;
+  const key = typeof cmd.editorCheckCallback === 'function' ? 'editorCheckCallback' : typeof cmd.editorCallback === 'function' ? 'editorCallback' : null;
+  if (!key) return false;
+  const was = cmd[key];
+  const ours =
+    key === 'editorCheckCallback'
+      ? function (checking, editor, ctx) {
+          if (on && editor && tmCommentInEditor(checking, editor)) return true;
+          return was.call(this, checking, editor, ctx);
+        }
+      : function (editor, ctx) {
+          if (on && editor && tmCommentInEditor(false, editor)) return;
+          return was.call(this, editor, ctx);
+        };
+  cmd[key] = ours;
+  plugin.register(() => {
+    on = false; // if another plugin wrapped it since, ours stays in its chain but only passes through
+    if (cmd[key] === ours) cmd[key] = was;
+  });
+  return true;
+}
 /* @src src/mermaid.js */
 // Helpers shared by the three Mermaid views: safe text, short IDs, trimming.
 
@@ -5528,6 +5656,8 @@ class ThreatModelPlugin extends Plugin {
     });
     this.registerEditorExtension(tmEditorExtension());
     this.registerEditorExtension(tmDiagramEditorExtension(this)); // the same for diagrams in Live Preview
+    this.registerEditorExtension(tmCommentKeymap()); // Ctrl+/ inside a threat block: "// " comments (comment.js)
+    this.app.workspace.onLayoutReady(() => tmTakeToggleComment(this)); // and Obsidian's own Toggle comment there
     this.registerMarkdownPostProcessor((el) => tmHighlightReading(el));
     // boxed STRIDE letters and icons in any note's diagrams, such as saved reports, watched while the section is shown
     // and threat IDs linked to the note's threat register, if it has one
@@ -5561,6 +5691,11 @@ class ThreatModelPlugin extends Plugin {
         const model = tmBuildModel(text).model;
         tmOpenInWebEditor(text, (model && model.title) || (view.file ? view.file.basename : ''));
       },
+    });
+    this.addCommand({
+      id: 'toggle-comment',
+      name: 'Toggle comment in a threat model',
+      editorCheckCallback: (checking, editor) => tmCommentInEditor(checking, editor),
     });
     this.addCommand({
       id: 'save-report-note',
@@ -5619,6 +5754,80 @@ web -> api "POST /login" {
 api -> db "Reads the account" { protocol = "TLS"  data = ["Password hash #secret"] }
 api -> web "Session cookie" { protocol = "HTTPS"  data = ["Session ID #secret"] }
 `;
+/* @src src/linked.js */
+// Boxes that link to another model (link = "[[2 Plugin]]"). Where a build can tell where a link leads
+// (plugin.linkTarget(link, sourcePath): { label, tip, open(newTab), hover(event, el)? }, or null), each such box on a
+// diagram gets a dashed ring in the accent colour (tm-linked), a tooltip saying where it leads, and, on hover, the
+// build's preview (Obsidian's page preview). In Obsidian a click on it opens the note, Ctrl-click (Cmd-click) in a new
+// tab, and while editing, its panel has an Open button (TmBlock.clicked, TmEditorView.linkTarget); in the web app,
+// Ctrl-click and the panel's Open button (app-keys.js, set-open.js).
+
+/** Watch a diagram (drawn now or later) and mark its linked boxes; a stop function, or null when none link anywhere. */
+function tmMarkLinkedSoon(body, model, plugin, sourcePath) {
+  if (!plugin.linkTarget) return null;
+  const ids = tmMmIds(model);
+  const targets = new Map(); // a box's Mermaid ID → where its link leads
+  for (const e of model.elements) {
+    const to = e.link && plugin.linkTarget(e.link, sourcePath);
+    if (to) targets.set(ids.get(e.id), to);
+  }
+  if (!targets.size) return null;
+  const run = () => {
+    for (const [mm, to] of targets)
+      for (const node of body.querySelectorAll(`.pele-node[data-id="${mm}"]`)) {
+        if (node.classList.contains('tm-linked')) continue;
+        node.classList.add('tm-linked');
+        const tip = node.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'title');
+        tip.textContent = to.tip || `Opens “${to.label}”`;
+        node.prepend(tip);
+        if (to.hover) node.addEventListener('mouseover', (ev) => to.hover(ev, node));
+      }
+  };
+  run();
+  let frame = 0;
+  const watch = new MutationObserver(() => {
+    if (!frame)
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        run();
+      });
+  });
+  watch.observe(body, { childList: true, subtree: true });
+  return () => {
+    watch.disconnect();
+    if (frame) window.cancelAnimationFrame(frame);
+  };
+}
+
+/** Where the box a click on a diagram landed on links to, or null (not a box, no link, or one that leads nowhere). */
+function tmLinkedClicked(model, plugin, sourcePath, target) {
+  if (!plugin.linkTarget) return null;
+  const item = twClickedItem(model, target);
+  const e = item && item.type === 'element' && tmElement(model, item.id);
+  return (e && e.link && plugin.linkTarget(e.link, sourcePath)) || null;
+}
+
+/** The note an element's [[link]] names: "[[2 Plugin|the plugin]]" → "2 Plugin"; '' when it isn't a [[link]]. */
+function tmLinkPath(link) {
+  const m = /^\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]$/.exec(String(link || '').trim());
+  return m ? m[1].trim() : '';
+}
+
+// in Obsidian: a link leads to a note in the vault, found as Obsidian finds a [[link]] from the note it is in
+Object.assign(ThreatModelPlugin.prototype, {
+  linkTarget(link, sourcePath) {
+    const path = tmLinkPath(link);
+    const file = path && this.app.metadataCache.getFirstLinkpathDest(path, sourcePath || '');
+    if (!file) return null;
+    const from = sourcePath || '';
+    return {
+      label: file.basename,
+      tip: `Opens “${file.basename}”: click, or Ctrl-click (Cmd-click on a Mac) for a new tab`,
+      open: (newTab) => this.app.workspace.openLinkText(path, from, !!newTab),
+      hover: (event, el) => this.app.workspace.trigger('hover-link', { event, source: TM_HOVER_SOURCE, hoverParent: { hoverPopover: null }, targetEl: el, linktext: path, sourcePath: from }),
+    };
+  },
+});
 /* @src src/mermaid-draw.js */
 // Drawing a diagram's Mermaid text. With Obsidian's own Mermaid (loadMermaid) the diagram is drawn straight into the
 // block, so no Markdown post-processor runs on it: going through MarkdownRenderer ran every plugin's post-processor
@@ -5675,7 +5884,8 @@ function tmMermaidProblem(el, e) {
 // shows: threat-table.js) and its key (legend.js). Diagrams are Mermaid, drawn by Obsidian's own Markdown renderer.
 // The report is never shown in the block: its button saves it as a note and opens that in a new tab (report-note.js).
 // In Obsidian, an Edit switch before Report opens the model in the Threat model editor (editor-view.js); while it is
-// on, a click on a box, a zone, an arrow, a threat ID or a row of the threat register opens that there.
+// on, a click on a box, a zone, an arrow, a threat ID or a row of the threat register opens that there. A box whose
+// link names another note is ringed (linked.js): a click opens that note (while editing, Ctrl-click does).
 // Used for "threat" code blocks and, inside TmFileView, for .threat files.
 
 class TmBlock extends MarkdownRenderChild {
@@ -5779,9 +5989,20 @@ class TmBlock extends MarkdownRenderChild {
     this.editBtn.setAttr('aria-pressed', String(this.editing));
   }
 
-  /** A click on the block while editing: a row of the threat register, or a box, zone or arrow on the diagram. */
+  /**
+   * A click on the block: on a box whose link leads to a note, that note (Ctrl-click: in a new tab; while editing, only
+   * Ctrl-click, as a click opens the box's panel); while editing, a row of the threat register, or a box, zone or
+   * arrow on the diagram, in the Threat model editor.
+   */
   clicked(e) {
-    if (!this.editing || !(e.target instanceof Element)) return;
+    if (!(e.target instanceof Element)) return;
+    const mod = e.ctrlKey || e.metaKey;
+    const to = e.target.closest('.mermaid svg') && (!this.editing || mod) && tmLinkedClicked(this.model, this.plugin, this.sourcePath, e.target);
+    if (to) {
+      e.preventDefault();
+      return to.open(mod);
+    }
+    if (!this.editing) return;
     const view = this.plugin.editorViewIfOpen();
     if (!view || !view.panel) return;
     const row = e.target.closest('tr[data-tm-threat]');
@@ -5836,6 +6057,8 @@ class TmBlock extends MarkdownRenderChild {
       clear: () => tmShowFootprint(body, null),
     };
     inner.register(tmColourStrideSoon(body, links, true));
+    const linked = tmMarkLinkedSoon(body, this.model, this.plugin, this.sourcePath);
+    if (linked) inner.register(linked);
     this.watchZoom(body, inner);
     tmDrawMermaid(this.text(), body, { app: this.plugin.app, sourcePath: this.sourcePath, component: inner });
     tmThreatTableInto(this.table, view === 'structure' && !overlay ? [] : tmViewThreats(this.model, view, { scenario }), this.model);
@@ -7149,6 +7372,13 @@ class TwHistory {
     this.timer = setTimeout(() => (this.typing = false), TW_TYPING_PAUSE);
   }
 
+  /** Before a change that is a step of its own (not typing, such as Ctrl+/): kept as it was, and ends any burst. */
+  step(before) {
+    this.record(before);
+    this.typing = false;
+    clearTimeout(this.timer);
+  }
+
   canUndo() {
     return this.past.length > 0;
   }
@@ -7179,7 +7409,10 @@ class TwHistory {
 // which keeps the history (history.js).
 
 class TwEditor {
-  /** o: { beforeChange(textBefore), changed(text) }. */
+  /**
+   * o: { beforeChange(textBefore, step), changed(text) }; step: a change of its own (Ctrl+/), not part of typing. The
+   * editor's own changes (Tab, Ctrl+/) say so themselves: the browser fires no beforeinput for them.
+   */
   constructor(parent, o) {
     this.o = o;
     this.el = parent.createDiv({ cls: 'tw-editor' });
@@ -7203,10 +7436,16 @@ class TwEditor {
         leaving = true;
         return;
       }
+      if (tmIsCommentKey(e)) {
+        this.o.beforeChange(this.ta.value, true);
+        tmCommentKey(this.ta, e); // Ctrl+/ (Cmd+/) toggles comments (comment.js)
+        return;
+      }
       const wasLeaving = leaving;
       leaving = false;
       if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || wasLeaving) return;
       e.preventDefault();
+      this.o.beforeChange(this.ta.value);
       document.execCommand('insertText', false, '  ');
     });
   }
@@ -7408,7 +7647,7 @@ const TW_ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', '#39': 
 
 /** Text with its inline Markdown, added to el. */
 function twInline(el, text, opts = {}) {
-  const re = /(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(`([^`]+)`)|(\[\[#\^([A-Za-z0-9-]+)\\?\|([^\]]+)\]\])|(\[([^\]]+)\]\(([^)\s]+)\))|(<span class="(tm-[A-Za-z0-9 _-]+)">(.*?)<\/span>)|(&(nbsp|amp|lt|gt|quot|#39|#91);)/g;
+  const re = /(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(`([^`]+)`)|(\[\[#\^([A-Za-z0-9-]+)\\?\|([^\]]+)\]\])|(\[([^\]]+)\]\(([^)\s]+)\))|(<span class="(tm-[A-Za-z0-9 _-]+)">(.*?)<\/span>)|(&(nbsp|amp|lt|gt|quot|#39|#91);)|(\[\[([^\]#|\\]+)(?:#[^\]|\\]*)?(?:\\?\|([^\]]+))?\]\])/g;
   let at = 0;
   let m;
   while ((m = re.exec(text))) {
@@ -7426,6 +7665,14 @@ function twInline(el, text, opts = {}) {
       else twInline(el.createSpan(), m[11], opts); // links to the repository's own files: just their text here
     } else if (m[13]) twInline(el.createSpan({ cls: m[14] }), m[15], opts);
     else if (m[16]) el.appendText(TW_ENTITIES[m[17]]);
+    else if (m[18]) {
+      // an Obsidian link, [[1 Context]] or [[1 Context|the context]] (\| in a table): with opts.notes a link to that
+      // note, as a Markdown one is; otherwise its text
+      const name = m[19].trim();
+      const label = (m[20] || name).trim();
+      if (opts.notes && !/[/:]/.test(name)) el.createEl('a', { cls: 'tw-md-note', href: '#', text: label, attr: { 'data-note': name.replace(/\.(md|threat)$/i, '') } });
+      else el.appendText(label);
+    }
     at = re.lastIndex;
   }
   if (at < text.length) el.appendText(text.slice(at));
@@ -9220,6 +9467,11 @@ class TwApp {
     this.store = new TwStore(window.localStorage);
     this.plugin = { app: twApp, settings: Object.assign({}, TM_DEFAULTS), blockState: new Map(), manifest: { name: 'Threat Modelling' } };
     this.plugin.openThreat = (id) => this.panel.showThreat({ id }); // a threat ID clicked on a diagram
+    // where a box's [[link]] leads: another model of its set, or of the user's own (linked.js rings such boxes)
+    this.plugin.linkTarget = (link) => {
+      const to = this.linkTarget(link);
+      return to && { ...to, tip: `Opens “${to.label}”: Ctrl-click (Cmd-click on a Mac), or click it for its panel` };
+    };
     twApp.onReport = (name, text) => twShowReport(this, name, text); // the Report button shows the report here
     this.life = new Component();
     this.life.load();
@@ -9316,7 +9568,7 @@ class TwApp {
     this.edit = main.createEl('section', { cls: 'tw-edit', attr: { 'aria-label': 'Model text' } });
     this.banner = this.edit.createDiv({ cls: 'tw-banner' });
     this.editor = new TwEditor(this.edit, {
-      beforeChange: (before) => this.history.typed(before),
+      beforeChange: (before, step) => (step ? this.history.step(before) : this.history.typed(before)),
       changed: (text) => this.typed(text),
     });
     this.panel = new TwEditPanel(this, main);
@@ -10047,24 +10299,6 @@ Object.assign(TwApp.prototype, {
     return key && { label: twShortName(key), open: () => this.open('mine', key) };
   },
 
-  /** Mark the boxes on the diagram shown whose link opens another model: a ring, and a tooltip saying so. */
-  markLinks() {
-    const model = this.block && this.block.model;
-    if (!model) return;
-    const ids = tmMmIds(model);
-    for (const e of model.elements) {
-      const key = e.link && this.linked(e.link);
-      if (!key) continue;
-      for (const node of this.view.querySelectorAll(`.mermaid .pele-node[data-id="${ids.get(e.id)}"]`)) {
-        if (node.hasClass('tw-linked')) continue;
-        node.addClass('tw-linked');
-        const tip = node.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'title');
-        tip.textContent = `Opens “${twShortName(key)}”: Ctrl-click (Cmd-click on a Mac), or click it for its panel`;
-        node.prepend(tip);
-      }
-    }
-  },
-
   /** The stored model a [[link]] from the model shown names: in its own set first, then the user's own; or null. */
   linked(link) {
     const m = /^\[\[([^\]|#]+)/.exec(String(link || '').trim());
@@ -10224,6 +10458,7 @@ const TW_SHORTCUTS = [
   ['?', 'Help (when not typing)'],
   ['Esc', 'Close a menu, a dialog or the panel'],
   ['Tab', 'In the text: indent by two spaces (Esc, then Tab, to leave it)'],
+  ['Ctrl+/', 'In the text: comment or uncomment the line, or the lines selected (⌘/ on a Mac)'],
 ];
 
 Object.assign(TwApp.prototype, {
@@ -10247,11 +10482,6 @@ Object.assign(TwApp.prototype, {
       if (item) this.panel.showItem(item);
     });
     document.addEventListener('fullscreenchange', () => this.draw());
-    // the diagrams are drawn (and redrawn, view by view) after the block is made: mark linked boxes as they appear
-    new MutationObserver(() => {
-      clearTimeout(this.timers.marks);
-      this.timers.marks = setTimeout(() => this.markLinks(), 50);
-    }).observe(this.view, { childList: true, subtree: true });
   },
 
   /** Show the text with line n selected. */
