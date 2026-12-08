@@ -3,6 +3,29 @@
 Where Threat Modelling stands, what is decided, and what might come next. Read this before starting work in a new
 chat; update it when something here changes.
 
+## Release 0.5.1: checklist
+
+Prepared on 8 December 2026: click-through between models in Obsidian, and Ctrl+/ comments. The last of the work Kevin
+wanted before the Obsidian community listing. Ticked: done. Unticked: still to do.
+
+### Before
+
+- [x] Unit tests (193), `check.mjs`, lint: pass on Kevin's machine; `web-check.mjs` (Ctrl+/ and its undo),
+  `dom-check.mjs` and `a11y-check.mjs`: pass in the cloud workspace.
+- [x] Tried in Kevin's E2I vault: Ctrl+/ in a threat block gives `//`, outside it `%%`; linked boxes click through.
+- [x] No change to saved data, settings, file formats, command IDs (one added) or view types. `minAppVersion` 1.15.0.
+- [x] Release notes: `docs/release-notes/0.5.1.md`; the README's note has 0.5.1 at the top.
+- [ ] In WSL: `tools/release.sh 0.5.1 --dry-run`.
+
+### Release
+
+- [ ] `tools/release.sh 0.5.1`; approve the toolkit on npm when it asks (or on npmjs.com).
+
+### After
+
+- [ ] The website has the web app's Ctrl+/; `npm view threat-modelling version` says 0.5.1.
+- [ ] Decide: submit to the Obsidian community listing.
+
 ## Release 0.5.0: checklist
 
 Prepared on 8 December 2026. The Obsidian community listing is left alone until the work in hand is finished (Kevin).
