@@ -3,6 +3,40 @@
 Where Threat Modelling stands, what is decided, and what might come next. Read this before starting work in a new
 chat; update it when something here changes.
 
+## Release 0.5.0: checklist
+
+Prepared on 8 December 2026. The Obsidian community listing is left alone until the work in hand is finished (Kevin).
+Ticked: done. Unticked: still to do.
+
+### Before
+
+- [x] Unit tests (187), `check.mjs`, `npm run lint`, `threat-modelling check docs/threat-model`: pass on Kevin's machine;
+  `web-check.mjs` (sets, zips, click-through, view pages, set links), `dom-check.mjs` (45 diagrams settle) and
+  `a11y-check.mjs` (a set's front page and a note too): pass in the cloud workspace, on the same source.
+- [x] No change to saved data that needs a migration: the web app's store is still `version: 1`, with an optional
+  `sets` and a model's optional `note`; models saved by 0.4.0 open as before (tested). The plugin's settings, file
+  formats, command IDs and view types are unchanged.
+- [x] `minAppVersion` stays 1.15.0.
+- [x] Release notes: `docs/release-notes/0.5.0.md`; the README's note has 0.5.0 then 0.4.0, then the link to all releases.
+- [x] npm: trusted publisher set up on npmjs.com, stage-only (no boxes ticked).
+- [ ] In WSL: `npm ci`, then `tools/release.sh minor --dry-run`.
+- [ ] npm 11.15 or later in WSL to approve from the terminal (`npm install -g npm@latest`), or approve on npmjs.com.
+
+### Release
+
+- [ ] `tools/release.sh minor` (0.4.0 → 0.5.0): checks, version, build, web page, main, tag, push; the GitHub draft
+  published; then it waits for the npm workflow to stage the toolkit and offers to approve it.
+- [ ] Not submitted to the Obsidian community listing for now. Note: Obsidian offers a plugin's latest GitHub release
+  to everyone who has it installed, so users get 0.5.0 anyway; the plugin itself is unchanged in use.
+
+### After
+
+- [ ] The website (GitHub Pages) has the new web app: *Open folder*, and the README's set link opens the set.
+- [ ] `npx threat-modelling@0.5.0 view docs/threat-model --open` works from npm; `npm view threat-modelling version` says 0.5.0.
+- [ ] npmjs.com: Publishing access set to "Require two-factor authentication and disallow tokens".
+- [ ] Model 4: RC7 to `#implemented`, R4T4 to `status = "mitigated"`; then `threat-modelling links docs/threat-model`.
+- [ ] The two skill cards (codebase-model, threat-model) saved, and checked against `skills/`.
+
 ## Release 0.4.0: checklist
 
 Run through on 4 December 2026 (code review step 9). Released and published on 4 December 2026, after Kevin tried the

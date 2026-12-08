@@ -11,9 +11,9 @@ An Obsidian plugin for writing threat models in your notes. You describe a syste
 It works on desktop and mobile, and it is completely local: diagrams are drawn by Obsidian's own Mermaid renderer, [Pele](https://pele.run/), so it needs Obsidian 1.15 or later.
 
 > [!NOTE]
-> **0.4.0:** encryption and authentication on a flow count in the analysis (*Protected by*, 🛡️ and 🔑 on the diagrams); a step-by-step guide from a sketch to a finished threat model, with *Try it live* links; the diagram from the keyboard; saved reports that can't load anything from the internet; accessibility fixes. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.4.0.md).
+> **0.5.0:** sets of models in the web app: open a folder, a zip or a link with every model in it, on a front page with one risk grid; boxes that link to another model click through to it. The toolkit, `npx threat-modelling`, checks a folder of models, keeps its links to the web app current, and opens it as one page. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.5.0.md).
 >
-> **0.3.6:** a tooling (chore) release, with the plugin, the web app and the AI skill unchanged: the release script keeps its logs in a folder of its own for each run. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.3.6.md).
+> **0.4.0:** encryption and authentication on a flow count in the analysis (*Protected by*, 🛡️ and 🔑 on the diagrams); a step-by-step guide from a sketch to a finished threat model, with *Try it live* links; the diagram from the keyboard; saved reports that can't load anything from the internet; accessibility fixes. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.4.0.md).
 >
 > Earlier versions: [all releases on GitHub](https://github.com/27escape/threat-model-obsidian/releases).
 
