@@ -15,11 +15,11 @@ wanted before the Obsidian community listing. Ticked: done. Unticked: still to d
 - [x] Tried in Kevin's E2I vault: Ctrl+/ in a threat block gives `//`, outside it `%%`; linked boxes click through.
 - [x] No change to saved data, settings, file formats, command IDs (one added) or view types. `minAppVersion` 1.15.0.
 - [x] Release notes: `docs/release-notes/0.5.1.md`; the README's note has 0.5.1 at the top.
-- [ ] In WSL: `tools/release.sh 0.5.1 --dry-run`.
+- [x] In WSL: `tools/release.sh 0.5.1 --dry-run`.
 
 ### Release
 
-- [ ] `tools/release.sh 0.5.1`; approve the toolkit on npm when it asks (or on npmjs.com).
+- [x] `tools/release.sh 0.5.1` (8 December 2026); approve the toolkit on npm when it asks (or on npmjs.com).
 
 ### After
 
