@@ -39,8 +39,8 @@ system app "Threat Modelling web app" {
     description = "The same files the plugin is built from"
   }
   container reader "Link and file reader" {
-    technology = "export.js, share-link.js, app-models.js"
-    description = "#model= and #example= links, opened .threat files and notes"
+    technology = "export.js, share-link.js, app-models.js, set-open.js, zip.js"
+    description = "#model= and #example= links, opened .threat files and notes, folders and zips of them (sets), and a set built into a page by threat-modelling view"
   }
   container markdown "Report and help view" {
     technology = "report-view.js, markdown.js"
@@ -71,10 +71,18 @@ sender -> reader "A link with a model in it" {
     mitigation = "Unpacking stops at 1 MB"
   }
 }
-files -> reader "An opened .threat file or note" {
+files -> reader "An opened .threat file or note, a folder or a zip of them" {
   threat W3T4 "A huge file freezes the page" #D #low {
     status = "mitigated"
     mitigation = "Files over 1 MB are refused"
+  }
+  threat W3T8 "A crafted zip unpacks to far more than it claims and freezes the page" #D #low {
+    status = "mitigated"
+    mitigation = "zip.js: zips over 20 MB, more than 2,000 entries, Zip64 and encrypted entries are refused; each entry stops unpacking past 1 MB, whatever its header says (test zip.test.mjs)"
+  }
+  threat W3T9 "A note or README in a set carries markup that runs in the page" #T #E #low {
+    status = "mitigated"
+    mitigation = "Notes and READMEs are drawn by markdown.js, which builds elements and never HTML, and links only to web addresses, places in the page and notes of the set; a page made by view carries its set as JSON with every < escaped, never run (tests markdown.test.mjs, cli.test.mjs)"
   }
 }
 reader -> shared "Model text"
@@ -111,4 +119,4 @@ scenario open "Open a shared link" {
 }
 ```
 
-[web]: https://27escape.github.io/threat-model-obsidian/#model=zrVhtb9s4Ev4rA-dDGsB2Nm33DkjRA9q0dy12gy022cuHuujSEm1xI5ECScX1Bvnv98yQsmXHKW4P9ymyNJzXZ54Z5n5kR-ejF3Sj56TadjQeRfyOJtaaXtNsdF15rSJdulLXtbHLc4qVplWSno1m1q2s9iL6k74zli67unJ1rWzJX0NUsQvyufRqEeVd4dpe-UbVOTmrqVVLTUH7O13SfE3_MvFDN6dPeBvG5DtLMMD2O8gcB5p7t8LTmG61buEcNexmSFLwOn-fip9d_OoWX3vjn5P1LEEmBl0vZqMxvBpaPSbER5ULEepnoy8zq0LomjYaZ0NS86tWJS28ayj44hThnI4pOleH03ln6nKCN9Pmj0DICJWuCKfKF5WJuoid19OmJDj6w_Tl9Idknb3iNCC8C2ejtnFypYvOm7iefHK1Kda0cH5uykD6Tvs1Fc5aKIND9Cw_T-AJHVtk9PhEnC51KLwRr-H0770N8WnFmTKRUGfolECQq2BKfU6o-C0yj5RZVGRhaq5Dn7MQnYeSKX2MXJsglWnrbmksnEfeZhYwWHaQGdOd0auUA10aHISwd92yIgU9eD1BzRAX_TKHZaMQS6hMM_0jnEzprSpukVL6_Pks5eRb_PJl-juHtVBdHb-y8oQxFdWidisu-Mz-yZAykPdWR3z9mB9nI7qn6LsQ5VBn5VkDsPSQT0l2tsUYHwbeniKvQ_Sm2NVUu0LVWVU-Xbim7eKj4ztezGyrfUC5-Aw-_tabE6Wvs9qHjVjQyAYL3lSOccEvIpLLFRye26QDR5FHPEMNhxj2kH_wEAG2lXW1W67F5Q_X15-ueofDGu433MwHeGNLGXQ_s9RrZsv8E8CNyjCThAoHBqnvDzyyDWWAx5gabTt5SMCSx4wdhgGf3IX_bHSJI5DigjKY8sn0AuBbetWEV6m9YsXOG4sYdDkm69KL2qlS57YH4-hVpb1O5h7241EekjmgQXdApnw6ur3OQdeh4rdj4Rh29_Sp2NhMUI1O3TroSTLALRgpitcHfWUKEBD9DNRIs7KS_PpJV_W31vmY845gJ4w5-YkSTRIlf6cYRyLxWswd6W-qaWv9eo95pjHBKcXEkiiEDgeDaJS_LTm_TM3smcgDVa2k8skwvAhPWCbhKuv5jutXFWhAUuy3lvhnXz28XwAYttA8zmQeMHp0rYHaCCNWevXD9eXPm1geeGo6r3t-hZ23u4w7bE0hqkfgYXK42ggfxEjmojwxs-PGk1a-NrAFvwIPudTdyaOU_tnoHdLCHZDODafDQYoCSQnBTP6x6e4rnvEZnYMmb72LrnD1kFz4fS7_zYvrM3x4QxEo0dxWEj6AnXaGMYaZKSqAoatLga1Y2G4F2wQeXdPRxx4JtbnVtamcK2H4LL0zTasKJuYfB3VJJIs4Np3yRpBKKxN5lIklNmTiwZDYG1WWGBRI3QKkSkc9BoSvMeQUM2XAfpAi54mW9gyhUjoC0BeYzTYaVctsH2bnuXhU8KaF5Gy8SWMgDemEhH6etdtsvD-Yjed72XiZfg_2usZEs1QyuNK3_GIDNmZYlMjZek05VHRKEOp9JV5cXH0iVdfcTNYRKJaFkp_Bdb7QrxIfJB1IUhVj-yyckOwRfRQbLtjm44XkIzRQnlLQAYoFFEmiq26ZwZG4zmv95y4oj97REdzqM_MXov5NDHGzA3Nt4CXvjC7fDrs8ddMOmOwhwuMome56RG3DeynhSRgi-H-N4J_inuOCsecEZmc6A2-Uwyiy89LbedIlpHJ5WVAWmEHr32CV5TWydVgrEoMUWGtvhWWT0NPK8msIDGj-ekPAuyo2_HmlmGwGVDcgt_u_3mU_9m4FSUqN2wGIR6eO6rfjogaTBr5YDFkH1WgwvrvmQEFUUej26Xr0pCuXHVgGy7Xr1D-_vn_z7vI9xv56Y4wK7NBzndwYVGwYx984Na7RTNe8xGAmMGBjv0H0oYDCBF5BZ2ylTHI8H59C124wmT77yjyaI-c94AELIxcjAOTi6t_jTV33of93gX6ZFQASkO6bRxgvtHKhqbTOtxPF94umq1Xmu_-tKy4QQki3S5zCyGe23OqmJXMbHbMPWLNsHMY_s7yleMyCmwueY0_c786ZBLe3Ot4SXH8ly7QYcNWrdHGbrsnyyHfMEw4N2DYLgy_3UMJAh98yGh6G9p8PVuztZri9c79JttOGKyuNE3Nysx3nnQfYAmoYh-A3NHW6vRwZXuF4wXnkxNmuE4m_Vko4XaJIpsxdfz9dYqdDd8nczBZ27T6LkivOjT-R7eM79ngcyOWm_x-DzBMJUW3URrWkZ0vM824-SXuLtncGteSIAKVan_wXQfK_ObRV3jhBJQz_wn9UT2z9vUxWhJ3tiN_sLxr8bp9oRW6P6wRmo4f_AA
+[web]: https://27escape.github.io/threat-model-obsidian/#model=zrVhtbxu5Ef4rg9UH28BKcV7u2jp1gLy1SXu-BGdfAzQb5CjuSMuYSy44XCtK4P9ezJArrRQ56B3uk1Z8m_dnHvJr4Yqz4iG8wzmorivKIhZnRTTRIpxDVVw1AVWEC1-jtcYtzyA2CKu0uioq51cOgyz9N94YBxe9bby1ytU8S1HFnmS6DmoRZUz7bjh8c9QZeIfQqSUCYbjBGuZr-KeJr_o5vFVLpBJC78A4kd8ThiOCefArwlDCNWJn3BJaVpPSKhWH-Zno2cePfvFxEP4-Sc8rwERCu6iKEqpiLPUI_MpB4ykat6yKD5VTRH3bReMdpWN-QVXDIvgWKOh7K5zfKyF6b-nevDe2nq5wPms_EShXQ-013VNBNyaijn3AWVuDinA6ezQ7TdJZK3bDEcFz7yK6OL1E3QcT19O33hq9hoUPc1MT4A2GNWjvHGpWCI7z95SChiPnHR6diNI1kg5GtIZz-G2QITqt2FMmQkBVUzLE95FMjWdgjbumEnyHDmtYGMtxGHxG0Qe1xBm8jhwbksh0tl8ad0Tst8pZ5Za9WmIJNwZXyQdYm-gDxCb4ftmAAorK1VPj2C54MydTG-XgmBrTzj7RyQyeKX0N0cP79_eTTz7HDx9mv7FZC9Xb-JEPTzmmolpYv-KAV-4Lp5RxEYPDCFXxOn9WBXyFGHqKsql38o11VcBt3iXe2QajPJx4ewcFpBiM3j3Jeq1sPirv1r7t-vjN9h0tKtdhIO9kD1TFr4M4OfQ8H3u7WUboaln4rvGcFzwQQUkEx_s27ritHH7mb2XFRNrL_IObIKJunLd-uRaVX11dvb0cFKY1RWy5mA_gxhYy4GvlYDiZJfNf7V1UhpGEGrR25PphwzeyVdfNPlEJLbpePlJiyWfOHU4D3rmb_lVxga6nUgLKyZR3poHaqGVQLT1O5RUbVt44axzWJTifBqxXNeayR0u4ajBgEne7b48KWA8GjaoDtK_vtm6vckqYW6-vS8EYVvfeXbaxGFItpmod1SQYAkakKFof1JUhQJLoJ-OupVj5kDx8p6r4ufMhZr-rgFPOOfmrum6aIDnNYpwylMifL6b7ToQmsu1cdJjgZ9V2Fs_34GgWU44lQ3ml85EBauFtjSENfTEdgV-wH1o4Jox0UsqEYnWyQ4yLHlQq-vka0rlJc8ldDsFBh7UqXNccS24D7AU5ukHb5T13uCzI4imvSTmcz_mORy4bv0rhDFtJ_HfIFAi4wIBOiw3Se1h3tNiii1SCE1x4dXXx08aWW-7QPuCA5VAVz3bRfQwD4p9vEpWB6HKz-GA-ZtzL3TkrbgKgCtZggBsMxA01IUnSKEW1Kl74leNqS_vGneggHFYugdn0yQZJLplP5EoYAUoXfPTa2zGQ8XjOqncPr-5DVTyFqNoOuYTFfEOZn5SwaoxuQPve1lIiImHLQLYOnFzB5PWQCdZcozWN9zWcw_00ZtpOaW4CP4zikgB9-mRblU-lAGBlIrdNkcSCTDxoEmuj6jogEahFxACTIQekN0jKr3BOJmbk4u6ZOI3ANky0dwtTo4tGWeERY-88EI00szqst9qklpMIQcqEoXd2W2-8POiNB3veeJT-jzhka6JZKmmSaS4PbJKN0dwQeGfXkE2NoEhg_rFo8fzyLShruZicBx8bXpT0JN8HjY8TzKQzoocmxu6YTkA4y2DFBgu2_ngo_qBWWZtc0LtO6WtKjm76ZU6OhKsB8ctuUk5ewMT61eCZ32H1ryKIi52i74gJ5X24eDau8lRNO8nkDuEoW8koWoLKMMojimF0QNEh2baWPxLLxUI540817h-iuedYslGggiBdT8OOvTD8dSctWe9RHBYqQMvoEhvFhQPaKtPSnx-S1N3Ocvth5R-cwsWzciT9QXl6egroYjDctP5ruh8fJYLsdFh3rH2eHNv8GFDpRmbWOdz9JvydohT6Uli9FICJBE0KOqk1wXFEitJ9-YNvJicH_fg38SPnAmfALy-fvrh4meqbS0qrIJpx4-q7dNuSkj9U63_Qhz9zNxePJOnJD3VQK8cdbtQzByyWpkeblpc4wabrpb6_W9zCShNIchA6qzTuGLHlFTn_2fzHA1loVS3dVi4gg0_Y4xl2_nX55ueE1-mu9ndA0qoTJil68Z1WIkJbe4a4lKCtORCl28rlKpYml-llgmzGOV4ot4ZRD3wXjFCjzpvBMdoafS10Iy26-7A8PH0y5jtXGyaye8SGSFwq7rqjnj_q8l9_f7v5YVArpYH1FGHVYIrUcCXVFlXIEdi23xcwabE2fXsgCZXW2N2dgwP7kBcGAgXad-vUSHJJSFENVmvlYI5JjTvw6Ud2jW-ReQvfHKAnLt040PbBlC54AVPCjEnJk2zP67sqateYzCOGyHxDqM4G5C-hM_IaQSU8v_xPuYnrPtD_RTChzgdgzauHLpKgoZNXhAYxwwF3kdD2VmUw-GNI8BytpQQyFFWIQhu2Z8OSqw2OWIdF8C6O7a8c0_XgLbx7zoTujkeVM2YD26cUpst-eAfJ_IDgWDeor9PblHzmwoTJDQazMFjDV9AM92yXcKTbsfwHo3vt9jq2feh6mmSna6Vwey_i5DmpzOTfoiKUPAQVGR3kyWBi-IrEsPeNEvd3lUjdeqUE_8SKJMrcDIi3VMZRlNFBwq7c4yi-Yt-EE6Hh35HHvEheFIaHPcFeMVFtjo1qCcdLE5t-Pk0EHt2NCd6xRRB6iyf_h5H8tohOBeMlK6Eq3vCPGoBteAwRrrxzTeCRfcbNY_tAK-v2sE7SrLj9Hw
