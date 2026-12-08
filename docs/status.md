@@ -36,7 +36,7 @@ Ticked: done. Unticked: still to do.
   The first npm run failed (E401): the trusted publisher form on npmjs.com had been filled in but never saved. Saved,
   the workflow staged 0.5.0 (with provenance) and Kevin approved it on npmjs.com, 8 December 2026. The workflow no
   longer sets registry-url, whose placeholder token hid the reason, and stages verbosely.
-- [ ] npmjs.com: Publishing access set to "Require two-factor authentication and disallow tokens".
+- [x] npmjs.com: Publishing access set to "Require two-factor authentication and disallow tokens" (8 December 2026).
 - [x] Model 4: RC7 to `#implemented`, R4T4 to `status = "mitigated"`; then `threat-modelling links docs/threat-model`.
 - [x] The two skill cards (codebase-model, threat-model) saved, and checked against `skills/`.
 
