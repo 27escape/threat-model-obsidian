@@ -32,10 +32,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
+      # no registry-url: setup-node would write a placeholder token to .npmrc, which npm falls back to (and fails
+      # with, E401) when it doesn't take this workflow as a trusted publisher, hiding the reason
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
       - name: Build the toolkit, at the tag's version
         run: |
           npm ci --omit=optional # Pele and Lucide, for view's page (the web app), at the versions in package-lock.json
@@ -51,5 +52,6 @@ jobs:
             exit 0
           fi
           npm install -g npm@11.21.3 # npm stage needs 11.15.0 or later; pinned, as the release depends on it
-          npm stage publish ./dist/cli --provenance
+          # verbose: if npm doesn't take this workflow as the package's trusted publisher, its log says why
+          npm stage publish ./dist/cli --provenance --loglevel=verbose
           echo "Staged threat-modelling $TAG: approve it on npmjs.com or with npm stage approve (tools/release.sh offers to)"

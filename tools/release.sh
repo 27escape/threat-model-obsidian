@@ -264,7 +264,8 @@ if [ "$MODE" = retry ]; then
             npm_approve
           else
             ask "Nothing is staged for threat-modelling $VERSION on npm. Run the npm workflow for it again?"
-            run gh workflow run npm.yml -f tag="$VERSION"
+            # from this branch's copy of the workflow (GitHub would otherwise run main's, which a fix may not be on yet)
+            run gh workflow run npm.yml --ref "$BRANCH" -f tag="$VERSION"
             npm_approve
           fi
           ;;
