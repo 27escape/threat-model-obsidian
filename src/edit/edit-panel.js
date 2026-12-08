@@ -13,6 +13,8 @@ class TwEditPanel {
    * showLine gets no buttons for them; one whose readOnly is a reason (text) saves nothing and says why. A host whose
    * closeAfterSave() says so (the web app on a narrow screen, where the panel covers the text) has the panel close
    * after a change, and is told what was done with say(text); focusAfterClose(), if it has one, then takes the focus.
+   * A host with linkTarget(link) gives a box whose link names another model it has { label, open() }, for an Open
+   * button in the box's panel (the web app's sets: [[2 Plugin]] opens that model).
    */
   constructor(host, parent) {
     this.host = host;
@@ -146,6 +148,8 @@ class TwEditPanel {
     if (isZone) twButton(row, 'New element in it', 'Add an element in this zone', () => this.newElement({ zone: thing.id }), 'plus');
     else {
       twButton(row, 'New flow from it', 'Add a flow from this element', () => this.newFlow({ from: thing.id }), 'arrow-right');
+      const to = thing.link && this.host.linkTarget && this.host.linkTarget(thing.link);
+      if (to) twButton(row, `Open \u201c${to.label}\u201d`, `Open the model this box links to: ${to.label}`, () => to.open(), 'square-arrow-out-up-right').addClass('mod-cta');
       if (TM_CONTAINS[thing.kind]) twButton(row, 'New element inside', 'Add an element inside this one', () => this.newElement({ parent: thing.id }), 'plus');
     }
     const box = this.body.createDiv({ cls: 'tw-panel-section' });

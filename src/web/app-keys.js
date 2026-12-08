@@ -27,9 +27,17 @@ Object.assign(TwApp.prototype, {
       if (row) return this.panel.showThreat({ id: row.getAttribute('data-tm-threat') });
       if (!e.target.closest('.mermaid svg')) return;
       const item = twClickedItem(this.block.model, e.target);
+      // Ctrl-click (Cmd-click on a Mac) on a box that links to another model goes straight there
+      const linked = item && item.type === 'element' && (e.ctrlKey || e.metaKey) && this.linked((tmElement(this.block.model, item.id) || {}).link);
+      if (linked) return this.open('mine', linked);
       if (item) this.panel.showItem(item);
     });
     document.addEventListener('fullscreenchange', () => this.draw());
+    // the diagrams are drawn (and redrawn, view by view) after the block is made: mark linked boxes as they appear
+    new MutationObserver(() => {
+      clearTimeout(this.timers.marks);
+      this.timers.marks = setTimeout(() => this.markLinks(), 50);
+    }).observe(this.view, { childList: true, subtree: true });
   },
 
   /** Show the text with line n selected. */

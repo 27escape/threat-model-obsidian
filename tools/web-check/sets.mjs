@@ -1,6 +1,6 @@
 // Sets: a folder of model notes opened together (the project's own docs/threat-model), its front page (the README
 // with links that open models, the table, the risk grid and its chips, the top threats), a model's Set and Note
-// buttons, the set kept across a reload, opened again (replacing it), several files chosen at once, renamed, deleted.
+// buttons, clicking through from a box that links to another model, the set kept across a reload, opened again (replacing it), several files chosen at once, renamed, deleted.
 export default async function ({ p, pause, fail, dialogOpen, openMenu, fs, path }) {
   const folder = path.resolve('docs/threat-model');
   const notes = fs.readdirSync(folder).filter((n) => /^\d .*\.md$/.test(n));
@@ -43,6 +43,35 @@ export default async function ({ p, pause, fail, dialogOpen, openMenu, fs, path 
   if (/```threat|\[web\]:/.test(note || '')) fail('sets: the note shows the model\'s code or the web link');
   await p.keyboard.press('Escape');
   await pause(200);
+
+  // click through: 1 Context's boxes link to the other models; marked, an Open button in a box's panel, Ctrl-click
+  await p.click('.tw-tools button[aria-label^="Set"]');
+  await pause(400);
+  await p.click('.tw-set-models a >> text=1 Context');
+  await pause(800);
+  const linked = await p.$$('.tw-view .mermaid .pele-node.tw-linked');
+  if (!linked.length) fail('click through: no box on 1 Context is marked as linking to another model');
+  else {
+    await linked[0].click();
+    await pause(400);
+    const open = await p.$('.tw-panel button:has-text("Open “")');
+    if (!open) fail('click through: a linked box\'s panel has no Open button');
+    else {
+      const to = ((await open.textContent()) || '').replace(/^Open “|”$/g, '');
+      await open.click();
+      await pause(600);
+      if ((await p.textContent('.tw-menu-label')) !== `threat-model › ${to}`) fail(`click through: Open does not open ${to}`);
+    }
+    await p.click('.tw-set-models a >> text=1 Context').catch(() => {});
+    await p.click('.tw-tools button[aria-label^="Set"]');
+    await pause(400);
+    await p.click('.tw-set-models a >> text=1 Context');
+    await pause(800);
+    const again = await p.$('.tw-view .mermaid .pele-node.tw-linked');
+    await again.click({ modifiers: ['ControlOrMeta'] });
+    await pause(600);
+    if ((await p.textContent('.tw-menu-label')) === 'threat-model › 1 Context') fail('click through: Ctrl-click on a linked box does not open its model');
+  }
 
   // back to the front page; a chip opens its model and its threat
   await p.click('.tw-tools button[aria-label^="Set"]');
