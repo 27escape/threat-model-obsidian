@@ -1,12 +1,14 @@
 ---
 name: threat-model
-description: Draft a C4 architecture or threat model for the Obsidian Threat Modelling plugin from a diagram photo or system description. Use for system architecture, C4, data-flow or STRIDE threat models.
+description: Draft a C4 architecture or threat model in the Threat Modelling language (an Obsidian plugin, a web app and a command-line toolkit) from a diagram photo or system description. Use for system architecture, C4, data-flow or STRIDE threat models.
 ---
 
-# Writing threat models for the Threat Modelling plugin
+# Writing threat models in the Threat Modelling language
 
-The Threat Modelling plugin for Obsidian draws a threat model written in its own small language as C4-style
-Structure, Sequence and Data flow diagrams, and writes a report. Your job is to turn a picture or a description of a
+Threat Modelling draws a threat model written in its own small language as C4-style Structure, Sequence and Data flow
+diagrams, and writes a report: in Obsidian (a plugin), in a browser (the web app,
+https://27escape.github.io/threat-model-obsidian/), and from the command line (the toolkit, `npx threat-modelling`).
+The person may use any of them: a model in a Git repository needs no Obsidian. Your job is to turn a picture or a description of a
 system into a correct, useful model in that language: the parts of the system, the trust zones, the data flows, and
 a first set of threats for the user to review.
 
@@ -240,7 +242,10 @@ Leave `status` as open unless the user tells you a threat is dealt with.
 
 ## Checking your model
 
-The plugin shows errors with line numbers when the model is opened, but check before delivering:
+With Node 22 or later, the toolkit checks a model exactly as the plugin and the web app read it: save it (a `.threat`
+file, or a Markdown note with the model in a ```threat block) in a folder and run `npx threat-modelling check
+<folder>`, which lists errors and warnings with their line numbers. Run it until it reports none. Without Node, the web
+app shows the same errors. Either way, check these too, which it can't:
 
 - [ ] Every ID is unique: elements, zones, threats, controls and scenarios together.
 - [ ] Every flow's ends, every `zone =`, `on =`, `covers =`, `controls =` and scenario step names something that exists.
@@ -257,7 +262,8 @@ The plugin shows errors with line numbers when the model is opened, but check be
 
 ## Delivering
 
-- As a `.threat` file when the user wants a file, or in a note as a code block whose language is `threat`.
+- As a `.threat` file when the user wants a file, or in a note as a code block whose language is `threat`: an
+  Obsidian note, or a Markdown file in a repository (often `docs/threat-model/`), where GitHub shows it as text.
 - Start the model with comments saying where it came from and what you assumed, for example:
 
 ```threat-source
@@ -280,11 +286,17 @@ The plugin shows errors with line numbers when the model is opened, but check be
 
 ## Rendering
 
-The plugin and web app are at https://github.com/27escape/threat-model-obsidian. To show the model as they draw it:
+The plugin, web app and toolkit are at https://github.com/27escape/threat-model-obsidian. Show the model as they draw
+it, never with a diagram of your own:
 
 - **Interactive link:** compress `{"n": "<name>", "t": "<model text>"}` (JSON) with raw deflate, encode it as base64url
   without padding, and give `https://27escape.github.io/threat-model-obsidian/#model=z<encoded>`. Nothing is
-  uploaded: browsers never send the `#` part to the website.
+  uploaded: browsers never send the `#` part to the website. For notes in a folder, `npx threat-modelling links
+  <folder>` puts such a link in each note, and one for the whole set in the folder's README.
+- **One page for several models:** `npx threat-modelling view <folder> --out <file>` writes the web app itself with
+  the folder's models built in, opening on their front page. In Claude with an artifact tool, publish that file as an
+  artifact, private to the person; in a terminal, `--open` opens it in the browser. The `codebase-model` skill says
+  more.
 - **Picture and files:** open `web/threat-modelling.html` from the repo in a headless browser with the same `#model=`
   part, wait for `.mermaid svg`, then use the app's own models menu (`.tw-menu-button`): *Download picture (PNG)* or
   *(SVG)* for the diagram shown, *Download .threat file*, *Download threat register (CSV)*. Choose another view from

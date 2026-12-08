@@ -1,17 +1,22 @@
 ---
 name: codebase-model
-description: Read a repository and draft linked architecture and threat models of it (context, each deployed part, the release pipeline) in the Threat Modelling plugin's language.
+description: Read a repository and draft linked architecture and threat models of it (context, each deployed part, the release pipeline) in the Threat Modelling language, and show a folder of such models as one page. Use to map, understand, analyse or threat-model a code base, or to see its models.
 ---
 
 # Modelling a code base
 
-Read a repository and draft a small set of models of it in the Threat Modelling plugin's language: the context it
-sits in, each part that is deployed, and the pipeline that builds and ships it. The models help a person understand
+Read a repository and draft a small set of models of it in the Threat Modelling language (drawn by an Obsidian plugin,
+a web app and a command-line toolkit): the context it sits in, each part that is deployed, and the pipeline that
+builds and ships it. The models help a person understand
 the code base, and, when asked for, show where it can be attacked.
 
 **The language is the `threat-model` skill's.** Follow it for everything a model may say, its checks and how a model
 is delivered; this skill covers getting from code to models. If that skill isn't to hand, keep to elements, zones,
-flows, threats, controls and scenarios as below, and let the plugin's errors and warnings correct the rest.
+flows, threats, controls and scenarios as below, and let the toolkit's errors and warnings correct the rest.
+
+**The toolkit** (`npx threat-modelling`, Node 22 or later; nothing to install first) checks, links and shows models
+with the same engine as the plugin and the web app: `check <folder>`, `links <folder>` and `view <folder>`, used
+below. The person doesn't need Obsidian: the notes are Markdown in the repository, read on GitHub or in the web app.
 
 Every model is a **draft for a person to check**: some facts can't be read from code at all.
 
@@ -62,6 +67,7 @@ Stop there: the person edits the prompt and sends it, and step 1 starts from it.
 5. **Write the models**, one note each, top down; threats only if asked for.
 6. **Check** each model builds cleanly, and write the index.
 7. **Deliver** with the questions only the owner can answer.
+8. **Offer to present them**: one page to look through the whole set (below; also asked for on its own).
 
 ### 1. Agree the scope
 
@@ -200,13 +206,15 @@ network, who can release, whether two-factor sign-in is on, which data is sensit
 
 ### 6. Check
 
-- Each model builds with no errors or warnings: open it in the plugin or paste it into the web editor
-  (https://27escape.github.io/threat-model-obsidian/). Findings left are questions: keep them, or say why not.
+- Run `npx threat-modelling check <folder>` until it reports no problems: each model builds with no errors or
+  warnings, every `[[…]]` link names a note in the folder, no threat appears in two models, and the links to the web
+  app (below) are current. Without Node, paste each model into the web app
+  (https://27escape.github.io/threat-model-obsidian/), which shows the same errors. Findings left are questions:
+  keep them, or say why not.
 - Every ID is unique within its model, scenarios included; every `link` names a note in the set.
 - Each model is readable: about a dozen elements, labels short, the best view named in its note.
 - Nothing secret or confidential from the code is in a model.
 - No threat appears twice across the set: compare titles and review numbers between the models.
-- Every note has a current link to the web app (below): `python3 model_links.py <folder> --check` reports none stale.
 - **When models already existed** (refreshed, or redone elsewhere): compare the old and new threat lists, against
   every earlier set in the repository (or the ones the person names), not only the latest. In the index, list each
   threat from any of them that was dropped, merged or renamed, and why. A threat dropped without a reason is a
@@ -225,53 +233,35 @@ network, who can release, whether two-factor sign-in is on, which data is sensit
 
 ### Links to the web app
 
-Someone reading the notes on GitHub, or anywhere without the plugin, sees only the model's text. So each note gets a
-link that opens its model in the web app, with all its views: under the title, "[Open this model in the web
-app][web]", and at the end of the note, `[web]: https://27escape.github.io/threat-model-obsidian/#model=z…`. The model
-travels in the link, compressed, after the `#`, which a browser never sends to a website; the link does stay in the
-reader's browser history.
+Someone reading the notes on GitHub, or anywhere without the plugin, sees only the model's text. So run
+`npx threat-modelling links <folder>` after writing the models, and again whenever one changes, in the same commit:
 
-The link is a copy of the model, so make it with this script after writing the models, and again whenever one
-changes, in the same commit. Save it in your workspace (not the repository; a copy is `tools/model-links.py` in the
-Threat Modelling repository) and run `python3 model_links.py <folder>`; `--check` only reports stale links. It adds
-the line under the title if missing, replaces the `[web]:` line, and leaves notes without a `threat` block alone.
+- each note gets "[Open this model in the web app][web]" under its title, and the link at its end: it opens the model
+  with all its views;
+- the folder's README gets "[Open the whole set in the web app][set]": one link with every model in it, which opens
+  the set's front page (the README, the models, one risk grid, the threats that matter most).
 
-```python
-"""Add or refresh an "Open in the web app" link in each model note of a folder (--check: only report stale links)."""
-import base64, json, pathlib, re, sys, zlib
+The models travel in the links, compressed, after the `#`, which a browser never sends to a website; a link does stay
+in the reader's browser history. A link is a copy, so `check` reports it stale when what it carries changes. Without
+Node, a note's link can be made by hand: raw-deflate the JSON `{"n": "<note name>", "t": "<model text>"}`, encode it
+base64url without padding, and append it to `https://27escape.github.io/threat-model-obsidian/#model=z`.
 
-BASE = 'https://27escape.github.io/threat-model-obsidian/'
-BLOCK = re.compile(r'^```threat[^\n]*\n(.*?)^```', re.S | re.M)
-TOP = ('[Open this model in the web app][web]: its diagrams, views and threat register. The link carries the '
-       'model, so it is rebuilt whenever the model changes.')
+## Presenting the models
 
-def link(name, text):
-    c = zlib.compressobj(9, zlib.DEFLATED, -15)
-    raw = c.compress(json.dumps({'n': name, 't': text}, ensure_ascii=False, separators=(',', ':')).encode()) + c.flush()
-    return BASE + '#model=z' + base64.urlsafe_b64encode(raw).decode().rstrip('=')
+After delivering, offer a page to look through the set (step 8). Also do this on its own when asked to show, present
+or view the models of a repository ("show me the threat models", "view docs/threat-model"): find the folder (notes
+with ```threat blocks, often `docs/threat-model/`), run `check` and mention its problems, then make the page.
 
-def refresh(note):
-    s = note.read_text(encoding='utf-8')
-    m = BLOCK.search(s)
-    if not m:
-        return s
-    body = re.sub(r'\n*^\[web\]: .*\n?', '\n', s, flags=re.M).rstrip('\n') + '\n'
-    if '][web]' not in body:
-        title = re.match(r'# .*\n', body)
-        body = (title.group(0) + '\n' + TOP + '\n' + body[title.end():]) if title else TOP + '\n\n' + body
-    return body + '\n[web]: ' + link(note.stem, m.group(1)) + '\n'
+**Never draw the diagrams yourself**, nor write a page of your own: `npx threat-modelling view <folder> --out <file>`
+writes one page that is the web app itself, with the folder's models and README built in. It opens on the set's front
+page, every diagram drawn by the real engine, with click-through between the models. It needs nothing from the
+network. Then:
 
-folder, check = pathlib.Path(sys.argv[1]), '--check' in sys.argv
-stale = []
-for note in sorted(folder.glob('*.md')):
-    new = refresh(note)
-    if new != note.read_text(encoding='utf-8'):
-        stale.append(note.name)
-        if not check:
-            note.write_text(new, encoding='utf-8')
-print(('Stale: ' if check else 'Updated: ') + (', '.join(stale) or 'none'))
-sys.exit(1 if check and stale else 0)
-```
+- **In Claude, with an artifact tool:** publish that file as an artifact, private to the person. Share it further only
+  when they ask, and never with a whole organisation for a client's or employer's code: it lists open weaknesses.
+- **In a terminal (Claude Code):** `npx threat-modelling view <folder> --open` opens it in the browser (`$BROWSER` if
+  set; on WSL, `wslview` or Windows' own) and prints its path.
+- **On GitHub:** the README's set link (from `links`) is the same front page, with nothing to download.
 
 ## A set of models from one repository
 
