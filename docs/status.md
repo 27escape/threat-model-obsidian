@@ -38,7 +38,7 @@ Ticked: done. Unticked: still to do.
   longer sets registry-url, whose placeholder token hid the reason, and stages verbosely.
 - [ ] npmjs.com: Publishing access set to "Require two-factor authentication and disallow tokens".
 - [x] Model 4: RC7 to `#implemented`, R4T4 to `status = "mitigated"`; then `threat-modelling links docs/threat-model`.
-- [ ] The two skill cards (codebase-model, threat-model) saved, and checked against `skills/`.
+- [x] The two skill cards (codebase-model, threat-model) saved, and checked against `skills/`.
 
 ## Release 0.4.0: checklist
 
