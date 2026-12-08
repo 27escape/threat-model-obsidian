@@ -150,3 +150,32 @@ test('web export: the threat register as CSV, with cells that a spreadsheet woul
   assert.ok(csv.includes('"Ops, team"'), csv);
   assert.ok(csv.endsWith('\r\n'));
 });
+
+test('web store: a set keeps its models under "<set>/<name>" with their notes, in file order, and its README', () => {
+  const mem = new Map();
+  const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  const code = fs.readFileSync(new URL('../src/web/store.js', import.meta.url), 'utf8');
+  const { TwStore: Store, twSetOf, twShortName, twShownName } = vm.runInNewContext(`${code};({ TwStore, twSetOf, twShortName, twShownName })`, { JSON, Date, Object, String, Set });
+  const s = new Store(storage);
+  s.save('Mine', 'a');
+  assert.ok(s.saveSet('Shop', [{ name: '10 Ten', text: 't10' }, { name: '2 Two', text: 't2', note: '# 2 Two' }, { name: '1 One', text: 't1' }], '# Shop'));
+  assert.deepEqual([...s.inSet('Shop')], ['Shop/1 One', 'Shop/2 Two', 'Shop/10 Ten']);
+  assert.deepEqual([...s.sets()], ['Shop']);
+  assert.equal(s.readme('Shop'), '# Shop');
+  assert.equal(s.note('Shop/2 Two'), '# 2 Two');
+  s.save('Shop/2 Two', 't2 changed');
+  assert.equal(s.note('Shop/2 Two'), '# 2 Two', 'saving a model keeps the note it came from');
+  assert.notEqual(s.problem('Shop/x'), '', 'a typed name can\'t contain "/", so it can\'t clash with a set\'s model');
+  assert.deepEqual([twSetOf('Shop/1 One'), twShortName('Shop/1 One'), twShownName('Shop/1 One'), twSetOf('Mine'), twShownName('Mine')], ['Shop', '1 One', 'Shop \u203a 1 One', '', 'Mine']);
+  // older storage, without sets, still reads; a set replaced drops its old models; removed, nothing is left of it
+  const again = new Store(storage);
+  assert.deepEqual([...again.sets()], ['Shop']);
+  again.saveSet('Shop', [{ name: 'Only', text: 'o' }], null);
+  assert.deepEqual([...again.inSet('Shop')], ['Shop/Only']);
+  assert.equal(again.readme('Shop'), null);
+  again.removeSet('Shop');
+  assert.deepEqual([...again.names()], ['Mine']);
+  assert.deepEqual({ ...again.data.sets }, {});
+  mem.set('threat-modelling:models', JSON.stringify({ version: 1, models: { Old: { text: 'x' } } }));
+  assert.deepEqual([...new Store(storage).sets()], []);
+});

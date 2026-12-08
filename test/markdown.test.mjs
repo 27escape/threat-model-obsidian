@@ -58,3 +58,15 @@ test('a whole report: headings, lists, tables and code, with the model\'s text a
   assert.deepEqual(el.all('img').concat(el.all('script'), el.all('i'), el.all('b')), []);
   assert.doesNotMatch(el.textContent, /model: x/); // the properties aren't shown
 });
+
+test('notes: with opts.notes, a link to a note beside this one becomes a data-note link; nothing else changes', () => {
+  const el = new FakeEl('p');
+  twInline(el, '[one](1%20Context.md) [two](2%20Web%20app.threat) [up](../x.md) [sub](docs/y.md) [js](javascript:x.md) [w](https://e.com/z.md)', { notes: true });
+  const notes = el.all('a').filter((a) => a.attrs['data-note']).map((a) => [a.textContent, a.attrs['data-note'], a.attrs.href]);
+  assert.deepEqual(notes, [
+    ['one', '1 Context', '#'],
+    ['two', '2 Web app', '#'],
+  ]);
+  assert.deepEqual(el.all('a').map((a) => a.attrs.href), ['#', '#', 'https://e.com/z.md']);
+  assert.equal(inline('[one](1%20Context.md)').all('a').length, 0, 'without opts.notes it stays text, as before');
+});

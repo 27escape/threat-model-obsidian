@@ -5,7 +5,11 @@
 // `code`, links, Obsidian links to a block ([[#^t01|T01]]), and the report's own <span class="tm-…"> chips and cells.
 // It builds DOM, never HTML strings, and keeps only links to web addresses or to places in the document.
 
-/** Fill el with the Markdown text md. opts.draw(el, mermaidText): draws a ```mermaid block. Returns el. */
+/**
+ * Fill el with the Markdown text md. opts.draw(el, mermaidText): draws a ```mermaid block. opts.notes: links to a
+ * note beside this one ([1 Context](1%20Context.md)) become links with data-note="1 Context", for the caller to
+ * open. Returns el.
+ */
 function twMarkdownInto(el, md, opts = {}) {
   let lines = md.replace(/\r/g, '').split('\n');
   if (lines[0] === '---') {
@@ -39,7 +43,7 @@ function twMarkdownInto(el, md, opts = {}) {
     }
     if ((m = /^(#{1,6})\s+(.*)$/.exec(l))) {
       const h = el.createEl(`h${Math.min(m[1].length + 1, 6)}`);
-      twInline(h, m[2]);
+      twInline(h, m[2], opts);
       h.id = twSlug(m[2]);
       i++;
       continue;
@@ -53,11 +57,11 @@ function twMarkdownInto(el, md, opts = {}) {
       const cells = (row) => row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
       const table = el.createDiv({ cls: 'tw-md-table' }).createEl('table');
       const hr = table.createEl('thead').createEl('tr');
-      for (const c of cells(l)) twInline(hr.createEl('th'), c);
+      for (const c of cells(l)) twInline(hr.createEl('th'), c, opts);
       const tb = table.createEl('tbody');
       for (i += 2; i < lines.length && /^\s*\|/.test(lines[i]); i++) {
         const tr = tb.createEl('tr');
-        for (const c of cells(lines[i])) twInline(tr.createEl('td'), c);
+        for (const c of cells(lines[i])) twInline(tr.createEl('td'), c, opts);
       }
       continue;
     }
@@ -67,7 +71,7 @@ function twMarkdownInto(el, md, opts = {}) {
       const call = /^\[!(\w+)\]\s*(.*)$/.exec(body[0] || '');
       const q = el.createEl(call ? 'div' : 'blockquote', { cls: call ? `tw-md-callout tw-md-callout-${call[1].toLowerCase()}` : '' });
       if (call) {
-        if (call[2]) twInline(q.createDiv({ cls: 'tw-md-callout-title' }), call[2]);
+        if (call[2]) twInline(q.createDiv({ cls: 'tw-md-callout-title' }), call[2], opts);
         body.shift();
       }
       twMarkdownInto(q, body.join('\n'), opts);
@@ -80,7 +84,7 @@ function twMarkdownInto(el, md, opts = {}) {
     const para = [];
     for (; i < lines.length && !blank(lines[i]) && !/^(#{1,6}\s|```|~~~|>|\s*([-*]|\d+\.)\s+|\s*\|)/.test(lines[i]); i++) para.push(lines[i].trim());
     if (!para.length) para.push(lines[i++].trim());
-    twInline(el.createEl('p'), para.join(' '));
+    twInline(el.createEl('p'), para.join(' '), opts);
   }
   return el;
 }
@@ -111,13 +115,13 @@ function twList(el, lines, i, opts) {
         li.id = block[1];
         text = text.slice(0, block.index);
       }
-      twInline(li, text);
+      twInline(li, text, opts);
       i++;
     } else if (d > base && li) {
       if (/^\s*([-*]|\d+\.)\s+/.test(l)) i = twList(li, lines, i, opts);
       else {
         li.appendText(' ');
-        twInline(li, l.trim());
+        twInline(li, l.trim(), opts);
         i++;
       }
     } else break;
@@ -129,23 +133,35 @@ const twSlug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replac
 const TW_ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#91': '[' }; // #91: the report's "![" made safe (report.js tmReportSafe)
 
 /** Text with its inline Markdown, added to el. */
-function twInline(el, text) {
+function twInline(el, text, opts = {}) {
   const re = /(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(`([^`]+)`)|(\[\[#\^([A-Za-z0-9-]+)\\?\|([^\]]+)\]\])|(\[([^\]]+)\]\(([^)\s]+)\))|(<span class="(tm-[A-Za-z0-9 _-]+)">(.*?)<\/span>)|(&(nbsp|amp|lt|gt|quot|#39|#91);)/g;
   let at = 0;
   let m;
   while ((m = re.exec(text))) {
     if (m.index > at) el.appendText(text.slice(at, m.index));
-    if (m[1]) twInline(el.createEl('strong'), m[2]);
-    else if (m[3]) twInline(el.createEl('em'), m[4]);
+    if (m[1]) twInline(el.createEl('strong'), m[2], opts);
+    else if (m[3]) twInline(el.createEl('em'), m[4], opts);
     else if (m[5]) el.createEl('code', { text: m[6] });
     else if (m[7]) el.createEl('a', { cls: 'tw-md-ref', text: m[9], href: `#${m[8]}` });
     else if (m[10]) {
       const href = /^https?:\/\//.test(m[12]) ? m[12] : /^#/.test(m[12]) ? m[12] : null;
-      if (href) twInline(el.createEl('a', { href, attr: /^https?:/.test(href) ? { target: '_blank', rel: 'noopener' } : {} }), m[11]);
-      else twInline(el.createSpan(), m[11]); // links to the repository's own files: just their text here
-    } else if (m[13]) twInline(el.createSpan({ cls: m[14] }), m[15]);
+      const note = !href && opts.notes && /^[^/:?#]+\.(md|threat)$/i.test(m[12]) ? twNoteFromHref(m[12]) : '';
+      if (href) twInline(el.createEl('a', { href, attr: /^https?:/.test(href) ? { target: '_blank', rel: 'noopener' } : {} }), m[11], opts);
+      // a link to another note beside this one (a set's README): opts.notes handles a click on it (data-note)
+      else if (note) twInline(el.createEl('a', { cls: 'tw-md-note', href: '#', attr: { 'data-note': note } }), m[11], opts);
+      else twInline(el.createSpan(), m[11], opts); // links to the repository's own files: just their text here
+    } else if (m[13]) twInline(el.createSpan({ cls: m[14] }), m[15], opts);
     else if (m[16]) el.appendText(TW_ENTITIES[m[17]]);
     at = re.lastIndex;
   }
   if (at < text.length) el.appendText(text.slice(at));
+}
+
+/** The note a relative link names: "1%20Context.md" → "1 Context". */
+function twNoteFromHref(href) {
+  try {
+    return decodeURIComponent(href).replace(/\.(md|threat)$/i, '');
+  } catch {
+    return href.replace(/\.(md|threat)$/i, '');
+  }
 }

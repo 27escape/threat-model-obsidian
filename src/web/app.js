@@ -4,7 +4,8 @@
 // (history.js). What is done to the user's models (save a copy, rename, open a file, share …) is app-models.js;
 // keyboard shortcuts and the links between the diagrams and the text are app-keys.js.
 // Examples are never changed: editing one and choosing "Save a copy" makes it the user's own, under a name they give.
-// A model opened from a shared link is treated the same way.
+// A model opened from a shared link is treated the same way. A set (several models opened together, set-open.js)
+// shows its front page (set-view.js) in the diagrams' place; each of its models opens like one of the user's own.
 
 const TW_SAVE_DELAY = 600; // ms after the last key before saving
 const TW_DRAW_DELAY = 350; // ms after the last key before redrawing
@@ -20,7 +21,7 @@ class TwApp {
     this.life.load();
     this.history = new TwHistory();
     this.block = null;
-    this.cur = null; // { kind: 'example' | 'mine' | 'shared', name }
+    this.cur = null; // { kind: 'example' | 'mine' | 'shared' | 'set', name }
     this.text = '';
     this.changed = false; // an example (or a shared model) edited but not saved as a copy
     this.timers = {};
@@ -37,7 +38,7 @@ class TwApp {
     const example = twExampleFromAddress(); // a link to one of the examples, such as the step-by-step guide's
     if (example) return this.open('example', example, true);
     const last = this.store.last();
-    const ok = last && (last.kind === 'mine' ? this.store.get(last.name) !== null : TW_EXAMPLES.some((e) => e.name === last.name));
+    const ok = last && (last.kind === 'mine' ? this.store.get(last.name) !== null : last.kind === 'set' ? this.store.hasSet(last.name) : TW_EXAMPLES.some((e) => e.name === last.name));
     if (ok) this.open(last.kind, last.name, true);
     else this.open('example', TW_EXAMPLES[0].name, true);
     if (!this.store.ok) this.say('This browser isn’t letting the page save, so your models won’t be kept. Download keeps a copy.', true);
@@ -89,8 +90,11 @@ class TwApp {
       { text: 'Scenarios', icon: 'list-ordered', run: () => this.panel.showScenarios() },
       { text: 'Problems', icon: 'circle-alert', run: () => this.panel.showProblems() },
     ]);
+    for (const el of tools.children) el.addClass('tw-edit-tool'); // the tools so far are for a model: hidden on a set's front page
     this.problemsBtn = twButton(tools, '', 'Problems in the model: errors, warnings and findings', () => this.panel.showProblems(), 'circle-alert');
     this.problemsBtn.addClass('tw-problems');
+    this.setBtn = twButton(tools, 'Set', 'The front page of the set this model is in', () => this.open('set', twSetOf(this.cur.name)), 'library');
+    this.noteBtn = twButton(tools, 'Note', 'The note this model came from: its text and questions for the owner', () => twShowNote(this, this.cur.name), 'notebook-text');
     twButton(tools, 'Help', 'The language, and the keyboard shortcuts (?)', () => twHelp(), 'circle-help');
     twButton(tools, 'About', 'What this page is, and where your models are kept', () => twAbout(), 'info');
 
@@ -136,7 +140,10 @@ class TwApp {
   }
 
   drawHeader() {
-    const mine = this.cur.kind === 'mine';
+    const mine = this.cur.kind === 'mine' || this.cur.kind === 'set';
+    const set = this.cur.kind === 'mine' ? twSetOf(this.cur.name) : '';
+    this.setBtn.toggleClass('tw-hidden', !set);
+    this.noteBtn.toggleClass('tw-hidden', !(this.cur.kind === 'mine' && this.store.note(this.cur.name)));
     this.menu.update();
     this.banner.empty();
     this.banner.toggleClass('tw-hidden', mine);
@@ -159,15 +166,44 @@ class TwApp {
 
   async open(kind, name, quiet) {
     if (!quiet && this.changed && !(await this.leaveChanges())) return;
+    if (kind === 'set') return this.openSet(name);
     const text = kind === 'mine' ? this.store.get(name) : (TW_EXAMPLES.find((e) => e.name === name) || {}).text;
     if (text === null || text === undefined) return;
     this.openText(kind, name, text);
   }
 
-  /** Show a model's text: kind 'mine' (saved in this browser), 'example' or 'shared' (from a link). */
-  openText(kind, name, text) {
+  /** Show a set's front page in the diagrams' place, with no text or tools for editing. */
+  openSet(name) {
+    if (!this.store.hasSet(name)) return;
+    this.leaving();
+    this.cur = { kind: 'set', name };
+    this.text = '';
+    this.changed = false;
+    this.history.clear();
+    if (this.block) this.life.removeChild(this.block);
+    this.block = null;
+    this.root.addClass('tw-set-shown');
+    twDrawSet(this, name);
+    this.view.scrollTop = 0;
+    this.problemsBtn.addClass('tw-hidden');
+    this.drawHeader();
+    this.undoState();
+    this.panel.close();
+    this.store.setLast('set', name);
+    twClearShared();
+    document.title = `${name} – Threat Modelling`;
+  }
+
+  /** Before showing something else: save what is waiting, and keep the model left as a version. */
+  leaving() {
     this.flush();
     if (this.cur && this.cur.kind === 'mine') this.store.keepVersion(this.cur.name);
+  }
+
+  /** Show a model's text: kind 'mine' (saved in this browser), 'example' or 'shared' (from a link). */
+  openText(kind, name, text) {
+    this.leaving();
+    this.root.removeClass('tw-set-shown');
     this.cur = { kind, name };
     this.text = text;
     this.changed = false;
@@ -182,7 +218,7 @@ class TwApp {
       this.store.setLast(kind, name);
       twClearShared();
     }
-    document.title = `${name} – Threat Modelling`;
+    document.title = `${twShownName(name)} – Threat Modelling`;
   }
 
   /** Replace the model's text (a form's change, undo or redo): kept in the history unless undoing, saved and redrawn. */

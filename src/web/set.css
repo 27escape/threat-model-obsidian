@@ -1,0 +1,98 @@
+/* A set's front page (set-view.js), shown in the diagrams' place, with the editing tools and the text put away */
+.tw-set-shown .tw-main {
+  grid-template-columns: 1fr;
+}
+.tw-set-shown .tw-edit,
+.tw-set-shown .tw-edit-tool {
+  display: none;
+}
+.tw-set {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--size-4-4) 0 var(--size-4-12);
+}
+.tw-set h1 {
+  margin: var(--size-4-2) 0 var(--size-4-1);
+}
+.tw-set h2 {
+  margin-top: var(--size-4-8);
+}
+.tw-set-readme {
+  max-width: 75ch;
+}
+.tw-scroll {
+  overflow-x: auto;
+}
+.tw-set table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.tw-set th,
+.tw-set td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--size-4-2);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.tw-set thead th {
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+  border-bottom-width: 2px;
+}
+.tw-set .tw-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tw-set .is-error {
+  color: var(--text-error);
+}
+/* the risk grid: each cell shaded by the risk its likelihood × impact gives */
+.tw-set-grid td.tw-set-cell {
+  min-width: 7em;
+  height: 4.5em;
+  border: 2px solid var(--background-primary);
+}
+.tw-set-low {
+  background: color-mix(in srgb, var(--tm-low) 22%, var(--background-primary));
+}
+.tw-set-medium {
+  background: color-mix(in srgb, var(--tm-medium) 26%, var(--background-primary));
+}
+.tw-set-high {
+  background: color-mix(in srgb, var(--tm-high) 26%, var(--background-primary));
+}
+.tw-set-critical {
+  background: color-mix(in srgb, var(--tm-critical) 28%, var(--background-primary));
+}
+.tw-set-chip {
+  display: inline-block;
+  margin: 2px;
+  padding: 1px 6px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tw-set-chip:hover,
+.tw-set-chip:focus-visible {
+  border-color: var(--text-normal);
+}
+.tw-set-top li {
+  padding: var(--size-4-1) 0;
+}
+.tw-set-id {
+  font-weight: var(--font-semibold);
+}
+.tw-set-risk {
+  margin-left: var(--size-4-2);
+  padding: 1px 6px;
+  border-radius: var(--radius-s);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+}

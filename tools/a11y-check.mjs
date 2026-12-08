@@ -1,5 +1,5 @@
 // Accessibility check of the built web app with axe-core, in a real browser: the page as it opens, with the code
-// shown, the models menu and the edit panel open, and on a narrow screen. Lists each problem axe finds (WCAG 2.1 A
+// shown, the models menu and the edit panel open, a set's front page and a model's note, and on a narrow screen. Lists each problem axe finds (WCAG 2.1 A
 // and AA rules, and 2.2 AA's, such as target size), with how many elements it affects; fails if there is any. Needs axe-core and Playwright:
 //   npm ci && node tools/build-web.mjs && node tools/a11y-check.mjs
 import fs from 'node:fs';
@@ -52,7 +52,21 @@ for (const [label, viewport] of [['desktop', { width: 1400, height: 900 }], ['na
     await box.click();
     await p.waitForTimeout(400);
     await check(p, `${label}: edit panel`);
+    await p.keyboard.press('Escape');
   }
+  // a set: the project's own models opened as a folder, its front page, then a model's note
+  await p.click('.tw-menu-button');
+  await p.setInputFiles('.tw-menu-panel input[webkitdirectory]', path.resolve('docs/threat-model'));
+  await p.waitForTimeout(400);
+  if (((await p.textContent('dialog[open] h2').catch(() => '')) || '').startsWith('Leave')) await p.click('dialog[open] button.mod-warning');
+  await p.click('dialog[open] button.mod-cta');
+  await p.waitForTimeout(600);
+  await check(p, `${label}: a set's front page`);
+  await p.click('.tw-set-models a >> nth=0');
+  await p.waitForTimeout(600);
+  await p.click('.tw-tools button[aria-label^="Note"]');
+  await p.waitForTimeout(300);
+  await check(p, `${label}: a model's note`);
   await p.close();
 }
 await browser.close();
@@ -63,5 +77,5 @@ for (const [id, f] of list) {
   console.log(`${f.impact}: ${id}: ${f.help} (${f.nodes} element(s); ${[...f.where].join(', ')})`);
   for (const e of f.examples) console.log(`    ${e}`);
 }
-console.log(list.length ? `${list.length} accessibility problem(s)` : 'accessibility checked: no WCAG 2.1 A or AA (or 2.2 AA) problems axe can find, desktop and narrow, menus and panel open');
+console.log(list.length ? `${list.length} accessibility problem(s)` : 'accessibility checked: no WCAG 2.1 A or AA (or 2.2 AA) problems axe can find, desktop and narrow, menus and panel open, a set\'s front page and a note');
 process.exit(list.length ? 1 : 0);

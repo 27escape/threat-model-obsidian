@@ -128,6 +128,8 @@
       "src/web/help.js",
       "src/web/app.js",
       "src/web/app-models.js",
+      "src/web/set-open.js",
+      "src/web/set-view.js",
       "src/web/app-keys.js"
     ],
     "css": [
@@ -138,7 +140,8 @@
       "src/web/app.css",
       "src/edit/panel.css",
       "src/web/more.css",
-      "src/web/docs.css"
+      "src/web/docs.css",
+      "src/web/set.css"
     ],
     "examples": [
       "sample vault/Examples/Newsletter sign-up.md",

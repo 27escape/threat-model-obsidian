@@ -6,7 +6,7 @@ Object.assign(TwApp.prototype, {
   /** Save what is shown under a new name (an example, a shared model, or a duplicate of the user's own) and switch to it. */
   async saveCopy() {
     const kept = this.cur.kind !== 'mine';
-    const wish = kept ? this.cur.name.replace(/^Shared: /, '') : `${this.cur.name} copy`;
+    const wish = kept ? this.cur.name.replace(/^Shared: /, '') : `${twShortName(this.cur.name)} copy`;
     const name = await twAskName(kept ? 'Save a copy' : 'Duplicate', {
       value: this.store.free(wish),
       help: 'The copy is saved in this browser under this name.',
@@ -39,7 +39,11 @@ Object.assign(TwApp.prototype, {
 
   async rename() {
     const from = this.cur.name;
-    const name = await twAskName('Rename', { value: from, action: 'Rename', check: (n) => this.store.problem(n, from) });
+    const set = twSetOf(from);
+    // in a set, a name need only be new within the set
+    const check = set ? (n) => this.store.problem(n, n) || (n !== twShortName(from) && this.store.get(`${set}/${n}`) !== null ? 'There is already a model with that name in this set.' : '') : (n) => this.store.problem(n, from);
+    const short = await twAskName('Rename', { value: twShortName(from), action: 'Rename', check });
+    const name = short && (set ? `${set}/${short}` : short);
     if (!name || name === from) return;
     this.flush();
     if (!this.store.rename(from, name)) return this.say(this.store.error, true);
@@ -85,7 +89,7 @@ Object.assign(TwApp.prototype, {
   },
 
   fileName() {
-    return this.cur.name.replace(/^Shared: /, '').replace(/[\\/:*?"<>|#^[\]]/g, '-');
+    return twShortName(this.cur.name).replace(/^Shared: /, '').replace(/[\\/:*?"<>|#^[\]]/g, '-');
   },
 
   download() {

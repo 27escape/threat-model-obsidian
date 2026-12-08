@@ -2,7 +2,9 @@
 // can change later without losing anything: { version: 1, models: { "<name>": { text, updated, versions } } }, where
 // versions are earlier texts kept as they are saved over ([{ text, at }], newest first, at most one every ten minutes
 // and the last ten). Plus the model
-// that was open last. Storage can be missing, full or switched off (some browsers, private windows, pages opened from
+// that was open last. A set of models opened together (a folder of notes) keeps each under "<set>/<name>", which a
+// name typed here can't clash with (names can't contain "/"), with the whole note it came from (note) as well as its
+// model; the set's own README, if it had one, is in sets: { "<set>": { readme, updated } }. Storage can be missing, full or switched off (some browsers, private windows, pages opened from
 // disk): every call copes, and says so, rather than failing.
 
 const TW_STORE_KEY = 'threat-modelling:models';
@@ -36,11 +38,11 @@ class TwStore {
     try {
       const raw = this.ok && this.storage.getItem(TW_STORE_KEY);
       const d = raw ? JSON.parse(raw) : null;
-      if (d && d.version === 1 && d.models && typeof d.models === 'object') return d;
+      if (d && d.version === 1 && d.models && typeof d.models === 'object') return { ...d, sets: d.sets && typeof d.sets === 'object' ? d.sets : {} };
     } catch {
       // unreadable: start empty, and don't overwrite it until something is saved
     }
-    return { version: 1, models: {} };
+    return { version: 1, models: {}, sets: {} };
   }
 
   /** Write everything back; false (with the reason in this.error) if the browser refused. */
@@ -97,7 +99,50 @@ class TwStore {
     const versions = (was && was.versions) || [];
     // what is saved over is kept as an earlier version, at most one every ten minutes
     if (was && was.text !== text && (!versions.length || Date.parse(now) - Date.parse(versions[0].at) >= TW_VERSION_EVERY)) this.addVersion(versions, was.text, was.updated || now);
-    this.data.models[name] = { text, updated: now, versions };
+    this.data.models[name] = { ...was, text, updated: now, versions };
+    return this.write();
+  }
+
+  /** The note a model came from, whole (its prose and questions), or null for a model typed here. */
+  note(name) {
+    const m = this.data.models[name];
+    return (m && m.note) || null;
+  }
+
+  /** The sets, A to Z. */
+  sets() {
+    return [...new Set(Object.keys(this.data.models).filter((n) => n.includes('/')).map(twSetOf))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  }
+
+  /** The names of a set's models ("<set>/<name>"), in the order their files sort (1 Context, 2 …, 10 …). */
+  inSet(set) {
+    return Object.keys(this.data.models)
+      .filter((n) => twSetOf(n) === set)
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  }
+
+  hasSet(set) {
+    return this.inSet(set).length > 0;
+  }
+
+  /** A set's README, or null. */
+  readme(set) {
+    const s = this.data.sets[set];
+    return (s && s.readme) || null;
+  }
+
+  /** Keep a set, in place of one of that name: models [{ name, text, note }], and its README (or null). */
+  saveSet(set, models, readme) {
+    for (const n of this.inSet(set)) delete this.data.models[n];
+    const now = new Date().toISOString();
+    for (const m of models) this.data.models[`${set}/${m.name}`] = { text: m.text, note: m.note || null, updated: now, versions: [] };
+    this.data.sets[set] = { readme: readme || null, updated: now };
+    return this.write();
+  }
+
+  removeSet(set) {
+    for (const n of this.inSet(set)) delete this.data.models[n];
+    delete this.data.sets[set];
     return this.write();
   }
 
@@ -136,11 +181,11 @@ class TwStore {
     return this.write();
   }
 
-  /** The model open last: { kind: 'example' | 'mine', name }, or null. */
+  /** The model (or set) open last: { kind: 'example' | 'mine' | 'set', name }, or null. */
   last() {
     try {
       const l = this.ok && JSON.parse(this.storage.getItem(TW_LAST_KEY) || 'null');
-      return l && (l.kind === 'example' || l.kind === 'mine') && typeof l.name === 'string' ? l : null;
+      return l && ['example', 'mine', 'set'].includes(l.kind) && typeof l.name === 'string' ? l : null;
     } catch {
       return null;
     }
@@ -174,4 +219,21 @@ class TwStore {
       // not worth troubling anyone about
     }
   }
+}
+
+/** The set a stored model belongs to ("Neon Work" for "Neon Work/1 Context"), or '' for one of the user's own. */
+function twSetOf(name) {
+  const i = name.indexOf('/');
+  return i < 0 ? '' : name.slice(0, i);
+}
+
+/** A stored model's name as shown: without its set. */
+function twShortName(name) {
+  return name.slice(name.indexOf('/') + 1);
+}
+
+/** A model's name for the menu button and the tab: "Neon Work › 1 Context". */
+function twShownName(name) {
+  const set = twSetOf(name);
+  return set ? `${set} \u203a ${twShortName(name)}` : name;
 }
