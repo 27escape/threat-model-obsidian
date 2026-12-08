@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Write a threat model as text and see it as C4, sequence and data-flow diagrams, with STRIDE threats coloured by risk. Everything stays in your browser.">
 <title>Threat Modelling</title>
-<!-- Threat Modelling 0.4.0, web app. Built from the plugin's source by tools/build-web.mjs. Pele 1.13.0 (MIT), Lucide (ISC). -->
+<!-- Threat Modelling 0.5.0, web app. Built from the plugin's source by tools/build-web.mjs. Pele 1.13.0 (MIT), Lucide (ISC). -->
 <style>
 /* @src src/web/theme.css */
 /* The web app's stand-in for Obsidian's theme: the CSS variables the plugin's styles use, with values close to
@@ -1690,10 +1690,117 @@ kbd {
     break-after: avoid;
   }
 }
+/* @src src/web/set.css */
+/* A set's front page (set-view.js), shown in the diagrams' place, with the editing tools and the text put away */
+.tw-set-shown .tw-main {
+  grid-template-columns: 1fr;
+}
+.tw-set-shown .tw-edit,
+.tw-set-shown .tw-edit-tool {
+  display: none;
+}
+.tw-set {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--size-4-4) 0 var(--size-4-12);
+}
+.tw-set h1 {
+  margin: var(--size-4-2) 0 var(--size-4-1);
+}
+.tw-set h2 {
+  margin-top: var(--size-4-8);
+}
+.tw-set-readme {
+  max-width: 75ch;
+}
+.tw-scroll {
+  overflow-x: auto;
+}
+.tw-set table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.tw-set th,
+.tw-set td {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--size-4-2);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.tw-set thead th {
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+  border-bottom-width: 2px;
+}
+.tw-set .tw-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tw-set .is-error {
+  color: var(--text-error);
+}
+/* the risk grid: each cell shaded by the risk its likelihood × impact gives */
+.tw-set-grid td.tw-set-cell {
+  min-width: 7em;
+  height: 4.5em;
+  border: 2px solid var(--background-primary);
+}
+.tw-set-low {
+  background: color-mix(in srgb, var(--tm-low) 22%, var(--background-primary));
+}
+.tw-set-medium {
+  background: color-mix(in srgb, var(--tm-medium) 26%, var(--background-primary));
+}
+.tw-set-high {
+  background: color-mix(in srgb, var(--tm-high) 26%, var(--background-primary));
+}
+.tw-set-critical {
+  background: color-mix(in srgb, var(--tm-critical) 28%, var(--background-primary));
+}
+.tw-set-chip {
+  display: inline-block;
+  margin: 2px;
+  padding: 1px 6px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tw-set-chip:hover,
+.tw-set-chip:focus-visible {
+  border-color: var(--text-normal);
+}
+.tw-set-top li {
+  padding: var(--size-4-1) 0;
+}
+.tw-set-id {
+  font-weight: var(--font-semibold);
+}
+.tw-set-risk {
+  margin-left: var(--size-4-2);
+  padding: 1px 6px;
+  border-radius: var(--radius-s);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+}
+
+/* a box whose link opens another model of the set (or of the user's own): a ring in the accent colour */
+.tw-view .pele-node.tw-linked > :is(rect, path, circle, polygon):first-of-type {
+  stroke: var(--interactive-accent) !important;
+  stroke-width: 3px !important;
+  stroke-dasharray: 6 3;
+}
 </style>
 </head>
 <body>
 <div id="app"><noscript>This page needs JavaScript to draw the diagrams.</noscript></div>
+<script type="application/json" id="tw-set"></script>
 <script>
 /*! Pele 1.13.0 | MIT License | https://github.com/obsidianmd/pele */
 "use strict";var pele=(()=>{var ja=Object.defineProperty;var J1=Object.getOwnPropertyDescriptor;var ew=Object.getOwnPropertyNames;var tw=Object.prototype.hasOwnProperty;var nw=(e,t,n)=>t in e?ja(e,t,{enumerable:!0,configurable:!0,writable:!0,value:n}):e[t]=n;var rw=(e,t)=>{for(var n in t)ja(e,n,{get:t[n],enumerable:!0})},sw=(e,t,n,r)=>{if(t&&typeof t=="object"||typeof t=="function")for(let i of ew(t))!tw.call(e,i)&&i!==n&&ja(e,i,{get:()=>t[i],enumerable:!(r=J1(t,i))||r.enumerable});return e};var iw=e=>sw(ja({},"__esModule",{value:!0}),e);var fe=(e,t,n)=>nw(e,typeof t!="symbol"?t+"":t,n);var OL={};rw(OL,{PeleError:()=>Qe,detectType:()=>Um,enableZoom:()=>Dm,forgetTextWidths:()=>nc,mount:()=>O_,parse:()=>Gm,register:()=>wu,registered:()=>M_,render:()=>Ym,supports:()=>L_});var ow=[["flowchart","flowchart-elk",/^\s*flowchart-elk/],["mindmap","mindmap",/^\s*mindmap/],["architecture","architecture",/^\s*architecture/],["agentflow","agentflow",/^\s*agentflow-beta\b/],["c4","c4",/^\s*(?:C4Context|C4Container|C4Component|C4Dynamic|C4Deployment)/],["kanban","kanban",/^\s*kanban/],["class","classDiagram",/^\s*classDiagram/],["er","er",/^\s*erDiagram/],["gantt","gantt",/^\s*gantt/],["info","info",/^\s*info/],["pie","pie",/^\s*pie/],["requirement","requirement",/^\s*requirement(Diagram)?/],["sequence","sequence",/^\s*sequenceDiagram/],["swimlane","swimlane",/^\s*swimlane-beta\b/],["flowchart","flowchart-v2",/^\s*(graph|flowchart)/],["timeline","timeline",/^\s*timeline/],["gitGraph","gitGraph",/^\s*gitGraph/],["state","stateDiagram",/^\s*stateDiagram/],["journey","journey",/^\s*journey/],["quadrantChart","quadrantChart",/^\s*quadrantChart/],["sankey","sankey",/^\s*sankey(-beta)?/],["packet","packet",/^\s*packet(-beta)?/],["xychart","xychart",/^\s*xychart(-beta)?/],["block","block",/^\s*block(-beta)?/],["eventmodeling","eventmodeling",/^\s*eventmodeling/],["treeView","treeView",/^\s*treeView-beta/],["radar","radar",/^\s*radar-beta/],["ishikawa","ishikawa",/^\s*ishikawa(-beta)?\b/i],["treemap","treemap",/^\s*treemap/],["railroad","railroad",/^\s*railroad-beta/i],["railroad","railroadEbnf",/^\s*railroad-ebnf-beta/i],["railroad","railroadAbnf",/^\s*railroad-abnf-beta/i],["railroad","railroadPeg",/^\s*railroad-peg-beta/i],["venn","venn",/^\s*venn-beta/],["wardley","wardley",/^\s*wardley-beta/i],["cynefin","cynefin",/^\s*cynefin-beta(?:[\s:]|$)/],["usecase","usecase",/^\s*usecase-beta(?:\s|$)/]];function nu(e){for(let[t,n,r]of ow)if(r.test(e))return{type:t,mermaidType:n};return null}var Qe=class extends Error{constructor(n,r="syntax",i={}){super(n);fe(this,"code");fe(this,"type");fe(this,"mermaidType");fe(this,"line");fe(this,"column");fe(this,"snippet");this.name="PeleError",this.code=r,this.type=i.type??null,this.mermaidType=i.mermaidType??null,this.line=i.line??0,this.column=i.column??0,this.snippet=i.snippet??""}};function ds(e,t,n){return Array.from(e.matchAll(t),r=>[r.index,r.index+r[0].length,n])}function aw(e,t){let n=0;for(let[r,i,s]of e){let a=r-n;if(t<a)break;if(t<a+s)return r+Math.min(t-a,i-r-1);n+=i-r-s}return t+n}function zr(e,t){for(let n=e.length-1;n>=0;n--)t=aw(e[n],t);return t}var Ri;function em(e,t){let n=Ri;Ri=e;try{return t()}finally{Ri=n}}function ls(e,t){return Ri!==void 0&&e===Ri.parsed?Ri.find(t):[e,t]}function cr(e,t){let n=e.trimEnd().length;n>0&&t>=n?([e,t]=ls(e,n-1),t++):[e,t]=ls(e,t);let r=1,i=0;for(let c=e.indexOf(`
@@ -6542,7 +6649,9 @@ async function tmSaveReportNote(plugin, model, warnings, sourcePath) {
 // can change later without losing anything: { version: 1, models: { "<name>": { text, updated, versions } } }, where
 // versions are earlier texts kept as they are saved over ([{ text, at }], newest first, at most one every ten minutes
 // and the last ten). Plus the model
-// that was open last. Storage can be missing, full or switched off (some browsers, private windows, pages opened from
+// that was open last. A set of models opened together (a folder of notes) keeps each under "<set>/<name>", which a
+// name typed here can't clash with (names can't contain "/"), with the whole note it came from (note) as well as its
+// model; the set's own README, if it had one, is in sets: { "<set>": { readme, updated } }. Storage can be missing, full or switched off (some browsers, private windows, pages opened from
 // disk): every call copes, and says so, rather than failing.
 
 const TW_STORE_KEY = 'threat-modelling:models';
@@ -6576,11 +6685,11 @@ class TwStore {
     try {
       const raw = this.ok && this.storage.getItem(TW_STORE_KEY);
       const d = raw ? JSON.parse(raw) : null;
-      if (d && d.version === 1 && d.models && typeof d.models === 'object') return d;
+      if (d && d.version === 1 && d.models && typeof d.models === 'object') return { ...d, sets: d.sets && typeof d.sets === 'object' ? d.sets : {} };
     } catch {
       // unreadable: start empty, and don't overwrite it until something is saved
     }
-    return { version: 1, models: {} };
+    return { version: 1, models: {}, sets: {} };
   }
 
   /** Write everything back; false (with the reason in this.error) if the browser refused. */
@@ -6637,7 +6746,59 @@ class TwStore {
     const versions = (was && was.versions) || [];
     // what is saved over is kept as an earlier version, at most one every ten minutes
     if (was && was.text !== text && (!versions.length || Date.parse(now) - Date.parse(versions[0].at) >= TW_VERSION_EVERY)) this.addVersion(versions, was.text, was.updated || now);
-    this.data.models[name] = { text, updated: now, versions };
+    this.data.models[name] = { ...was, text, updated: now, versions };
+    return this.write();
+  }
+
+  /** The note a model came from, whole (its prose and questions), or null for a model typed here. */
+  note(name) {
+    const m = this.data.models[name];
+    return (m && m.note) || null;
+  }
+
+  /** The sets, A to Z. */
+  sets() {
+    return [...new Set(Object.keys(this.data.models).filter((n) => n.includes('/')).map(twSetOf))].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  }
+
+  /** The names of a set's models ("<set>/<name>"), in the order their files sort (1 Context, 2 …, 10 …). */
+  inSet(set) {
+    return Object.keys(this.data.models)
+      .filter((n) => twSetOf(n) === set)
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  }
+
+  hasSet(set) {
+    return this.inSet(set).length > 0;
+  }
+
+  /** A set's README, or null. */
+  readme(set) {
+    const s = this.data.sets[set];
+    return (s && s.readme) || null;
+  }
+
+  /**
+   * Keep a set, in place of one of that name: models [{ name, text, note }], and its README (or null). extra: more
+   * about the set, such as { builtin: true } for one that came with the page (set-open.js).
+   */
+  saveSet(set, models, readme, extra = {}) {
+    for (const n of this.inSet(set)) delete this.data.models[n];
+    const now = new Date().toISOString();
+    for (const m of models) this.data.models[`${set}/${m.name}`] = { text: m.text, note: m.note || null, updated: now, versions: [] };
+    this.data.sets[set] = { readme: readme || null, updated: now, ...extra };
+    return this.write();
+  }
+
+  /** Whether a set came with the page (and is replaced each time the page opens), not opened by the user. */
+  isBuiltin(set) {
+    const s = this.data.sets[set];
+    return !!(s && s.builtin);
+  }
+
+  removeSet(set) {
+    for (const n of this.inSet(set)) delete this.data.models[n];
+    delete this.data.sets[set];
     return this.write();
   }
 
@@ -6676,11 +6837,11 @@ class TwStore {
     return this.write();
   }
 
-  /** The model open last: { kind: 'example' | 'mine', name }, or null. */
+  /** The model (or set) open last: { kind: 'example' | 'mine' | 'set', name }, or null. */
   last() {
     try {
       const l = this.ok && JSON.parse(this.storage.getItem(TW_LAST_KEY) || 'null');
-      return l && (l.kind === 'example' || l.kind === 'mine') && typeof l.name === 'string' ? l : null;
+      return l && ['example', 'mine', 'set'].includes(l.kind) && typeof l.name === 'string' ? l : null;
     } catch {
       return null;
     }
@@ -6714,6 +6875,23 @@ class TwStore {
       // not worth troubling anyone about
     }
   }
+}
+
+/** The set a stored model belongs to ("Neon Work" for "Neon Work/1 Context"), or '' for one of the user's own. */
+function twSetOf(name) {
+  const i = name.indexOf('/');
+  return i < 0 ? '' : name.slice(0, i);
+}
+
+/** A stored model's name as shown: without its set. */
+function twShortName(name) {
+  return name.slice(name.indexOf('/') + 1);
+}
+
+/** A model's name for the menu button and the tab: "Neon Work › 1 Context". */
+function twShownName(name) {
+  const set = twSetOf(name);
+  return set ? `${set} \u203a ${twShortName(name)}` : name;
 }
 /* @src src/web/new-model.js */
 // What a new model starts with in the web app (app-models.js create): one person using one computer, so the views
@@ -7101,7 +7279,11 @@ class TwEditor {
 // `code`, links, Obsidian links to a block ([[#^t01|T01]]), and the report's own <span class="tm-…"> chips and cells.
 // It builds DOM, never HTML strings, and keeps only links to web addresses or to places in the document.
 
-/** Fill el with the Markdown text md. opts.draw(el, mermaidText): draws a ```mermaid block. Returns el. */
+/**
+ * Fill el with the Markdown text md. opts.draw(el, mermaidText): draws a ```mermaid block. opts.notes: links to a
+ * note beside this one ([1 Context](1%20Context.md)) become links with data-note="1 Context", for the caller to
+ * open. Returns el.
+ */
 function twMarkdownInto(el, md, opts = {}) {
   let lines = md.replace(/\r/g, '').split('\n');
   if (lines[0] === '---') {
@@ -7135,7 +7317,7 @@ function twMarkdownInto(el, md, opts = {}) {
     }
     if ((m = /^(#{1,6})\s+(.*)$/.exec(l))) {
       const h = el.createEl(`h${Math.min(m[1].length + 1, 6)}`);
-      twInline(h, m[2]);
+      twInline(h, m[2], opts);
       h.id = twSlug(m[2]);
       i++;
       continue;
@@ -7149,11 +7331,11 @@ function twMarkdownInto(el, md, opts = {}) {
       const cells = (row) => row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
       const table = el.createDiv({ cls: 'tw-md-table' }).createEl('table');
       const hr = table.createEl('thead').createEl('tr');
-      for (const c of cells(l)) twInline(hr.createEl('th'), c);
+      for (const c of cells(l)) twInline(hr.createEl('th'), c, opts);
       const tb = table.createEl('tbody');
       for (i += 2; i < lines.length && /^\s*\|/.test(lines[i]); i++) {
         const tr = tb.createEl('tr');
-        for (const c of cells(lines[i])) twInline(tr.createEl('td'), c);
+        for (const c of cells(lines[i])) twInline(tr.createEl('td'), c, opts);
       }
       continue;
     }
@@ -7163,7 +7345,7 @@ function twMarkdownInto(el, md, opts = {}) {
       const call = /^\[!(\w+)\]\s*(.*)$/.exec(body[0] || '');
       const q = el.createEl(call ? 'div' : 'blockquote', { cls: call ? `tw-md-callout tw-md-callout-${call[1].toLowerCase()}` : '' });
       if (call) {
-        if (call[2]) twInline(q.createDiv({ cls: 'tw-md-callout-title' }), call[2]);
+        if (call[2]) twInline(q.createDiv({ cls: 'tw-md-callout-title' }), call[2], opts);
         body.shift();
       }
       twMarkdownInto(q, body.join('\n'), opts);
@@ -7176,7 +7358,7 @@ function twMarkdownInto(el, md, opts = {}) {
     const para = [];
     for (; i < lines.length && !blank(lines[i]) && !/^(#{1,6}\s|```|~~~|>|\s*([-*]|\d+\.)\s+|\s*\|)/.test(lines[i]); i++) para.push(lines[i].trim());
     if (!para.length) para.push(lines[i++].trim());
-    twInline(el.createEl('p'), para.join(' '));
+    twInline(el.createEl('p'), para.join(' '), opts);
   }
   return el;
 }
@@ -7207,13 +7389,13 @@ function twList(el, lines, i, opts) {
         li.id = block[1];
         text = text.slice(0, block.index);
       }
-      twInline(li, text);
+      twInline(li, text, opts);
       i++;
     } else if (d > base && li) {
       if (/^\s*([-*]|\d+\.)\s+/.test(l)) i = twList(li, lines, i, opts);
       else {
         li.appendText(' ');
-        twInline(li, l.trim());
+        twInline(li, l.trim(), opts);
         i++;
       }
     } else break;
@@ -7225,25 +7407,37 @@ const twSlug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replac
 const TW_ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#91': '[' }; // #91: the report's "![" made safe (report.js tmReportSafe)
 
 /** Text with its inline Markdown, added to el. */
-function twInline(el, text) {
+function twInline(el, text, opts = {}) {
   const re = /(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(`([^`]+)`)|(\[\[#\^([A-Za-z0-9-]+)\\?\|([^\]]+)\]\])|(\[([^\]]+)\]\(([^)\s]+)\))|(<span class="(tm-[A-Za-z0-9 _-]+)">(.*?)<\/span>)|(&(nbsp|amp|lt|gt|quot|#39|#91);)/g;
   let at = 0;
   let m;
   while ((m = re.exec(text))) {
     if (m.index > at) el.appendText(text.slice(at, m.index));
-    if (m[1]) twInline(el.createEl('strong'), m[2]);
-    else if (m[3]) twInline(el.createEl('em'), m[4]);
+    if (m[1]) twInline(el.createEl('strong'), m[2], opts);
+    else if (m[3]) twInline(el.createEl('em'), m[4], opts);
     else if (m[5]) el.createEl('code', { text: m[6] });
     else if (m[7]) el.createEl('a', { cls: 'tw-md-ref', text: m[9], href: `#${m[8]}` });
     else if (m[10]) {
       const href = /^https?:\/\//.test(m[12]) ? m[12] : /^#/.test(m[12]) ? m[12] : null;
-      if (href) twInline(el.createEl('a', { href, attr: /^https?:/.test(href) ? { target: '_blank', rel: 'noopener' } : {} }), m[11]);
-      else twInline(el.createSpan(), m[11]); // links to the repository's own files: just their text here
-    } else if (m[13]) twInline(el.createSpan({ cls: m[14] }), m[15]);
+      const note = !href && opts.notes && /^[^/:?#]+\.(md|threat)$/i.test(m[12]) ? twNoteFromHref(m[12]) : '';
+      if (href) twInline(el.createEl('a', { href, attr: /^https?:/.test(href) ? { target: '_blank', rel: 'noopener' } : {} }), m[11], opts);
+      // a link to another note beside this one (a set's README): opts.notes handles a click on it (data-note)
+      else if (note) twInline(el.createEl('a', { cls: 'tw-md-note', href: '#', attr: { 'data-note': note } }), m[11], opts);
+      else twInline(el.createSpan(), m[11], opts); // links to the repository's own files: just their text here
+    } else if (m[13]) twInline(el.createSpan({ cls: m[14] }), m[15], opts);
     else if (m[16]) el.appendText(TW_ENTITIES[m[17]]);
     at = re.lastIndex;
   }
   if (at < text.length) el.appendText(text.slice(at));
+}
+
+/** The note a relative link names: "1%20Context.md" → "1 Context". */
+function twNoteFromHref(href) {
+  try {
+    return decodeURIComponent(href).replace(/\.(md|threat)$/i, '');
+  } catch {
+    return href.replace(/\.(md|threat)$/i, '');
+  }
 }
 /* @src src/share-link.js */
 // A link to the web editor with a model in it, for both builds: the web app's Copy a link to share (web/export.js)
@@ -7305,6 +7499,23 @@ async function tmReadShareLink(hash) {
   const json = JSON.parse(new TextDecoder().decode(m[1] === 'z' ? await tmSqueeze(bytes, 'out') : bytes));
   if (typeof json.t !== 'string') throw new Error('no model in the link');
   return { name: String(json.n || 'model'), text: json.t };
+}
+
+// ---- a whole set of models in one link (the toolkit's links command puts one in a folder's README): "#set=z…"
+const TM_SET_KEY = 'set';
+
+/** base with a set in it: { name, readme, models: [{ name, text, note }] }, packed as a model's link is. */
+async function tmSetLink(set, base) {
+  return `${base.replace(/#.*$/, '')}#${TM_SET_KEY}=z${tmB64url(await tmSqueeze(new TextEncoder().encode(JSON.stringify(set)), 'in'))}`;
+}
+
+/** The set in an address's "#set=…" part as it was packed (the reader checks what is in it), null if none; throws if unreadable. */
+async function tmReadSetLink(hash) {
+  const m = new RegExp(`^#${TM_SET_KEY}=z([A-Za-z0-9_-]+)$`).exec(hash || '');
+  if (!m) return null;
+  const bytes = tmFromB64url(m[1]);
+  if (bytes.length > TM_SHARE_MAX) throw new Error('the set in the link is too big');
+  return JSON.parse(new TextDecoder().decode(await tmSqueeze(bytes, 'out')));
 }
 /* @src src/export-files.js */
 // Files made from a model, for both builds: the diagram shown as SVG (its look written in, so it stands alone) or PNG,
@@ -7446,7 +7657,7 @@ function twExampleFromAddress() {
 
 /** Take the model (or the example) out of the address once something else is shown, so a reload doesn't bring it back. */
 function twClearShared() {
-  if (location.hash.startsWith(`#${TM_SHARE_KEY}=`) || location.hash.startsWith('#example=')) history.replaceState(null, '', location.href.replace(/#.*$/, ''));
+  if (location.hash.startsWith(`#${TM_SHARE_KEY}=`) || location.hash.startsWith(`#${TM_SET_KEY}=`) || location.hash.startsWith('#example=')) history.replaceState(null, '', location.href.replace(/#.*$/, ''));
 }
 /* @src src/web/report-view.js */
 // The report in the page: the plugin's own report (report.js), which in Obsidian becomes a note, shown here as a
@@ -7514,7 +7725,8 @@ function twShowReport(app, name, text) {
 /* @src src/web/menu.js */
 // The models menu, like a File menu: a button in the top bar naming the model shown, which opens a panel over the
 // page with what can be done to that model (save a copy, rename, duplicate, delete, download, copy as a code block),
-// then the user's own models (with New and Open) and the examples. Choosing anything closes the panel; so do Escape,
+// then the user's own models (with New, Open and Open folder), each set of models opened together under its name, and
+// the examples. Choosing anything closes the panel; so do Escape,
 // a click outside the panel and its close button, and focus goes back to the button.
 
 class TwMenu {
@@ -7539,13 +7751,16 @@ class TwMenu {
     mineHead.createEl('h3', { text: 'My models' });
     const actions = mineHead.createDiv({ cls: 'tw-group-actions' });
     twButton(actions, 'New', 'Start a new model', () => this.close().then(() => app.create()), 'file-plus');
-    twButton(actions, 'Open', 'Open a .threat file (or the first model in a Markdown note) from your computer', () => this.fileInput.click(), 'folder-open');
-    this.fileInput = mine.createEl('input', { type: 'file', attr: { accept: '.threat,.md,.txt,text/plain,text/markdown', hidden: '' } });
-    this.fileInput.addEventListener('change', () => {
-      const file = this.fileInput.files && this.fileInput.files[0];
-      this.fileInput.value = '';
-      this.close().then(() => app.openFile(file));
-    });
+    twButton(actions, 'Open', 'Open a .threat file or a Markdown note with a model; choose several, or a zip of a folder of them, to open them as a set', () => this.fileInput.click(), 'file-up');
+    twButton(actions, 'Open folder', 'Open a folder of model notes, such as a code base’s docs/threat-model, as a set', () => this.folderInput.click(), 'folder-open');
+    this.fileInput = mine.createEl('input', { type: 'file', attr: { accept: '.threat,.md,.txt,.zip,text/plain,text/markdown,application/zip', multiple: '', hidden: '' } });
+    this.folderInput = mine.createEl('input', { type: 'file', attr: { webkitdirectory: '', hidden: '' } });
+    for (const [input, folder] of [[this.fileInput, false], [this.folderInput, true]])
+      input.addEventListener('change', () => {
+        const files = [...(input.files || [])];
+        input.value = '';
+        this.close().then(() => app.openFiles(files, folder));
+      });
     this.mineList = mine.createEl('ul', { cls: 'tw-list' });
     mine.createEl('p', { cls: 'tw-note', text: 'Saved in this browser only. Download keeps a copy of your own.' });
     const ex = this.panel.createDiv({ cls: 'tw-group' });
@@ -7591,8 +7806,9 @@ class TwMenu {
   /** The button's label (the model shown) and, if open, the lists. */
   update() {
     const cur = this.app.cur;
-    this.label.setText(cur ? cur.name : 'Models');
-    this.button.setAttr('title', cur ? `${cur.kind === 'mine' ? 'Your model, saved in this browser' : cur.kind === 'shared' ? 'A model from a shared link' : 'An example'}. Choose another model` : 'Choose a model');
+    this.label.setText(cur ? (cur.kind === 'set' ? `${cur.name}: front page` : twShownName(cur.name)) : 'Models');
+    const what = { mine: 'Your model, saved in this browser', shared: 'A model from a shared link', set: 'A set of models, saved in this browser', example: 'An example' };
+    this.button.setAttr('title', cur ? `${what[cur.kind]}. Choose another model` : 'Choose a model');
     if (this.isOpen()) this.fill();
   }
 
@@ -7601,7 +7817,7 @@ class TwMenu {
     // what can be done to the model shown
     this.actions.empty();
     if (cur) {
-      this.actions.createDiv({ cls: 'tw-group-head' }).createEl('h3', { text: cur.kind === 'mine' ? 'This model' : cur.kind === 'shared' ? 'This shared model' : 'This example' });
+      this.actions.createDiv({ cls: 'tw-group-head' }).createEl('h3', { text: { mine: 'This model', shared: 'This shared model', set: 'This set', example: 'This example' }[cur.kind] });
       const list = this.actions.createEl('ul', { cls: 'tw-list' });
       const act = (text, tip, icon, run) => {
         const b = twButton(list.createEl('li'), text, tip, () => this.close(true).then(run), icon);
@@ -7609,6 +7825,13 @@ class TwMenu {
         b.addClass('tw-action');
       };
       const app = this.app;
+      if (cur.kind === 'set') {
+        if (app.store.isBuiltin(cur.name)) act('Save the set as your own\u2026', 'Keep a copy of this set, with your changes, in this browser', 'copy-plus', () => app.saveSetCopy());
+        act('Download the set (.zip)', 'Download the set as a zip: a folder of its notes, each with its model as it is now, and its README', 'download', () => app.downloadSet());
+        act('Rename the set\u2026', 'Rename this set', 'pencil', () => app.renameSet());
+        act('Delete the set\u2026', 'Delete this set and its models from this browser', 'trash-2', () => app.removeSet());
+        return this.lists(cur);
+      }
       if (cur.kind === 'mine') {
         act('Rename\u2026', 'Rename this model', 'pencil', () => app.rename());
         act('Duplicate\u2026', 'Make a copy of this model under a new name', 'copy', () => app.saveCopy());
@@ -7622,18 +7845,29 @@ class TwMenu {
       act('Download threat register (CSV)', 'Download the threats as a spreadsheet (CSV)', 'sheet', () => app.downloadRegister());
       if (cur.kind === 'mine') act('Delete\u2026', 'Delete this model from this browser', 'trash-2', () => app.remove());
     }
-    const item = (list, kind, name) => {
+    this.lists(cur);
+  }
+
+  /** The user's own models, then each set (its front page, then its models), then the examples. */
+  lists(cur) {
+    const item = (list, kind, name, text = name) => {
       const li = list.createEl('li');
-      const b = li.createEl('button', { type: 'button', cls: 'tw-item', text: name });
+      const b = li.createEl('button', { type: 'button', cls: 'tw-item', text });
       const here = cur && cur.kind === kind && cur.name === name;
       b.toggleClass('is-current', here);
       if (here) b.setAttr('aria-current', 'true');
       b.addEventListener('click', () => this.close(true).then(() => !here && this.app.open(kind, name)));
     };
     this.mineList.empty();
-    const names = this.app.store.names();
-    if (!names.length) this.mineList.createEl('li', { cls: 'tw-empty', text: 'None yet. Start a new one, open a file, or save a copy of an example.' });
+    const names = this.app.store.names().filter((n) => !twSetOf(n));
+    const sets = this.app.store.sets();
+    if (!names.length && !sets.length) this.mineList.createEl('li', { cls: 'tw-empty', text: 'None yet. Start a new one, open a file or a folder, or save a copy of an example.' });
     for (const n of names) item(this.mineList, 'mine', n);
+    for (const set of sets) {
+      this.mineList.createEl('li', { cls: 'tw-subhead', text: set });
+      item(this.mineList, 'set', set, 'Front page');
+      for (const k of this.app.store.inSet(set)) item(this.mineList, 'mine', k, twShortName(k));
+    }
     this.exampleList.empty();
     let group = '';
     for (const e of TW_EXAMPLES) {
@@ -8240,6 +8474,8 @@ class TwEditPanel {
    * showLine gets no buttons for them; one whose readOnly is a reason (text) saves nothing and says why. A host whose
    * closeAfterSave() says so (the web app on a narrow screen, where the panel covers the text) has the panel close
    * after a change, and is told what was done with say(text); focusAfterClose(), if it has one, then takes the focus.
+   * A host with linkTarget(link) gives a box whose link names another model it has { label, open() }, for an Open
+   * button in the box's panel (the web app's sets: [[2 Plugin]] opens that model).
    */
   constructor(host, parent) {
     this.host = host;
@@ -8373,6 +8609,8 @@ class TwEditPanel {
     if (isZone) twButton(row, 'New element in it', 'Add an element in this zone', () => this.newElement({ zone: thing.id }), 'plus');
     else {
       twButton(row, 'New flow from it', 'Add a flow from this element', () => this.newFlow({ from: thing.id }), 'arrow-right');
+      const to = thing.link && this.host.linkTarget && this.host.linkTarget(thing.link);
+      if (to) twButton(row, `Open \u201c${to.label}\u201d`, `Open the model this box links to: ${to.label}`, () => to.open(), 'square-arrow-out-up-right').addClass('mod-cta');
       if (TM_CONTAINS[thing.kind]) twButton(row, 'New element inside', 'Add an element inside this one', () => this.newElement({ parent: thing.id }), 'plus');
     }
     const box = this.body.createDiv({ cls: 'tw-panel-section' });
@@ -8970,7 +9208,8 @@ function twHelp() {
 // (history.js). What is done to the user's models (save a copy, rename, open a file, share …) is app-models.js;
 // keyboard shortcuts and the links between the diagrams and the text are app-keys.js.
 // Examples are never changed: editing one and choosing "Save a copy" makes it the user's own, under a name they give.
-// A model opened from a shared link is treated the same way.
+// A model opened from a shared link is treated the same way. A set (several models opened together, set-open.js)
+// shows its front page (set-view.js) in the diagrams' place; each of its models opens like one of the user's own.
 
 const TW_SAVE_DELAY = 600; // ms after the last key before saving
 const TW_DRAW_DELAY = 350; // ms after the last key before redrawing
@@ -8986,7 +9225,7 @@ class TwApp {
     this.life.load();
     this.history = new TwHistory();
     this.block = null;
-    this.cur = null; // { kind: 'example' | 'mine' | 'shared', name }
+    this.cur = null; // { kind: 'example' | 'mine' | 'shared' | 'set', name }
     this.text = '';
     this.changed = false; // an example (or a shared model) edited but not saved as a copy
     this.timers = {};
@@ -8998,12 +9237,16 @@ class TwApp {
     this.showCode(this.store.pref('code', true));
     const shared = await twSharedFromAddress();
     if (shared) return this.openText('shared', shared.name, shared.text);
+    const linkedSet = await twSetFromAddress(); // a link with a whole set in it, as a README's from the toolkit
+    if (linkedSet) return this.openBuiltin(linkedSet);
     // a link pasted into this tab once the page is open: open it as if the page had loaded with it
     window.addEventListener('hashchange', () => this.fromAddress());
     const example = twExampleFromAddress(); // a link to one of the examples, such as the step-by-step guide's
     if (example) return this.open('example', example, true);
+    const builtin = twBuiltinSet(); // a page made by threat-modelling view: its set, on its front page
+    if (builtin) return this.openBuiltin(builtin);
     const last = this.store.last();
-    const ok = last && (last.kind === 'mine' ? this.store.get(last.name) !== null : TW_EXAMPLES.some((e) => e.name === last.name));
+    const ok = last && (last.kind === 'mine' ? this.store.get(last.name) !== null : last.kind === 'set' ? this.store.hasSet(last.name) : TW_EXAMPLES.some((e) => e.name === last.name));
     if (ok) this.open(last.kind, last.name, true);
     else this.open('example', TW_EXAMPLES[0].name, true);
     if (!this.store.ok) this.say('This browser isn’t letting the page save, so your models won’t be kept. Download keeps a copy.', true);
@@ -9013,6 +9256,11 @@ class TwApp {
   async fromAddress() {
     const example = twExampleFromAddress();
     if (example) return this.open('example', example);
+    if (location.hash.startsWith(`#${TM_SET_KEY}=`)) {
+      const set = await twSetFromAddress();
+      if (set && (!this.changed || (await this.leaveChanges()))) this.openBuiltin(set);
+      return;
+    }
     const shared = await twSharedFromAddress();
     if (!shared) return;
     if (this.changed && !(await this.leaveChanges())) return;
@@ -9055,8 +9303,11 @@ class TwApp {
       { text: 'Scenarios', icon: 'list-ordered', run: () => this.panel.showScenarios() },
       { text: 'Problems', icon: 'circle-alert', run: () => this.panel.showProblems() },
     ]);
+    for (const el of tools.children) el.addClass('tw-edit-tool'); // the tools so far are for a model: hidden on a set's front page
     this.problemsBtn = twButton(tools, '', 'Problems in the model: errors, warnings and findings', () => this.panel.showProblems(), 'circle-alert');
     this.problemsBtn.addClass('tw-problems');
+    this.setBtn = twButton(tools, 'Set', 'The front page of the set this model is in', () => this.open('set', twSetOf(this.cur.name)), 'library');
+    this.noteBtn = twButton(tools, 'Note', 'The note this model came from: its text and questions for the owner', () => twShowNote(this, this.cur.name), 'notebook-text');
     twButton(tools, 'Help', 'The language, and the keyboard shortcuts (?)', () => twHelp(), 'circle-help');
     twButton(tools, 'About', 'What this page is, and where your models are kept', () => twAbout(), 'info');
 
@@ -9102,11 +9353,18 @@ class TwApp {
   }
 
   drawHeader() {
-    const mine = this.cur.kind === 'mine';
+    const mine = this.cur.kind === 'mine' || this.cur.kind === 'set';
+    const set = this.cur.kind === 'mine' ? twSetOf(this.cur.name) : '';
+    this.setBtn.toggleClass('tw-hidden', !set);
+    this.noteBtn.toggleClass('tw-hidden', !(this.cur.kind === 'mine' && this.store.note(this.cur.name)));
     this.menu.update();
     this.banner.empty();
-    this.banner.toggleClass('tw-hidden', mine);
-    if (!mine) {
+    const builtin = set && this.store.isBuiltin(set);
+    this.banner.toggleClass('tw-hidden', mine && !builtin);
+    if (builtin) {
+      this.banner.createSpan({ text: 'This set came with this page, or the link that opened it: opening that again puts it back as it was. Save the set as your own to keep your changes.' });
+      this.banner.createEl('button', { type: 'button', text: 'Save the set as your own' }).addEventListener('click', () => this.saveSetCopy());
+    } else if (!mine) {
       const what = this.cur.kind === 'shared' ? 'This model was opened from a link' : 'This is an example';
       this.banner.createSpan({ text: this.changed ? `You have changed ${this.cur.kind === 'shared' ? 'this model' : 'this example'}. Save a copy to keep your changes.` : `${what}. Change it as you like, then save a copy to keep it.` });
       const b = this.banner.createEl('button', { type: 'button', cls: this.changed ? 'mod-cta' : '', text: 'Save a copy' });
@@ -9125,15 +9383,44 @@ class TwApp {
 
   async open(kind, name, quiet) {
     if (!quiet && this.changed && !(await this.leaveChanges())) return;
+    if (kind === 'set') return this.openSet(name);
     const text = kind === 'mine' ? this.store.get(name) : (TW_EXAMPLES.find((e) => e.name === name) || {}).text;
     if (text === null || text === undefined) return;
     this.openText(kind, name, text);
   }
 
-  /** Show a model's text: kind 'mine' (saved in this browser), 'example' or 'shared' (from a link). */
-  openText(kind, name, text) {
+  /** Show a set's front page in the diagrams' place, with no text or tools for editing. */
+  openSet(name) {
+    if (!this.store.hasSet(name)) return;
+    this.leaving();
+    this.cur = { kind: 'set', name };
+    this.text = '';
+    this.changed = false;
+    this.history.clear();
+    if (this.block) this.life.removeChild(this.block);
+    this.block = null;
+    this.root.addClass('tw-set-shown');
+    twDrawSet(this, name);
+    this.view.scrollTop = 0;
+    this.problemsBtn.addClass('tw-hidden');
+    this.drawHeader();
+    this.undoState();
+    this.panel.close();
+    this.store.setLast('set', name);
+    twClearShared();
+    document.title = `${name} – Threat Modelling`;
+  }
+
+  /** Before showing something else: save what is waiting, and keep the model left as a version. */
+  leaving() {
     this.flush();
     if (this.cur && this.cur.kind === 'mine') this.store.keepVersion(this.cur.name);
+  }
+
+  /** Show a model's text: kind 'mine' (saved in this browser), 'example' or 'shared' (from a link). */
+  openText(kind, name, text) {
+    this.leaving();
+    this.root.removeClass('tw-set-shown');
     this.cur = { kind, name };
     this.text = text;
     this.changed = false;
@@ -9148,7 +9435,7 @@ class TwApp {
       this.store.setLast(kind, name);
       twClearShared();
     }
-    document.title = `${name} – Threat Modelling`;
+    document.title = `${twShownName(name)} – Threat Modelling`;
   }
 
   /** Replace the model's text (a form's change, undo or redo): kept in the history unless undoing, saved and redrawn. */
@@ -9272,7 +9559,7 @@ Object.assign(TwApp.prototype, {
   /** Save what is shown under a new name (an example, a shared model, or a duplicate of the user's own) and switch to it. */
   async saveCopy() {
     const kept = this.cur.kind !== 'mine';
-    const wish = kept ? this.cur.name.replace(/^Shared: /, '') : `${this.cur.name} copy`;
+    const wish = kept ? this.cur.name.replace(/^Shared: /, '') : `${twShortName(this.cur.name)} copy`;
     const name = await twAskName(kept ? 'Save a copy' : 'Duplicate', {
       value: this.store.free(wish),
       help: 'The copy is saved in this browser under this name.',
@@ -9305,7 +9592,11 @@ Object.assign(TwApp.prototype, {
 
   async rename() {
     const from = this.cur.name;
-    const name = await twAskName('Rename', { value: from, action: 'Rename', check: (n) => this.store.problem(n, from) });
+    const set = twSetOf(from);
+    // in a set, a name need only be new within the set
+    const check = set ? (n) => this.store.problem(n, n) || (n !== twShortName(from) && this.store.get(`${set}/${n}`) !== null ? 'There is already a model with that name in this set.' : '') : (n) => this.store.problem(n, from);
+    const short = await twAskName('Rename', { value: twShortName(from), action: 'Rename', check });
+    const name = short && (set ? `${set}/${short}` : short);
     if (!name || name === from) return;
     this.flush();
     if (!this.store.rename(from, name)) return this.say(this.store.error, true);
@@ -9351,7 +9642,7 @@ Object.assign(TwApp.prototype, {
   },
 
   fileName() {
-    return this.cur.name.replace(/^Shared: /, '').replace(/[\\/:*?"<>|#^[\]]/g, '-');
+    return twShortName(this.cur.name).replace(/^Shared: /, '').replace(/[\\/:*?"<>|#^[\]]/g, '-');
   },
 
   download() {
@@ -9425,6 +9716,501 @@ Object.assign(TwApp.prototype, {
     });
   },
 });
+/* @src src/web/zip.js */
+// Zip files, in the page and with nothing added: reading one (a folder of model notes, zipped by hand, by Windows'
+// "Compress to ZIP file" or as GitHub's "Download ZIP") and writing one (a set, to keep or pass on). Reading copes
+// with what such tools write: entries stored or deflated (unpacked by the browser's own DecompressionStream), names
+// in UTF-8. It refuses what could swamp the page: a file over 20 MB, more than 2,000 entries, an entry that unpacks
+// to more than 1 MB (checked as it unpacks, so a small crafted file can't fill memory), and encrypted or Zip64 files.
+
+const TW_ZIP_MAX = 20 * 1024 * 1024;
+const TW_ZIP_ENTRIES_MAX = 2000;
+const TW_ZIP_ENTRY_MAX = 1000000;
+
+/** The text files in a zip: [{ path, name, text }] (folders, and Mac and hidden files, left out); throws if unreadable. */
+async function twZipRead(file) {
+  if (file.size > TW_ZIP_MAX) throw new Error('That zip is too big (over 20 MB) to be a set of models.');
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  let end = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--)
+    if (dv.getUint32(i, true) === 0x06054b50) {
+      end = i;
+      break;
+    }
+  if (end < 0) throw new Error('That isn’t a zip file.');
+  const count = dv.getUint16(end + 10, true);
+  let at = dv.getUint32(end + 16, true);
+  if (count === 0xffff || at === 0xffffffff) throw new Error('That zip is in the Zip64 format, which isn’t read here.');
+  if (count > TW_ZIP_ENTRIES_MAX) throw new Error(`That zip has more than ${TW_ZIP_ENTRIES_MAX} files.`);
+  const utf8 = new TextDecoder();
+  const out = [];
+  for (let n = 0; n < count; n++) {
+    if (at + 46 > buf.length || dv.getUint32(at, true) !== 0x02014b50) throw new Error('That zip file is damaged.');
+    const flags = dv.getUint16(at + 8, true);
+    const method = dv.getUint16(at + 10, true);
+    const packed = dv.getUint32(at + 20, true);
+    const size = dv.getUint32(at + 24, true);
+    const nameLen = dv.getUint16(at + 28, true);
+    const skip = nameLen + dv.getUint16(at + 30, true) + dv.getUint16(at + 32, true);
+    const local = dv.getUint32(at + 42, true);
+    const path = utf8.decode(buf.subarray(at + 46, at + 46 + nameLen)).replace(/\\/g, '/');
+    at += 46 + skip;
+    const base = path.split('/').pop();
+    if (!base || path.startsWith('__MACOSX/') || base.startsWith('.')) continue;
+    if (!/\.(md|threat|txt)$/i.test(base)) continue; // only what could be a note or a model
+    if (flags & 1) throw new Error(`${path} is encrypted: zip the folder again without a password.`);
+    if (size > TW_ZIP_ENTRY_MAX) continue; // too big to be a model: left out, as with a folder
+    if (local + 30 > buf.length || dv.getUint32(local, true) !== 0x04034b50) throw new Error('That zip file is damaged.');
+    const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+    const data = buf.subarray(start, start + packed);
+    let bytes;
+    if (method === 0) bytes = data;
+    else if (method === 8) bytes = await twInflateCapped(data, TW_ZIP_ENTRY_MAX);
+    else throw new Error(`${path} is packed in a way that isn’t read here (method ${method}).`);
+    if (!bytes) continue;
+    out.push({ path, name: base, text: utf8.decode(bytes) });
+  }
+  return out;
+}
+
+/** Deflated bytes unpacked, or null when they unpack to more than max (stopped as soon as they do). */
+async function twInflateCapped(bytes, max) {
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const parts = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > max) {
+      reader.cancel().catch(() => {});
+      return null;
+    }
+    parts.push(value);
+  }
+  const all = new Uint8Array(size);
+  let i = 0;
+  for (const p of parts) all.set(p, (i += p.length) - p.length);
+  return all;
+}
+
+const TW_CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function twCrc32(bytes) {
+  let c = 0xffffffff;
+  for (const b of bytes) c = TW_CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/** A zip (a Blob) of text files [{ path, text }], stored as they are (text this small gains little from packing). */
+function twZipMake(files) {
+  const enc = new TextEncoder();
+  const now = new Date();
+  const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.path);
+    const data = enc.encode(f.text);
+    const crc = twCrc32(data);
+    const head = (sig, extra) => {
+      const h = new DataView(new ArrayBuffer(extra));
+      h.setUint32(0, sig, true);
+      return h;
+    };
+    const l = head(0x04034b50, 30);
+    [[4, 20], [6, 0x0800], [8, 0], [10, time], [12, date]].forEach(([o, v]) => l.setUint16(o, v, true));
+    [[14, crc], [18, data.length], [22, data.length]].forEach(([o, v]) => l.setUint32(o, v, true));
+    l.setUint16(26, name.length, true);
+    parts.push(l, name, data);
+    const c = head(0x02014b50, 46);
+    [[4, 20], [6, 20], [8, 0x0800], [10, 0], [12, time], [14, date]].forEach(([o, v]) => c.setUint16(o, v, true));
+    [[16, crc], [20, data.length], [24, data.length], [42, offset]].forEach(([o, v]) => c.setUint32(o, v, true));
+    c.setUint16(28, name.length, true);
+    central.push(c, name);
+    offset += 30 + name.length + data.length;
+  }
+  const size = central.reduce((n, p) => n + p.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true);
+  e.setUint16(8, files.length, true);
+  e.setUint16(10, files.length, true);
+  e.setUint32(12, size, true);
+  e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, e], { type: 'application/zip' });
+}
+/* @src src/web/set-open.js */
+// Opening a set: several model files chosen together, or a folder of them (the models of a code base, say
+// docs/threat-model/). Each Markdown note with a ```threat block, and each .threat file, becomes one of the set's
+// models, kept with its whole note (its prose and questions for the owner); a README.md without a model becomes the
+// set's front page. Opening the same folder again replaces the set, after asking. A single file opens as before; a
+// zip opens the folder in it that holds the models (zip.js). A set can be downloaded as a zip, each note with its
+// model as it is now.
+
+const TW_SET_FILES_MAX = 200;
+
+/**
+ * The set built into this page (threat-modelling view puts it in <script type="application/json" id="tw-set">):
+ * { name, readme, models: [{ name, text, note }] }, or null. It is data, never run; anything malformed is ignored.
+ */
+function twBuiltinSet() {
+  try {
+    const el = document.getElementById('tw-set');
+    const raw = el && el.textContent.trim();
+    return raw ? twCheckSet(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The set in the page's address ("#set=…", a README's link made by the toolkit), checked; or null. */
+async function twSetFromAddress() {
+  try {
+    const d = await tmReadSetLink(location.hash);
+    if (!d) return null;
+    const set = twCheckSet(d);
+    if (!set) throw new Error('nothing usable');
+    return set;
+  } catch {
+    new Notice('That link’s set couldn’t be read: it may have been cut short.');
+    return null;
+  }
+}
+
+/** A set from outside the page (built in, or from a link), with only what may be in one: { name, readme, models } or null. */
+function twCheckSet(d) {
+  try {
+    const str = (v, max) => typeof v === 'string' && v.length <= max;
+    if (!d || !str(d.name, TW_NAME_MAX) || !Array.isArray(d.models) || !d.models.length || d.models.length > TW_SET_FILES_MAX) return null;
+    const models = d.models
+      .filter((m) => m && str(m.name, TW_NAME_MAX) && str(m.text, 1000000) && (m.note == null || str(m.note, 1000000)))
+      .map((m) => ({ name: m.name.replace(/[\\/:*?"<>|#^[\]]/g, '-'), text: m.text, note: m.note || null }));
+    const name = d.name.replace(/[\\/:*?"<>|#^[\]]/g, '-').trim();
+    return models.length && name ? { name, readme: str(d.readme, 1000000) ? d.readme : null, models } : null;
+  } catch {
+    return null;
+  }
+}
+
+Object.assign(TwApp.prototype, {
+  /** Files chosen together (fromFolder: a folder's files, each with its webkitRelativePath); a zip on its own. */
+  async openFiles(files, fromFolder) {
+    const all = [...(files || [])];
+    if (!fromFolder && all.length === 1 && /\.zip$/i.test(all[0].name)) return this.openZip(all[0]);
+    // a folder's own files only, not its subfolders' (a vault has many); README first wherever it sorts
+    const top = all.filter((f) => !fromFolder || (f.webkitRelativePath || f.name).split('/').length <= 2);
+    const wanted = top.filter((f) => /\.(md|threat)$/i.test(f.name) && f.size <= 1000000).slice(0, TW_SET_FILES_MAX);
+    if (!fromFolder && wanted.length === 1) return this.openFile(wanted[0]);
+    const models = [];
+    let readme = null;
+    for (const f of wanted) {
+      const text = await f.text();
+      const name = f.name.replace(/\.(md|threat)$/i, '').replace(/[\\/:*?"<>|#^[\]]/g, '-');
+      if (/\.threat$/i.test(f.name)) models.push({ name, text, note: null });
+      else {
+        const block = tmFirstBlock(text);
+        if (block !== null) models.push({ name, text: block, note: text });
+        else if (/^readme$/i.test(name)) readme = text;
+      }
+    }
+    const folder = fromFolder && all[0] && (all[0].webkitRelativePath || '').split('/')[0];
+    return this.offerSet(models, readme, folder || 'Models');
+  },
+
+  /** A zip: the folder in it with the most models (a whole repository's zip has its docs/threat-model deep inside). */
+  async openZip(file) {
+    let entries;
+    try {
+      entries = await twZipRead(file);
+    } catch (e) {
+      return this.say(e.message, true);
+    }
+    const dirs = new Map(); // folder -> { models, readme }
+    for (const e of entries) {
+      const dir = e.path.slice(0, e.path.length - e.name.length);
+      const d = dirs.get(dir) || { models: [], readme: null };
+      const name = e.name.replace(/\.(md|threat|txt)$/i, '').replace(/[\\/:*?"<>|#^[\]]/g, '-');
+      if (/\.threat$/i.test(e.name)) d.models.push({ name, text: e.text, note: null });
+      else if (/\.md$/i.test(e.name)) {
+        const block = tmFirstBlock(e.text);
+        if (block !== null) d.models.push({ name, text: block, note: e.text });
+        else if (/^readme$/i.test(name)) d.readme = e.text;
+      }
+      dirs.set(dir, d);
+    }
+    const best = [...dirs.entries()].filter(([, d]) => d.models.length).sort((a, b) => b[1].models.length - a[1].models.length || a[0].length - b[0].length)[0];
+    if (!best) return this.say(`No models in ${file.name}: a model is a Markdown note with a threat code block, or a .threat file.`, true);
+    const [dir, d] = best;
+    d.models.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    return this.offerSet(d.models, d.readme, dir.split('/').filter(Boolean).pop() || file.name.replace(/\.zip$/i, ''));
+  },
+
+  /** Ask for a set's name (offering wish), and keep the models [{ name, text, note }] and README as that set. */
+  async offerSet(models, readme, wish) {
+    if (!models.length) return this.say(`No models there: a model is a Markdown note with a threat code block, or a .threat file.`, true);
+    if (this.changed && !(await this.leaveChanges())) return;
+    const set = await twAskName('Open as a set', {
+      value: wish.replace(/[\\/:*?"<>|#^[\]]/g, '-').slice(0, TW_NAME_MAX) || 'Models',
+      action: 'Open',
+      help: `${tmCount(models.length, 'model')}${readme ? ' and the folder’s README' : ''}, saved in this browser together as a set under this name. Opening it again later replaces it.`,
+      check: (n) => this.store.problem(n, n), // a set's name follows a model's rules, and may be one already used
+    });
+    if (!set) return;
+    if (this.store.hasSet(set) && !(await twConfirm('Replace the set?', `There is already a set called “${set}”. Its models will be replaced by these, and their earlier versions dropped.`, 'Replace'))) return;
+    this.flush();
+    if (!this.store.saveSet(set, models, readme)) return this.say(this.store.error, true);
+    this.changed = false;
+    this.open('set', set, true);
+    this.say(`Opened ${tmCount(models.length, 'model')} as “${set}”`);
+  },
+
+  /**
+   * Keep the set this page was built with, replacing the copy kept last time it opened (a set of the same name opened
+   * by the user is left alone: this one is called "… (this page)"), and show its front page. Kept in memory if the
+   * browser won't store it.
+   */
+  openBuiltin(set) {
+    let name = set.name;
+    if (this.store.hasSet(name) && !this.store.isBuiltin(name)) name = `${name} (this page)`.slice(0, TW_NAME_MAX);
+    this.store.saveSet(name, set.models, set.readme, { builtin: true });
+    this.open('set', name, true);
+  },
+
+  /** Save a set that came with the page as one of the user's own, under a new name, and open it. */
+  async saveSetCopy() {
+    const from = this.cur.kind === 'set' ? this.cur.name : twSetOf(this.cur.name);
+    this.flush();
+    const to = await twAskName('Save the set as your own', {
+      value: from.replace(/ \(this page\)$/, ''),
+      help: 'A copy of the whole set, kept in this browser under this name: your changes stay when the page is opened again.',
+      check: (n) => this.store.problem(n, n) || (this.store.hasSet(n) ? 'There is already a set with that name.' : ''),
+    });
+    if (!to) return;
+    const models = this.store.inSet(from).map((k) => ({ name: twShortName(k), text: this.store.get(k), note: this.store.note(k) }));
+    if (!this.store.saveSet(to, models, this.store.readme(from))) return this.say(this.store.error, true);
+    this.open('set', to, true);
+    this.say(`Saved as “${to}”`);
+  },
+
+  /** The set as a zip: a folder of its notes (each with its model as it is now; a model with no note as a .threat file) and README. */
+  downloadSet() {
+    const set = this.cur.name;
+    const files = [];
+    const readme = this.store.readme(set);
+    if (readme) files.push({ path: `${set}/README.md`, text: readme });
+    for (const key of this.store.inSet(set)) {
+      const text = this.store.get(key);
+      const body = text.endsWith('\n') ? text : `${text}\n`;
+      const note = this.store.note(key);
+      const fresh = note && note.replace(/^(`{3,})threat([^\n]*)\n[\s\S]*?^\1[ \t]*$/m, (m, fence, rest) => `${fence}threat${rest}\n${body}${fence}`);
+      files.push(fresh ? { path: `${set}/${twShortName(key)}.md`, text: fresh } : { path: `${set}/${twShortName(key)}.threat`, text: body });
+    }
+    twDownloadBlob(`${set}.zip`, twZipMake(files));
+    this.say('Downloaded');
+  },
+
+  async renameSet() {
+    const from = this.cur.name;
+    const to = await twAskName('Rename the set', { value: from, action: 'Rename', check: (n) => this.store.problem(n, n) || (n !== from && this.store.hasSet(n) ? 'There is already a set with that name.' : '') });
+    if (!to || to === from) return;
+    const models = this.store.inSet(from).map((k) => ({ name: twShortName(k), text: this.store.get(k), note: this.store.note(k) }));
+    const readme = this.store.readme(from);
+    if (!this.store.saveSet(to, models, readme) || !this.store.removeSet(from)) return this.say(this.store.error, true);
+    this.open('set', to, true);
+  },
+
+  async removeSet() {
+    const set = this.cur.name;
+    const yes = await twConfirm('Delete this set?', `“${set}” and its ${tmCount(this.store.inSet(set).length, 'model')} will be deleted from this browser. This can’t be undone; the files you opened it from aren’t touched.`, 'Delete');
+    if (!yes) return;
+    if (!this.store.removeSet(set)) return this.say(this.store.error, true);
+    this.cur = null;
+    const next = this.store.names().find((n) => !twSetOf(n));
+    this.open(next ? 'mine' : 'example', next || TW_EXAMPLES[0].name, true);
+    this.say(`Deleted “${set}”`);
+  },
+
+  /** For the edit panel: { label, open() } for the model a box's link names, or null (edit-panel.js, host). */
+  linkTarget(link) {
+    const key = this.linked(link);
+    return key && { label: twShortName(key), open: () => this.open('mine', key) };
+  },
+
+  /** Mark the boxes on the diagram shown whose link opens another model: a ring, and a tooltip saying so. */
+  markLinks() {
+    const model = this.block && this.block.model;
+    if (!model) return;
+    const ids = tmMmIds(model);
+    for (const e of model.elements) {
+      const key = e.link && this.linked(e.link);
+      if (!key) continue;
+      for (const node of this.view.querySelectorAll(`.mermaid .pele-node[data-id="${ids.get(e.id)}"]`)) {
+        if (node.hasClass('tw-linked')) continue;
+        node.addClass('tw-linked');
+        const tip = node.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'title');
+        tip.textContent = `Opens “${twShortName(key)}”: Ctrl-click (Cmd-click on a Mac), or click it for its panel`;
+        node.prepend(tip);
+      }
+    }
+  },
+
+  /** The stored model a [[link]] from the model shown names: in its own set first, then the user's own; or null. */
+  linked(link) {
+    const m = /^\[\[([^\]|#]+)/.exec(String(link || '').trim());
+    if (!m) return null;
+    const target = m[1].trim();
+    const set = this.cur && this.cur.kind === 'mine' ? twSetOf(this.cur.name) : this.cur && this.cur.kind === 'set' ? this.cur.name : '';
+    if (set && this.store.get(`${set}/${target}`) !== null) return `${set}/${target}`;
+    if (this.store.get(target) !== null) return target;
+    return null;
+  },
+});
+/* @src src/web/set-view.js */
+// A set's front page, in the diagrams' place: its README (if the folder had one), a table of its models with what
+// each holds, one risk grid of the open threats across them all, and the open threats that matter most. Every model
+// name, chip and threat opens the model, and a threat opens in its form. Also each model's own note, shown on asking
+// (its prose and questions for the owner, around the model the diagrams show).
+
+/** Draw the set's front page into app.view. */
+function twDrawSet(app, set) {
+  const view = app.view;
+  view.empty();
+  const page = view.createDiv({ cls: 'tw-set tm-vars' });
+  const keys = app.store.inSet(set);
+  const built = keys.map((key) => ({ key, ...tmBuildModel(app.store.get(key)) }));
+  const head = page.createDiv({ cls: 'tw-set-head' });
+  head.createEl('h1', { text: set });
+  head.createEl('p', { cls: 'tw-help', text: `A set of ${tmCount(keys.length, 'model')}, kept in this browser. Choose a model to see its diagrams; the models menu has them all.` });
+  if (app.store.isBuiltin(set)) {
+    const note = head.createDiv({ cls: 'tw-banner' });
+    note.createSpan({ text: 'This set came with this page, or the link that opened it. You can change its models; opening that again puts them back as they were, so save the set as your own to keep your changes.' });
+    note.createEl('button', { type: 'button', text: 'Save the set as your own' }).addEventListener('click', () => app.saveSetCopy());
+  }
+
+  const go = (key, threatId) => {
+    app.open('mine', key, true);
+    if (threatId) setTimeout(() => app.panel.showThreat({ id: threatId }));
+  };
+  // links to notes in the README, and every [data-key] button below
+  page.addEventListener('click', (e) => {
+    const a = e.target instanceof Element && e.target.closest('a.tw-md-note, [data-key]');
+    if (!a) return;
+    e.preventDefault();
+    const key = a.dataset.key || (a.dataset.note && app.store.get(`${set}/${a.dataset.note}`) !== null ? `${set}/${a.dataset.note}` : null);
+    if (key) go(key, a.dataset.threat);
+    else app.say(`“${a.dataset.note}” isn’t in this set`, true);
+  });
+
+  const readme = app.store.readme(set);
+  if (readme) twMarkdownInto(page.createDiv({ cls: 'tw-set-readme' }), twWithoutLinks(readme).replace(/^# .*\n/, ''), { notes: true });
+
+  page.createEl('h2', { text: 'The models' });
+  const table = page.createDiv({ cls: 'tw-scroll' }).createEl('table', { cls: 'tw-set-models' });
+  const hr = table.createEl('thead').createEl('tr');
+  for (const h of ['Model', 'What it shows', 'Elements', 'Flows', 'Threats', 'Open']) hr.createEl('th', { text: h, attr: { scope: 'col' } });
+  const body = table.createEl('tbody');
+  for (const b of built) {
+    const tr = body.createEl('tr');
+    const name = tr.createEl('th', { attr: { scope: 'row' } });
+    name.createEl('a', { href: '#', text: twShortName(b.key), attr: { 'data-key': b.key } });
+    if (b.errors.length) name.createDiv({ cls: 'tw-help is-error', text: tmCount(b.errors.length, 'error') });
+    tr.createEl('td', { text: twSetModelSays(b) });
+    const m = b.model || { elements: [], flows: [], threats: [] };
+    for (const n of [m.elements.length, m.flows.length, m.threats.length]) tr.createEl('td', { cls: 'tw-num', text: String(n) });
+    tr.createEl('td', { cls: 'tw-num', text: String(m.threats.filter((t) => t.status === 'open').length) });
+  }
+
+  const open = [];
+  for (const b of built) for (const t of (b.model && b.model.threats) || []) if (t.status === 'open') open.push({ key: b.key, t });
+  page.createEl('h2', { text: 'Open threats' });
+  if (!open.length) {
+    page.createEl('p', { text: 'None: every threat in the set is mitigated, accepted or transferred.' });
+    return;
+  }
+  twSetGrid(page, open);
+  page.createEl('h3', { text: 'Those that matter most' });
+  const list = page.createEl('ol', { cls: 'tw-set-top' });
+  const sorted = tmSortThreats(open.map((o) => Object.assign(Object.create(o.t), { _key: o.key })));
+  for (const t of sorted.slice(0, 10)) {
+    const li = list.createEl('li');
+    const a = li.createEl('a', { href: '#', attr: { 'data-key': t._key, 'data-threat': t.id } });
+    a.createSpan({ cls: 'tw-set-id', text: `${twShortName(t._key)} · ${t.id}` });
+    a.appendText(` ${t.title}`);
+    if (t.risk) li.createSpan({ cls: `tw-set-risk tw-set-${t.risk}`, text: `${tmCap(t.risk)}${t.rating ? ` ${t.likelihood}×${t.impact}` : ''}` });
+  }
+  if (sorted.length > 10) page.createEl('p', { cls: 'tw-help', text: `And ${tmCount(sorted.length - 10, 'more open threat')}, in the models’ threat registers.` });
+}
+
+/** What a model says it shows: its description, or its scope, or its title. */
+function twSetModelSays(b) {
+  const m = b.model;
+  if (!m) return '';
+  const text = String(m.description || (m.meta && m.meta.scope) || m.title || '').replace(/\[\[([^\]|]+)(\|[^\]]+)?\]\]/g, '$1');
+  const first = text.split(/(?<=[.!?])\s/)[0];
+  return first.length > 160 ? `${first.slice(0, 157)}…` : first;
+}
+
+/** The risk grid: likelihood (rows, most likely at the top) against impact, each open threat a chip in its cell. */
+function twSetGrid(page, open) {
+  const rated = open.filter((o) => o.t.likelihood && o.t.impact);
+  const wrap = page.createDiv({ cls: 'tw-scroll' });
+  const table = wrap.createEl('table', { cls: 'tw-set-grid', attr: { 'aria-label': 'Open threats by likelihood and impact' } });
+  const hr = table.createEl('thead').createEl('tr');
+  hr.createEl('th', { text: 'Likelihood \\ Impact', attr: { scope: 'col' } });
+  for (let i = 1; i <= 5; i++) hr.createEl('th', { text: `${i} ${TM_IMPACT_NAMES[i - 1]}`, attr: { scope: 'col' } });
+  const body = table.createEl('tbody');
+  for (let l = 5; l >= 1; l--) {
+    const tr = body.createEl('tr');
+    tr.createEl('th', { text: `${l} ${TM_LIKELIHOOD_NAMES[l - 1]}`, attr: { scope: 'row' } });
+    for (let i = 1; i <= 5; i++) {
+      const td = tr.createEl('td', { cls: `tw-set-cell tw-set-${tmRiskFromRating(l * i)}` });
+      for (const o of rated.filter((x) => x.t.likelihood === l && x.t.impact === i)) {
+        td.createEl('a', { href: '#', cls: 'tw-set-chip', text: `${twShortName(o.key).split(' ')[0]}·${o.t.id}`, attr: { title: `${twShortName(o.key)}: ${o.t.title}`, 'data-key': o.key, 'data-threat': o.t.id } });
+      }
+    }
+  }
+  const unrated = open.length - rated.length;
+  page.createEl('p', { cls: 'tw-help', text: `Each chip is an open threat: the start of its model’s name, then its ID.${unrated ? ` ${tmCount(unrated, 'open threat')} without a likelihood and impact ${unrated === 1 ? 'isn’t' : 'aren’t'} placed.` : ''}` });
+}
+
+/** The note a model came from: its prose and questions, with the model itself left to the diagrams. */
+function twShowNote(app, key) {
+  const note = app.store.note(key);
+  if (!note) return;
+  const set = twSetOf(key);
+  const text = twWithoutLinks(note.replace(/^(`{3,})threat[^\n]*\n[\s\S]*?^\1\s*$/m, '*(The model: shown in the diagrams.)*'));
+  twDialog(twShortName(key), (body, close) => {
+    const doc = body.createDiv({ cls: 'tw-report tw-note' });
+    twMarkdownInto(doc, text.replace(/^# .*\n/, ''), { notes: true });
+    doc.addEventListener('click', (e) => {
+      const a = e.target instanceof Element && e.target.closest('a.tw-md-note');
+      if (!a) return;
+      e.preventDefault();
+      // the folder's README is the set's front page
+      if (set && /^readme$/i.test(a.dataset.note)) return close(), app.open('set', set);
+      const to = set ? `${set}/${a.dataset.note}` : a.dataset.note;
+      if (app.store.get(to) === null) return app.say(`“${a.dataset.note}” isn’t here`, true);
+      close();
+      app.open('mine', to);
+    });
+  }, { wide: true });
+}
+
+/** A note or README without the toolkit's links to the web app (the page you are on): their lines and definitions. */
+function twWithoutLinks(text) {
+  return text.replace(/^\[Open (this model|the whole set) in the web app\]\[(web|set)\].*\n?/gm, '').replace(/^\[(web|set)\]: .*\n?/gm, '');
+}
 /* @src src/web/app-keys.js */
 // Keyboard shortcuts, and the links between the diagrams and the text: a click on a box, zone, arrow or threat opens
 // it in the panel; a click on an error or warning ("Line 12: …") goes to that line; "Show in text" selects a thing's
@@ -9455,9 +10241,17 @@ Object.assign(TwApp.prototype, {
       if (row) return this.panel.showThreat({ id: row.getAttribute('data-tm-threat') });
       if (!e.target.closest('.mermaid svg')) return;
       const item = twClickedItem(this.block.model, e.target);
+      // Ctrl-click (Cmd-click on a Mac) on a box that links to another model goes straight there
+      const linked = item && item.type === 'element' && (e.ctrlKey || e.metaKey) && this.linked((tmElement(this.block.model, item.id) || {}).link);
+      if (linked) return this.open('mine', linked);
       if (item) this.panel.showItem(item);
     });
     document.addEventListener('fullscreenchange', () => this.draw());
+    // the diagrams are drawn (and redrawn, view by view) after the block is made: mark linked boxes as they appear
+    new MutationObserver(() => {
+      clearTimeout(this.timers.marks);
+      this.timers.marks = setTimeout(() => this.markLinks(), 50);
+    }).observe(this.view, { childList: true, subtree: true });
   },
 
   /** Show the text with line n selected. */
