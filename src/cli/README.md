@@ -12,10 +12,12 @@ npx threat-modelling view docs/threat-model --open
 ```
 
 - **check** `<folder>` `[--no-links]`: each model builds with no errors or warnings; every `[[…]]` link names a
-  note in the folder; no threat appears in two models; each Markdown note's link to the web app is current
-  (`--no-links` skips that). Exit code 1 when there are problems, so it can run in CI.
+  note in the folder; no threat appears in two models; each Markdown note's link to the web app, and the README's
+  link to the whole set, is current (`--no-links` skips those). Exit code 1 when there are problems, so it can run in CI.
 - **links** `<folder>` `[--check]`: adds "Open this model in the web app" under each Markdown note's title, and the
-  link itself at the end of the note; refreshes links whose model has changed. `--check` only lists stale ones.
+  link itself at the end of the note; and, when the folder has a README, "Open the whole set in the web app": one
+  link with every model in it, which opens the set's front page. It refreshes links whose models have changed;
+  `--check` only lists stale ones. On GitHub, a reader then needs nothing but the links.
 
 - **view** `<folder>` `[--out FILE]` `[--name NAME]` `[--open]`: writes one page, the web app itself, with the
   folder's models and its README built in. It opens on the set's front page (the README, the models, one risk grid

@@ -35,5 +35,5 @@ function twExampleFromAddress() {
 
 /** Take the model (or the example) out of the address once something else is shown, so a reload doesn't bring it back. */
 function twClearShared() {
-  if (location.hash.startsWith(`#${TM_SHARE_KEY}=`) || location.hash.startsWith('#example=')) history.replaceState(null, '', location.href.replace(/#.*$/, ''));
+  if (location.hash.startsWith(`#${TM_SHARE_KEY}=`) || location.hash.startsWith(`#${TM_SET_KEY}=`) || location.hash.startsWith('#example=')) history.replaceState(null, '', location.href.replace(/#.*$/, ''));
 }

@@ -15,8 +15,29 @@ function twBuiltinSet() {
   try {
     const el = document.getElementById('tw-set');
     const raw = el && el.textContent.trim();
-    if (!raw) return null;
-    const d = JSON.parse(raw);
+    return raw ? twCheckSet(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The set in the page's address ("#set=…", a README's link made by the toolkit), checked; or null. */
+async function twSetFromAddress() {
+  try {
+    const d = await tmReadSetLink(location.hash);
+    if (!d) return null;
+    const set = twCheckSet(d);
+    if (!set) throw new Error('nothing usable');
+    return set;
+  } catch {
+    new Notice('That link’s set couldn’t be read: it may have been cut short.');
+    return null;
+  }
+}
+
+/** A set from outside the page (built in, or from a link), with only what may be in one: { name, readme, models } or null. */
+function twCheckSet(d) {
+  try {
     const str = (v, max) => typeof v === 'string' && v.length <= max;
     if (!d || !str(d.name, TW_NAME_MAX) || !Array.isArray(d.models) || !d.models.length || d.models.length > TW_SET_FILES_MAX) return null;
     const models = d.models

@@ -16,7 +16,8 @@ const HELP = `threat-modelling ${version}: check and link a folder of Threat Mod
       Each model builds with no errors or warnings, every [[…]] link names a note in the folder, no threat
       appears in two models, and each Markdown note's link to the web app is current (--no-links: skip that).
   threat-modelling links <folder> [--check]
-      Add or refresh each Markdown note's "Open this model in the web app" link (--check: only list stale ones).
+      Add or refresh each Markdown note's "Open this model in the web app" link, and the folder README's "Open the
+      whole set in the web app" link, which opens every model at once (--check: only list stale ones).
   threat-modelling view <folder> [--out FILE] [--name NAME] [--open]
       Write one page, the web app itself, with the folder's models (and its README) built in: it opens on their
       front page, with every diagram. Written to the system's temporary folder unless --out names a file; its
@@ -41,11 +42,11 @@ async function main(argv) {
     return 0;
   }
   if (cmd === 'links') {
-    const stale = await links(notes, { check: flags.includes('--check') });
+    const stale = await links(notes, { check: flags.includes('--check'), folder });
     console.log(`${flags.includes('--check') ? 'Stale' : 'Updated'}: ${stale.join(', ') || 'none'}`);
     return flags.includes('--check') && stale.length ? 1 : 0;
   }
-  const problems = await check(notes, { needLinks: !flags.includes('--no-links') });
+  const problems = await check(notes, { needLinks: !flags.includes('--no-links'), folder });
   for (const p of problems) console.log(`${p.name}${p.line ? `, line ${p.line}` : ''}: ${p.message}`);
   console.log(problems.length ? `${problems.length} problem${problems.length > 1 ? 's' : ''} in ${notes.length} models` : `${notes.length} models: no problems`);
   return problems.length ? 1 : 0;

@@ -6,10 +6,10 @@ import vm from 'node:vm';
 
 const stub = new Proxy({}, { get: () => class {} });
 const code = fs.readFileSync(new URL('./engine.js', import.meta.url), 'utf8');
-const names = ['tmBuildModel', 'tmFirstBlock', 'tmShareLink', 'tmReadShareLink'];
+const names = ['tmBuildModel', 'tmFirstBlock', 'tmShareLink', 'tmReadShareLink', 'tmSetLink', 'tmReadSetLink'];
 const globals = { TextEncoder, TextDecoder, Blob, Response, CompressionStream, DecompressionStream, btoa, atob };
 
-/** { tmBuildModel, tmFirstBlock, tmShareLink, tmReadShareLink } from the plugin's source */
+/** { tmBuildModel, tmFirstBlock, tmShareLink, tmReadShareLink, tmSetLink, tmReadSetLink } from the plugin's source */
 export const engine = vm.runInNewContext(`${code}\n;({ ${names.join(', ')} })`, {
   require: () => stub,
   module: {},

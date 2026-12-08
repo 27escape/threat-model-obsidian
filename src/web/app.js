@@ -33,6 +33,8 @@ class TwApp {
     this.showCode(this.store.pref('code', true));
     const shared = await twSharedFromAddress();
     if (shared) return this.openText('shared', shared.name, shared.text);
+    const linkedSet = await twSetFromAddress(); // a link with a whole set in it, as a README's from the toolkit
+    if (linkedSet) return this.openBuiltin(linkedSet);
     // a link pasted into this tab once the page is open: open it as if the page had loaded with it
     window.addEventListener('hashchange', () => this.fromAddress());
     const example = twExampleFromAddress(); // a link to one of the examples, such as the step-by-step guide's
@@ -50,6 +52,11 @@ class TwApp {
   async fromAddress() {
     const example = twExampleFromAddress();
     if (example) return this.open('example', example);
+    if (location.hash.startsWith(`#${TM_SET_KEY}=`)) {
+      const set = await twSetFromAddress();
+      if (set && (!this.changed || (await this.leaveChanges()))) this.openBuiltin(set);
+      return;
+    }
     const shared = await twSharedFromAddress();
     if (!shared) return;
     if (this.changed && !(await this.leaveChanges())) return;
@@ -151,7 +158,7 @@ class TwApp {
     const builtin = set && this.store.isBuiltin(set);
     this.banner.toggleClass('tw-hidden', mine && !builtin);
     if (builtin) {
-      this.banner.createSpan({ text: 'This set came with this page: opening the page again puts it back as it was. Save the set as your own to keep your changes.' });
+      this.banner.createSpan({ text: 'This set came with this page, or the link that opened it: opening that again puts it back as it was. Save the set as your own to keep your changes.' });
       this.banner.createEl('button', { type: 'button', text: 'Save the set as your own' }).addEventListener('click', () => this.saveSetCopy());
     } else if (!mine) {
       const what = this.cur.kind === 'shared' ? 'This model was opened from a link' : 'This is an example';

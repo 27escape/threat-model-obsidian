@@ -123,11 +123,11 @@ toolkit uses the plugin's own engine, with Node 22 or later and nothing to insta
 
 ```sh
 npx threat-modelling check docs/threat-model         # each model builds cleanly, links resolve, no threat twice
-npx threat-modelling links docs/threat-model         # each note gets a link that opens its model in the web app
+npx threat-modelling links docs/threat-model         # links that open each model, and the whole set, in the web app
 npx threat-modelling view docs/threat-model --open   # the web app with the set built in, opened on its front page
 ```
 
-*view* writes one page: the web app itself with the folder's models and README built in, opening on the set's front
+*links* also gives the folder's README one link with every model in it, which opens the set's front page: on GitHub, a reader needs nothing else. *view* writes one page: the web app itself with the folder's models and README built in, opening on the set's front
 page with every diagram drawn as on the website. It goes in the system's temporary folder (or where `--out` says),
 and `--open` opens it in your browser (`$BROWSER` if set). *check* exits with 1 when there are problems, so it can run
 in CI. See [the toolkit's README](https://github.com/27escape/threat-model-obsidian/blob/main/src/cli/README.md).

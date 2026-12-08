@@ -1,7 +1,7 @@
 // Check a set of models: each builds with no errors or warnings (the plugin's own checks), every [[…]] link names a
 // note in the set, no threat appears in two models, and each Markdown note's web app link is current.
 import { engine } from './engine.mjs';
-import { linkIsCurrent } from './links.mjs';
+import { linkIsCurrent, setLinkIsCurrent, readmeOf, setOf } from './links.mjs';
 
 // a threat's title for comparing: no review numbers in brackets, no punctuation, one case
 const plain = (t) => t.toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -9,7 +9,7 @@ const plain = (t) => t.toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-z0-9
 const refs = (t) => t.match(/\bR\d+(?:\.\d+)+\b/g) || [];
 
 /** Problems with the set, as { name, line, message }; needLinks: report a note with no web app link */
-export async function check(notes, { needLinks = true } = {}) {
+export async function check(notes, { needLinks = true, folder } = {}) {
   const problems = [];
   const say = (name, message, line) => problems.push({ name, line, message });
   const names = new Set(notes.map((n) => n.name));
@@ -34,6 +34,13 @@ export async function check(notes, { needLinks = true } = {}) {
       if (current === false) say(note.name, 'its web app link is stale: run  threat-modelling links <folder>');
       else if (current === null && needLinks) say(note.name, 'it has no web app link: run  threat-modelling links <folder>');
     }
+  }
+  // the README's link to the whole set, when the folder has a README
+  const readme = folder && readmeOf(folder);
+  if (readme && engine.tmFirstBlock(readme.text) === null) {
+    const current = await setLinkIsCurrent(readme, setOf(folder, notes, readme));
+    if (current === false) say('README', 'its link to the whole set is stale: run  threat-modelling links <folder>');
+    else if (current === null && needLinks) say('README', 'it has no link to the whole set: run  threat-modelling links <folder>');
   }
   return problems;
 }

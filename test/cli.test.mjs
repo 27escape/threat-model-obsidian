@@ -29,7 +29,7 @@ test('the built package names its command and carries the plugin\'s version', ()
   assert.equal(run('nonsense').code, 2);
 });
 
-test('check passes the project\'s own models, whose links the Python script made', () => {
+test('check passes the project\'s own models, and their links (the notes\' and the README\'s)', () => {
   const r = run('check', 'docs/threat-model');
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /4 models: no problems/);
@@ -94,4 +94,29 @@ test('view writes the web app with the set built in: its notes, README and name,
   const def = run('view', dir).out.trim();
   assert.equal(path.dirname(def), path.join(os.tmpdir(), 'threat-modelling'));
   assert.ok(fs.existsSync(def));
+});
+
+test('links gives the README a link to the whole set, carrying the notes without their own links; check wants it current', async () => {
+  const dir = folder({ 'README.md': '# The set\n\nSee [A](A.md).\n', 'A.md': note('A', base), 'B.threat': base });
+  const first = run('check', dir);
+  assert.equal(first.code, 1);
+  assert.match(first.out, /README: it has no link to the whole set/);
+  assert.match(run('links', dir).out, /Updated: A, README/);
+  assert.match(run('links', dir).out, /Updated: none/, 'running it again changes nothing');
+  assert.equal(run('check', dir).code, 0);
+  const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
+  assert.match(readme, /^# The set\n\n\[Open the whole set in the web app\]\[set\]/);
+  const url = /^\[set\]: (https:\/\/27escape\.github\.io\/threat-model-obsidian\/#set=z[A-Za-z0-9_-]+)$/m.exec(readme)[1];
+  const { inflateRawSync } = await import('node:zlib');
+  const set = JSON.parse(inflateRawSync(Buffer.from(url.split('#set=z')[1], 'base64url')).toString('utf8'));
+  assert.equal(set.name, path.basename(dir));
+  assert.equal(set.readme, '# The set\n\nSee [A](A.md).\n', 'the README as written, without its own link');
+  assert.deepEqual(set.models.map((m) => m.name), ['A', 'B']);
+  assert.doesNotMatch(set.models[0].note, /\[web\]/, 'a note without its own link');
+  assert.equal(set.models[1].note, null);
+  // a change to one model makes its link and the set's stale
+  fs.writeFileSync(path.join(dir, 'B.threat'), `${base}\nperson v "Visitor"`);
+  const stale = run('check', dir);
+  assert.match(stale.out, /README: its link to the whole set is stale/);
+  assert.match(run('links', dir).out, /Updated: README/);
 });

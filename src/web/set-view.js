@@ -15,7 +15,7 @@ function twDrawSet(app, set) {
   head.createEl('p', { cls: 'tw-help', text: `A set of ${tmCount(keys.length, 'model')}, kept in this browser. Choose a model to see its diagrams; the models menu has them all.` });
   if (app.store.isBuiltin(set)) {
     const note = head.createDiv({ cls: 'tw-banner' });
-    note.createSpan({ text: 'This set came with this page. You can change its models; opening the page again puts them back as they were, so save the set as your own to keep your changes.' });
+    note.createSpan({ text: 'This set came with this page, or the link that opened it. You can change its models; opening that again puts them back as they were, so save the set as your own to keep your changes.' });
     note.createEl('button', { type: 'button', text: 'Save the set as your own' }).addEventListener('click', () => app.saveSetCopy());
   }
 
@@ -34,7 +34,7 @@ function twDrawSet(app, set) {
   });
 
   const readme = app.store.readme(set);
-  if (readme) twMarkdownInto(page.createDiv({ cls: 'tw-set-readme' }), readme.replace(/^# .*\n/, ''), { notes: true });
+  if (readme) twMarkdownInto(page.createDiv({ cls: 'tw-set-readme' }), twWithoutLinks(readme).replace(/^# .*\n/, ''), { notes: true });
 
   page.createEl('h2', { text: 'The models' });
   const table = page.createDiv({ cls: 'tw-scroll' }).createEl('table', { cls: 'tw-set-models' });
@@ -110,10 +110,7 @@ function twShowNote(app, key) {
   const note = app.store.note(key);
   if (!note) return;
   const set = twSetOf(key);
-  const text = note
-    .replace(/^(`{3,})threat[^\n]*\n[\s\S]*?^\1\s*$/m, '*(The model: shown in the diagrams.)*')
-    .replace(/^\[Open this model in the web app\]\[web\].*\n?/m, '') // the link to the page you are on
-    .replace(/^\[web\]: .*$/m, '');
+  const text = twWithoutLinks(note.replace(/^(`{3,})threat[^\n]*\n[\s\S]*?^\1\s*$/m, '*(The model: shown in the diagrams.)*'));
   twDialog(twShortName(key), (body, close) => {
     const doc = body.createDiv({ cls: 'tw-report tw-note' });
     twMarkdownInto(doc, text.replace(/^# .*\n/, ''), { notes: true });
@@ -129,4 +126,9 @@ function twShowNote(app, key) {
       app.open('mine', to);
     });
   }, { wide: true });
+}
+
+/** A note or README without the toolkit's links to the web app (the page you are on): their lines and definitions. */
+function twWithoutLinks(text) {
+  return text.replace(/^\[Open (this model|the whole set) in the web app\]\[(web|set)\].*\n?/gm, '').replace(/^\[(web|set)\]: .*\n?/gm, '');
 }
