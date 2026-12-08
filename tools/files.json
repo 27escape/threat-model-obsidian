@@ -128,6 +128,7 @@
       "src/web/help.js",
       "src/web/app.js",
       "src/web/app-models.js",
+      "src/web/zip.js",
       "src/web/set-open.js",
       "src/web/set-view.js",
       "src/web/app-keys.js"

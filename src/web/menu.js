@@ -26,9 +26,9 @@ class TwMenu {
     mineHead.createEl('h3', { text: 'My models' });
     const actions = mineHead.createDiv({ cls: 'tw-group-actions' });
     twButton(actions, 'New', 'Start a new model', () => this.close().then(() => app.create()), 'file-plus');
-    twButton(actions, 'Open', 'Open a .threat file, or a Markdown note with a model, from your computer (choose several to open them as a set)', () => this.fileInput.click(), 'file-up');
+    twButton(actions, 'Open', 'Open a .threat file or a Markdown note with a model; choose several, or a zip of a folder of them, to open them as a set', () => this.fileInput.click(), 'file-up');
     twButton(actions, 'Open folder', 'Open a folder of model notes, such as a code base’s docs/threat-model, as a set', () => this.folderInput.click(), 'folder-open');
-    this.fileInput = mine.createEl('input', { type: 'file', attr: { accept: '.threat,.md,.txt,text/plain,text/markdown', multiple: '', hidden: '' } });
+    this.fileInput = mine.createEl('input', { type: 'file', attr: { accept: '.threat,.md,.txt,.zip,text/plain,text/markdown,application/zip', multiple: '', hidden: '' } });
     this.folderInput = mine.createEl('input', { type: 'file', attr: { webkitdirectory: '', hidden: '' } });
     for (const [input, folder] of [[this.fileInput, false], [this.folderInput, true]])
       input.addEventListener('change', () => {
@@ -102,6 +102,7 @@ class TwMenu {
       const app = this.app;
       if (cur.kind === 'set') {
         if (app.store.isBuiltin(cur.name)) act('Save the set as your own\u2026', 'Keep a copy of this set, with your changes, in this browser', 'copy-plus', () => app.saveSetCopy());
+        act('Download the set (.zip)', 'Download the set as a zip: a folder of its notes, each with its model as it is now, and its README', 'download', () => app.downloadSet());
         act('Rename the set\u2026', 'Rename this set', 'pencil', () => app.renameSet());
         act('Delete the set\u2026', 'Delete this set and its models from this browser', 'trash-2', () => app.removeSet());
         return this.lists(cur);

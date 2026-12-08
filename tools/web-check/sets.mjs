@@ -1,6 +1,7 @@
 // Sets: a folder of model notes opened together (the project's own docs/threat-model), its front page (the README
 // with links that open models, the table, the risk grid and its chips, the top threats), a model's Set and Note
-// buttons, clicking through from a box that links to another model, the set kept across a reload, opened again (replacing it), several files chosen at once, renamed, deleted.
+// buttons, clicking through from a box that links to another model, the set kept across a reload, opened again (replacing it),
+// downloaded as a zip and opened from it, several files chosen at once, renamed, deleted.
 export default async function ({ p, pause, fail, dialogOpen, openMenu, fs, path }) {
   const folder = path.resolve('docs/threat-model');
   const notes = fs.readdirSync(folder).filter((n) => /^\d .*\.md$/.test(n));
@@ -104,6 +105,26 @@ export default async function ({ p, pause, fail, dialogOpen, openMenu, fs, path 
   if (!(await dialogOpen())) fail('sets: opening the same folder again does not ask before replacing');
   else await p.click('dialog button.mod-warning');
   await pause(400);
+
+  // downloaded as a zip, and that zip opened again: the same set back
+  await openMenu();
+  const [download] = await Promise.all([p.waitForEvent('download'), p.click('.tw-menu-panel .tw-action >> text=Download the set')]);
+  const zip = path.resolve('dist', 'set-check.zip');
+  await download.saveAs(zip);
+  await openMenu();
+  await p.setInputFiles('.tw-menu-panel input[type=file][multiple]', zip);
+  await pause(600);
+  if (!(await dialogOpen())) fail('zip: opening a set\'s zip does not ask for its name');
+  else {
+    if ((await p.inputValue('dialog input')) !== 'threat-model') fail('zip: the set is not named after the folder in the zip');
+    await p.click('dialog button.mod-cta');
+    await pause(300);
+    if (await dialogOpen()) await p.click('dialog button.mod-warning'); // replacing the set of that name
+    await pause(500);
+    if ((await p.$$('.tw-set-models tbody tr')).length !== notes.length) fail('zip: the set from the zip does not have its models');
+    if (!(await p.$('.tw-set-readme'))) fail('zip: the set from the zip has lost its README');
+  }
+  fs.rmSync(zip, { force: true });
 
   // several files at once make a set too
   await openMenu();

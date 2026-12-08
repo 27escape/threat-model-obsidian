@@ -1,7 +1,9 @@
 // Opening a set: several model files chosen together, or a folder of them (the models of a code base, say
 // docs/threat-model/). Each Markdown note with a ```threat block, and each .threat file, becomes one of the set's
 // models, kept with its whole note (its prose and questions for the owner); a README.md without a model becomes the
-// set's front page. Opening the same folder again replaces the set, after asking. A single file opens as before.
+// set's front page. Opening the same folder again replaces the set, after asking. A single file opens as before; a
+// zip opens the folder in it that holds the models (zip.js). A set can be downloaded as a zip, each note with its
+// model as it is now.
 
 const TW_SET_FILES_MAX = 200;
 
@@ -28,9 +30,10 @@ function twBuiltinSet() {
 }
 
 Object.assign(TwApp.prototype, {
-  /** Files chosen together (fromFolder: a folder's files, each with its webkitRelativePath). */
+  /** Files chosen together (fromFolder: a folder's files, each with its webkitRelativePath); a zip on its own. */
   async openFiles(files, fromFolder) {
     const all = [...(files || [])];
+    if (!fromFolder && all.length === 1 && /\.zip$/i.test(all[0].name)) return this.openZip(all[0]);
     // a folder's own files only, not its subfolders' (a vault has many); README first wherever it sorts
     const top = all.filter((f) => !fromFolder || (f.webkitRelativePath || f.name).split('/').length <= 2);
     const wanted = top.filter((f) => /\.(md|threat)$/i.test(f.name) && f.size <= 1000000).slice(0, TW_SET_FILES_MAX);
@@ -47,11 +50,44 @@ Object.assign(TwApp.prototype, {
         else if (/^readme$/i.test(name)) readme = text;
       }
     }
+    const folder = fromFolder && all[0] && (all[0].webkitRelativePath || '').split('/')[0];
+    return this.offerSet(models, readme, folder || 'Models');
+  },
+
+  /** A zip: the folder in it with the most models (a whole repository's zip has its docs/threat-model deep inside). */
+  async openZip(file) {
+    let entries;
+    try {
+      entries = await twZipRead(file);
+    } catch (e) {
+      return this.say(e.message, true);
+    }
+    const dirs = new Map(); // folder -> { models, readme }
+    for (const e of entries) {
+      const dir = e.path.slice(0, e.path.length - e.name.length);
+      const d = dirs.get(dir) || { models: [], readme: null };
+      const name = e.name.replace(/\.(md|threat|txt)$/i, '').replace(/[\\/:*?"<>|#^[\]]/g, '-');
+      if (/\.threat$/i.test(e.name)) d.models.push({ name, text: e.text, note: null });
+      else if (/\.md$/i.test(e.name)) {
+        const block = tmFirstBlock(e.text);
+        if (block !== null) d.models.push({ name, text: block, note: e.text });
+        else if (/^readme$/i.test(name)) d.readme = e.text;
+      }
+      dirs.set(dir, d);
+    }
+    const best = [...dirs.entries()].filter(([, d]) => d.models.length).sort((a, b) => b[1].models.length - a[1].models.length || a[0].length - b[0].length)[0];
+    if (!best) return this.say(`No models in ${file.name}: a model is a Markdown note with a threat code block, or a .threat file.`, true);
+    const [dir, d] = best;
+    d.models.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    return this.offerSet(d.models, d.readme, dir.split('/').filter(Boolean).pop() || file.name.replace(/\.zip$/i, ''));
+  },
+
+  /** Ask for a set's name (offering wish), and keep the models [{ name, text, note }] and README as that set. */
+  async offerSet(models, readme, wish) {
     if (!models.length) return this.say(`No models there: a model is a Markdown note with a threat code block, or a .threat file.`, true);
     if (this.changed && !(await this.leaveChanges())) return;
-    const folder = fromFolder && all[0] && (all[0].webkitRelativePath || '').split('/')[0];
     const set = await twAskName('Open as a set', {
-      value: folder || 'Models',
+      value: wish.replace(/[\\/:*?"<>|#^[\]]/g, '-').slice(0, TW_NAME_MAX) || 'Models',
       action: 'Open',
       help: `${tmCount(models.length, 'model')}${readme ? ' and the folder’s README' : ''}, saved in this browser together as a set under this name. Opening it again later replaces it.`,
       check: (n) => this.store.problem(n, n), // a set's name follows a model's rules, and may be one already used
@@ -91,6 +127,23 @@ Object.assign(TwApp.prototype, {
     if (!this.store.saveSet(to, models, this.store.readme(from))) return this.say(this.store.error, true);
     this.open('set', to, true);
     this.say(`Saved as “${to}”`);
+  },
+
+  /** The set as a zip: a folder of its notes (each with its model as it is now; a model with no note as a .threat file) and README. */
+  downloadSet() {
+    const set = this.cur.name;
+    const files = [];
+    const readme = this.store.readme(set);
+    if (readme) files.push({ path: `${set}/README.md`, text: readme });
+    for (const key of this.store.inSet(set)) {
+      const text = this.store.get(key);
+      const body = text.endsWith('\n') ? text : `${text}\n`;
+      const note = this.store.note(key);
+      const fresh = note && note.replace(/^(`{3,})threat([^\n]*)\n[\s\S]*?^\1[ \t]*$/m, (m, fence, rest) => `${fence}threat${rest}\n${body}${fence}`);
+      files.push(fresh ? { path: `${set}/${twShortName(key)}.md`, text: fresh } : { path: `${set}/${twShortName(key)}.threat`, text: body });
+    }
+    twDownloadBlob(`${set}.zip`, twZipMake(files));
+    this.say('Downloaded');
   },
 
   async renameSet() {
