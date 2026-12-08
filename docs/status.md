@@ -24,17 +24,20 @@ Ticked: done. Unticked: still to do.
 
 ### Release
 
-- [ ] `tools/release.sh minor` (0.4.0 → 0.5.0): checks, version, build, web page, main, tag, push; the GitHub draft
+- [x] `tools/release.sh minor` (0.4.0 → 0.5.0): checks, version, build, web page, main, tag, push; the GitHub draft
   published; then it waits for the npm workflow to stage the toolkit and offers to approve it.
 - [ ] Not submitted to the Obsidian community listing for now. Note: Obsidian offers a plugin's latest GitHub release
   to everyone who has it installed, so users get 0.5.0 anyway; the plugin itself is unchanged in use.
 
 ### After
 
-- [ ] The website (GitHub Pages) has the new web app: *Open folder*, and the README's set link opens the set.
-- [ ] `npx threat-modelling@0.5.0 view docs/threat-model --open` works from npm; `npm view threat-modelling version` says 0.5.0.
+- [x] The website (GitHub Pages) has the new web app: *Open folder*, and the README's set link opens the set.
+- [x] `npx threat-modelling@0.5.0 view docs/threat-model --open` works from npm; `npm view threat-modelling version` says 0.5.0.
+  The first npm run failed (E401): the trusted publisher form on npmjs.com had been filled in but never saved. Saved,
+  the workflow staged 0.5.0 (with provenance) and Kevin approved it on npmjs.com, 8 December 2026. The workflow no
+  longer sets registry-url, whose placeholder token hid the reason, and stages verbosely.
 - [ ] npmjs.com: Publishing access set to "Require two-factor authentication and disallow tokens".
-- [ ] Model 4: RC7 to `#implemented`, R4T4 to `status = "mitigated"`; then `threat-modelling links docs/threat-model`.
+- [x] Model 4: RC7 to `#implemented`, R4T4 to `status = "mitigated"`; then `threat-modelling links docs/threat-model`.
 - [ ] The two skill cards (codebase-model, threat-model) saved, and checked against `skills/`.
 
 ## Release 0.4.0: checklist
