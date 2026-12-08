@@ -261,7 +261,9 @@ Reviewed with Kevin on 25 November 2026, one by one. Held ideas want a conversat
 
 - **Click through between models.** An element's `link = "[[note]]"` shows only in the report. Making it a click on
   the diagram (or an item in the block's menu: *Open the linked model*) would let a set of models, such as
-  `docs/threat-model/`, be browsed in Obsidian. Raised while modelling this project, 4 December 2026.
+  `docs/threat-model/`, be browsed in Obsidian. Raised while modelling this project, 4 December 2026. **The web app
+  does it** (8 December 2026): sets opened from a folder, linked boxes ringed, *Open* in a box's panel, Ctrl-click.
+  Still to do in Obsidian, where the same host hook (linkTarget, edit-panel.js) would serve the plugin's panel.
 - **Toggle comments with Ctrl+/ (Cmd+/ on a Mac)**, as most code editors do: on the line the cursor is in, or on
   every line of a selection, add `// ` at the start, or take it away when every line already has it. In the web
   app's text (`web/editor.js`, with the page's own undo, `history.js`, and listed in Help's shortcuts,
