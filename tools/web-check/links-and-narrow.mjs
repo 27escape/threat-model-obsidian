@@ -53,6 +53,29 @@ export default async function ({ p, ctx, page, shots, pause, fail, source, pick,
   if (await p.evaluate(() => document.activeElement && document.activeElement.matches('.tm-source-over'))) fail('Esc then Tab does not leave the text: a keyboard user is shut in');
   await p.keyboard.press('Control+z');
 
+  // Ctrl+/ comments the caret's line out, and back in; the page's Undo takes it back
+  await p.click('.tm-source-over');
+  const plain = await source();
+  // the caret at the start of the first line that is neither blank nor a comment already
+  const at = plain.split('\n').findIndex((l) => l.trim() && !l.trim().startsWith('//'));
+  const lineStart = plain.split('\n').slice(0, at).reduce((n, l) => n + l.length + 1, 0);
+  const indent = /^\s*/.exec(plain.split('\n')[at])[0].length;
+  await p.$eval('.tm-source-over', (t, i) => t.setSelectionRange(i, i), lineStart);
+  await p.keyboard.press('Control+/');
+  await pause(200);
+  const commented = await source();
+  const want = plain.slice(0, lineStart + indent) + '// ' + plain.slice(lineStart + indent);
+  if (commented !== want) fail('Ctrl+/ does not comment the line out');
+  await p.keyboard.press('Control+/');
+  await pause(200);
+  if ((await source()) !== plain) fail('Ctrl+/ again does not bring the line back');
+  await p.$eval('.tm-source-over', (t, i) => t.setSelectionRange(i, i), lineStart);
+  await p.keyboard.press('Control+/');
+  await pause(200);
+  await p.click('.tw-tools button[aria-label^="Undo"]');
+  await pause(200);
+  if ((await source()) !== plain) fail('Undo does not take back a Ctrl+/ comment');
+
   // the diagram and the register from the keyboard: their parts are buttons, named, and Enter opens them (WCAG 2.1.1)
   if (await p.isVisible('.tw-panel')) await p.click('.tw-panel-head button');
   const part = await p.$('.tw-view .mermaid [data-tm-key][role=button]');

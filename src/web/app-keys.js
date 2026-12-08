@@ -10,6 +10,7 @@ const TW_SHORTCUTS = [
   ['?', 'Help (when not typing)'],
   ['Esc', 'Close a menu, a dialog or the panel'],
   ['Tab', 'In the text: indent by two spaces (Esc, then Tab, to leave it)'],
+  ['Ctrl+/', 'In the text: comment or uncomment the line, or the lines selected (⌘/ on a Mac)'],
 ];
 
 Object.assign(TwApp.prototype, {
@@ -33,11 +34,6 @@ Object.assign(TwApp.prototype, {
       if (item) this.panel.showItem(item);
     });
     document.addEventListener('fullscreenchange', () => this.draw());
-    // the diagrams are drawn (and redrawn, view by view) after the block is made: mark linked boxes as they appear
-    new MutationObserver(() => {
-      clearTimeout(this.timers.marks);
-      this.timers.marks = setTimeout(() => this.markLinks(), 50);
-    }).observe(this.view, { childList: true, subtree: true });
   },
 
   /** Show the text with line n selected. */

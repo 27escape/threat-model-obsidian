@@ -227,3 +227,7 @@ svg tspan.tm-tid-closed { fill: var(--text-muted); text-decoration: line-through
   stroke: var(--interactive-accent);
   stroke-width: 3px;
 }
+
+/* a box whose link leads to another model (linked.js): a dashed ring in the accent colour, and a pointer */
+.pele-node.tm-linked > :is(rect, path, circle, polygon):first-of-type { stroke: var(--interactive-accent) !important; stroke-width: 3px !important; stroke-dasharray: 6 3; }
+.pele-node.tm-linked { cursor: pointer; }

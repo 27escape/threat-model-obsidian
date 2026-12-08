@@ -84,6 +84,7 @@ class TmFileView extends TextFileView {
         this.requestSave();
         paint();
       });
+      this.registerDomEvent(ta, 'keydown', (e) => tmCommentKey(ta, e)); // Ctrl+/ toggles comments (comment.js)
       this.registerDomEvent(ta, 'scroll', () => {
         under.scrollTop = ta.scrollTop;
         under.scrollLeft = ta.scrollLeft;

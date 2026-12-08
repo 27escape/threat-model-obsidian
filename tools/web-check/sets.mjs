@@ -50,7 +50,7 @@ export default async function ({ p, pause, fail, dialogOpen, openMenu, fs, path 
   await pause(400);
   await p.click('.tw-set-models a >> text=1 Context');
   await pause(800);
-  const linked = await p.$$('.tw-view .mermaid .pele-node.tw-linked');
+  const linked = await p.$$('.tw-view .mermaid .pele-node.tm-linked');
   if (!linked.length) fail('click through: no box on 1 Context is marked as linking to another model');
   else {
     await linked[0].click();
@@ -68,7 +68,7 @@ export default async function ({ p, pause, fail, dialogOpen, openMenu, fs, path 
     await pause(400);
     await p.click('.tw-set-models a >> text=1 Context');
     await pause(800);
-    const again = await p.$('.tw-view .mermaid .pele-node.tw-linked');
+    const again = await p.$('.tw-view .mermaid .pele-node.tm-linked');
     await again.click({ modifiers: ['ControlOrMeta'] });
     await pause(600);
     if ((await p.textContent('.tw-menu-label')) === 'threat-model › 1 Context') fail('click through: Ctrl-click on a linked box does not open its model');

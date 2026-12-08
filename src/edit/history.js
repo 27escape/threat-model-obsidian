@@ -33,6 +33,13 @@ class TwHistory {
     this.timer = setTimeout(() => (this.typing = false), TW_TYPING_PAUSE);
   }
 
+  /** Before a change that is a step of its own (not typing, such as Ctrl+/): kept as it was, and ends any burst. */
+  step(before) {
+    this.record(before);
+    this.typing = false;
+    clearTimeout(this.timer);
+  }
+
   canUndo() {
     return this.past.length > 0;
   }

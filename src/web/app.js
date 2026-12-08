@@ -16,6 +16,11 @@ class TwApp {
     this.store = new TwStore(window.localStorage);
     this.plugin = { app: twApp, settings: Object.assign({}, TM_DEFAULTS), blockState: new Map(), manifest: { name: 'Threat Modelling' } };
     this.plugin.openThreat = (id) => this.panel.showThreat({ id }); // a threat ID clicked on a diagram
+    // where a box's [[link]] leads: another model of its set, or of the user's own (linked.js rings such boxes)
+    this.plugin.linkTarget = (link) => {
+      const to = this.linkTarget(link);
+      return to && { ...to, tip: `Opens “${to.label}”: Ctrl-click (Cmd-click on a Mac), or click it for its panel` };
+    };
     twApp.onReport = (name, text) => twShowReport(this, name, text); // the Report button shows the report here
     this.life = new Component();
     this.life.load();
@@ -112,7 +117,7 @@ class TwApp {
     this.edit = main.createEl('section', { cls: 'tw-edit', attr: { 'aria-label': 'Model text' } });
     this.banner = this.edit.createDiv({ cls: 'tw-banner' });
     this.editor = new TwEditor(this.edit, {
-      beforeChange: (before) => this.history.typed(before),
+      beforeChange: (before, step) => (step ? this.history.step(before) : this.history.typed(before)),
       changed: (text) => this.typed(text),
     });
     this.panel = new TwEditPanel(this, main);

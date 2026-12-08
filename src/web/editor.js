@@ -4,7 +4,10 @@
 // which keeps the history (history.js).
 
 class TwEditor {
-  /** o: { beforeChange(textBefore), changed(text) }. */
+  /**
+   * o: { beforeChange(textBefore, step), changed(text) }; step: a change of its own (Ctrl+/), not part of typing. The
+   * editor's own changes (Tab, Ctrl+/) say so themselves: the browser fires no beforeinput for them.
+   */
   constructor(parent, o) {
     this.o = o;
     this.el = parent.createDiv({ cls: 'tw-editor' });
@@ -28,10 +31,16 @@ class TwEditor {
         leaving = true;
         return;
       }
+      if (tmIsCommentKey(e)) {
+        this.o.beforeChange(this.ta.value, true);
+        tmCommentKey(this.ta, e); // Ctrl+/ (Cmd+/) toggles comments (comment.js)
+        return;
+      }
       const wasLeaving = leaving;
       leaving = false;
       if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || wasLeaving) return;
       e.preventDefault();
+      this.o.beforeChange(this.ta.value);
       document.execCommand('insertText', false, '  ');
     });
   }

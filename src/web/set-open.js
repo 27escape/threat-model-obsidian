@@ -194,24 +194,6 @@ Object.assign(TwApp.prototype, {
     return key && { label: twShortName(key), open: () => this.open('mine', key) };
   },
 
-  /** Mark the boxes on the diagram shown whose link opens another model: a ring, and a tooltip saying so. */
-  markLinks() {
-    const model = this.block && this.block.model;
-    if (!model) return;
-    const ids = tmMmIds(model);
-    for (const e of model.elements) {
-      const key = e.link && this.linked(e.link);
-      if (!key) continue;
-      for (const node of this.view.querySelectorAll(`.mermaid .pele-node[data-id="${ids.get(e.id)}"]`)) {
-        if (node.hasClass('tw-linked')) continue;
-        node.addClass('tw-linked');
-        const tip = node.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'title');
-        tip.textContent = `Opens “${twShortName(key)}”: Ctrl-click (Cmd-click on a Mac), or click it for its panel`;
-        node.prepend(tip);
-      }
-    }
-  },
-
   /** The stored model a [[link]] from the model shown names: in its own set first, then the user's own; or null. */
   linked(link) {
     const m = /^\[\[([^\]|#]+)/.exec(String(link || '').trim());

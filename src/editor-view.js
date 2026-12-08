@@ -42,6 +42,11 @@ class TmEditorView extends ItemView {
     this.follow(this.plugin.editing);
   }
 
+  /** For the panel: where a box's [[link]] leads, from the note being edited (linked.js), for its Open button. */
+  linkTarget(link) {
+    return this.block ? this.plugin.linkTarget(link, this.block.sourcePath) : null;
+  }
+
   async onClose() {
     this.panel = null;
     this.plugin.stopEditing(); // the editor closed: nothing is being edited

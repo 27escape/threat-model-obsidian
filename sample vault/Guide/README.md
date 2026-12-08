@@ -68,6 +68,8 @@ Above each diagram, at its right, are zoom buttons: zoom out, the zoom (click it
 
 Under each diagram is its threat register: the threats that diagram shows, as in the report. The threat IDs on the diagram's boxes and arrows (such as T01, with its rating in brackets when it has one: `T01 (4×5)` for likelihood × impact, `T04 (6.1)` for a CVSS score) are the IDs in that register, most serious first, with an open threat's ID louder and in its risk colour as the risk rises, so you can see which threat a mark stands for. The *Compact* switch shortens the labels (no descriptions or data) and leaves the detail to the threat register, which helps on a busy diagram. A saved report writes each threat out once, in its threat register near the top; after that it names threats by their IDs, for example under a diagram that shows only some of them. Each of those IDs links to the threat's entry in the register, so hovering over it (with Obsidian's *Page preview* turned on) shows that threat. In Live Preview, hold Ctrl (Cmd on a Mac) while you hover; in Reading view a plain hover is enough. The threat IDs drawn on the report's diagrams are links too: click one to go to its register entry, or hover to see it. In a threat block, hovering over an ID on the diagram shows the threat, and clicking it shows the threat's footprint: every box, arrow and note it applies to stays, the rest of the diagram fades, and its row in the register comes into view. Click the ID again, or anywhere else on the diagram, to clear it.
 
+A box whose `link` names another note (`link = "[[2 Plugin]]"`, as in a code base's set of models) has a dashed ring in the accent colour: click it to open that note (Ctrl-click, or Cmd-click on a Mac, opens it in a new tab), or hover over it to see it with *Page preview*. While you are editing, a click opens the box in the editor instead, so use Ctrl-click; the editor's panel for the box has *Open* too.
+
 A saved report also has properties (the model, date, version, status, review date, and counts such as open threats by risk, controls by status and overdue controls), so Obsidian's Bases or Dataview can list all your threat models and what state they are in.
 
 If the model has mistakes, the block lists them with their line numbers instead. Warnings, such as a threat without an ID, are listed under the view.
@@ -93,6 +95,8 @@ The text of a threat model is coloured as you type: keywords, names, attributes,
 - in the editor of a `.threat` file
 - in `threat-source` code blocks, which show a model's text without drawing it (handy for documentation)
 
+**Ctrl+/** (Cmd+/ on a Mac) comments out the line the cursor is in, or every line selected, with `// `, or brings them back when they all start with it: inside a `threat` block in a note, in a `.threat` file's text, and in the web app. Outside threat blocks, Obsidian's own Ctrl+/ is left alone. If another plugin takes Ctrl+/ first, give the command *Toggle comment in a threat model* a hotkey of its own.
+
 ## .threat files
 
 A file ending `.threat` opens as a threat model of its own. The pencil button at the top of the view switches to its text.
@@ -105,7 +109,7 @@ The same models and diagrams in a web page, for trying the language without Obsi
 
 - **Point and click:** click a box, a zone or an arrow on a diagram to change it (a box's name, technology, zone, icon, link and description; a zone's trust; a flow's label, protocol, whether it is encrypted or authenticated, and its data) and to see its threats and add one. *Model*, at the top, lists the model's zones and controls to change or add. Click a threat (its ID on a diagram, or its row in the threat register) to change it in a form: its title, STRIDE categories, how it is rated (likelihood and impact before and after its controls, a risk tag, or a CVSS vector, checked and explained as you type), status, controls, owner, mitigation and description, or to delete it. Boxes, flows and controls can be deleted too: a box takes its flows, and anything inside it, with it (after asking). Each form changes only what you changed in the text, and keeps the rest as you wrote it, comments and all. The STRIDE categories usual for what you clicked are marked. *Show in text* selects what you clicked in the model's text.
 - **Building without typing:** *Add* (at the top) adds an element, a flow, a zone, a threat to the whole model, a control or a scenario; a box's panel has *New flow from it* and, for a system or container, *New element inside*. *Model* lists the zones, controls and scenarios (a scenario's steps are chosen from the flows, in order), and the problems.
-- **Undo and redo** (the arrows at the top, or Ctrl+Z and Ctrl+Shift+Z) take back any change, typed or made in a form. The text has line numbers; click *Line N* on an error or a warning to go to it. The problems count, at the top, opens a list of errors, warnings and findings from the model, each going to its line.
+- **Undo and redo** (the arrows at the top, or Ctrl+Z and Ctrl+Shift+Z) take back any change, typed or made in a form. Ctrl+/ (Cmd+/ on a Mac) comments lines out with `// `, or back in, as one step to undo. The text has line numbers; click *Line N* on an error or a warning to go to it. The problems count, at the top, opens a list of errors, warnings and findings from the model, each going to its line.
 - **Getting it out:** from the models menu, *Copy a link to share* (the whole model is packed into the link itself, after the `#`, which browsers never send to a website: nothing is uploaded, and very large models make long links), *Download picture* of the diagram shown (SVG or PNG), and *Download threat register* as CSV for a spreadsheet or a ticket system. The full-screen button shows the diagrams alone.
 - **Earlier versions:** your own models keep up to 10 earlier versions in the browser (at most one every ten minutes, and one each time you open another model): *Earlier versions…* in the models menu restores one, and that can be undone too.
 - **Help** (or `?`) has the keyboard shortcuts and the whole language reference. Every menu and dialog closes with Esc, a click outside it, or its ✕.
@@ -142,6 +146,7 @@ in CI. See [the toolkit's README](https://github.com/27escape/threat-model-obsid
 | Insert an example threat model | Adds a small model where the cursor is |
 | Open the threat report of this note as a new note | The same as *Report* in the diagram's menu, for the first model in the note |
 | Open this threat model in the web editor | Opens the first model in the note (or the `.threat` file) in the [web app](#The%20web%20app), in your browser; nothing is uploaded |
+| Toggle comment in a threat model | Comments the lines out with `// `, or back in, inside a `threat` block (Ctrl+/ does the same) |
 
 ## Settings
 

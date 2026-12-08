@@ -68,8 +68,9 @@ Notice.said = [];
 export const obsidianStub = { Menu, Notice, Platform: { isMobile: false } };
 const modules = {
   obsidian: stubModule({ ...obsidianStub, Setting, normalizePath: (p) => p.replace(/[\\/]+/g, '/').replace(/^\/+|\/+$/g, '') }),
-  '@codemirror/view': stubModule({ ViewPlugin: { fromClass: (c) => c }, Decoration: { mark: (s) => s } }),
+  '@codemirror/view': stubModule({ ViewPlugin: { fromClass: (c) => c }, Decoration: { mark: (s) => s }, keymap: { of: (bindings) => ({ bindings }) } }),
   '@codemirror/state': stubModule({
+    Prec: { highest: (ext) => ext },
     // collects what the editor extension adds, so a test can read it back
     RangeSetBuilder: class {
       constructor() {

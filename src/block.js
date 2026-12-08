@@ -4,7 +4,8 @@
 // shows: threat-table.js) and its key (legend.js). Diagrams are Mermaid, drawn by Obsidian's own Markdown renderer.
 // The report is never shown in the block: its button saves it as a note and opens that in a new tab (report-note.js).
 // In Obsidian, an Edit switch before Report opens the model in the Threat model editor (editor-view.js); while it is
-// on, a click on a box, a zone, an arrow, a threat ID or a row of the threat register opens that there.
+// on, a click on a box, a zone, an arrow, a threat ID or a row of the threat register opens that there. A box whose
+// link names another note is ringed (linked.js): a click opens that note (while editing, Ctrl-click does).
 // Used for "threat" code blocks and, inside TmFileView, for .threat files.
 
 class TmBlock extends MarkdownRenderChild {
@@ -108,9 +109,20 @@ class TmBlock extends MarkdownRenderChild {
     this.editBtn.setAttr('aria-pressed', String(this.editing));
   }
 
-  /** A click on the block while editing: a row of the threat register, or a box, zone or arrow on the diagram. */
+  /**
+   * A click on the block: on a box whose link leads to a note, that note (Ctrl-click: in a new tab; while editing, only
+   * Ctrl-click, as a click opens the box's panel); while editing, a row of the threat register, or a box, zone or
+   * arrow on the diagram, in the Threat model editor.
+   */
   clicked(e) {
-    if (!this.editing || !(e.target instanceof Element)) return;
+    if (!(e.target instanceof Element)) return;
+    const mod = e.ctrlKey || e.metaKey;
+    const to = e.target.closest('.mermaid svg') && (!this.editing || mod) && tmLinkedClicked(this.model, this.plugin, this.sourcePath, e.target);
+    if (to) {
+      e.preventDefault();
+      return to.open(mod);
+    }
+    if (!this.editing) return;
     const view = this.plugin.editorViewIfOpen();
     if (!view || !view.panel) return;
     const row = e.target.closest('tr[data-tm-threat]');
@@ -165,6 +177,8 @@ class TmBlock extends MarkdownRenderChild {
       clear: () => tmShowFootprint(body, null),
     };
     inner.register(tmColourStrideSoon(body, links, true));
+    const linked = tmMarkLinkedSoon(body, this.model, this.plugin, this.sourcePath);
+    if (linked) inner.register(linked);
     this.watchZoom(body, inner);
     tmDrawMermaid(this.text(), body, { app: this.plugin.app, sourcePath: this.sourcePath, component: inner });
     tmThreatTableInto(this.table, view === 'structure' && !overlay ? [] : tmViewThreats(this.model, view, { scenario }), this.model);

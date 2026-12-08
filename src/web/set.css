@@ -96,10 +96,3 @@
   font-weight: var(--font-semibold);
   white-space: nowrap;
 }
-
-/* a box whose link opens another model of the set (or of the user's own): a ring in the accent colour */
-.tw-view .pele-node.tw-linked > :is(rect, path, circle, polygon):first-of-type {
-  stroke: var(--interactive-accent) !important;
-  stroke-width: 3px !important;
-  stroke-dasharray: 6 3;
-}

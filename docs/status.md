@@ -296,17 +296,7 @@ Reviewed with Kevin on 25 November 2026, one by one. Held ideas want a conversat
 
 ### To investigate
 
-- **Click through between models.** An element's `link = "[[note]]"` shows only in the report. Making it a click on
-  the diagram (or an item in the block's menu: *Open the linked model*) would let a set of models, such as
-  `docs/threat-model/`, be browsed in Obsidian. Raised while modelling this project, 4 December 2026. **The web app
-  does it** (8 December 2026): sets opened from a folder, linked boxes ringed, *Open* in a box's panel, Ctrl-click.
-  Still to do in Obsidian, where the same host hook (linkTarget, edit-panel.js) would serve the plugin's panel.
-- **Toggle comments with Ctrl+/ (Cmd+/ on a Mac)**, as most code editors do: on the line the cursor is in, or on
-  every line of a selection, add `// ` at the start, or take it away when every line already has it. In the web
-  app's text (`web/editor.js`, with the page's own undo, `history.js`, and listed in Help's shortcuts,
-  `app-keys.js`) and in the `.threat` file view (`file-view.js`). In a note, Obsidian's own Ctrl+/ comments with
-  `%%` for the whole note, not for the code block, so check what a threat block can do there before promising it.
-  Raised by Kevin on 4 December 2026, before 0.4.0.
+(None at the moment.)
 
 ### Held for the future
 
@@ -330,6 +320,15 @@ Reviewed with Kevin on 25 November 2026, one by one. Held ideas want a conversat
 
 ### Done
 
+- **Click through between models** (after 0.5.0): a box whose `link` names another note is ringed in a dashed accent
+  line, in a note and in a `.threat` file as in the web app (`linked.js`, shared): a click opens that note (Ctrl-click
+  in a new tab; while editing, only Ctrl-click, as a click opens the box's panel), hovering shows it with *Page
+  preview*, and the editor's panel has *Open*. The web app since 8 December 2026.
+- **Toggle comments with Ctrl+/ (Cmd+/ on a Mac)** (after 0.5.0): `// ` on the line, or every line selected, or taken
+  away when they all have it (`comment.js`, shared). In the web app's text (its own undo step, and in Help's
+  shortcuts), in the `.threat` file view, and inside a threat block in a note (a CodeMirror keymap ahead of Obsidian's
+  own Ctrl+/, which still comments with `%%` outside threat blocks), with the command *Toggle comment in a threat
+  model* for another hotkey.
 - **Icon suggestions in the editor's Icon field** (after 0.3.1): both builds, the technology's icon first
   (`edit/icon-suggest.js`; Obsidian's suggestion list in `obsidian-ui.js`, a small list in `web/icon-suggest.js`).
 - **The web app's export options in the plugin** (after 0.3.1): the block's **Tools** menu (`block-menu.js`) holds Edit,
