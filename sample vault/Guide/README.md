@@ -95,7 +95,7 @@ The text of a threat model is coloured as you type: keywords, names, attributes,
 - in the editor of a `.threat` file
 - in `threat-source` code blocks, which show a model's text without drawing it (handy for documentation)
 
-**Ctrl+/** (Cmd+/ on a Mac) comments out the line the cursor is in, or every line selected, with `// `, or brings them back when they all start with it: inside a `threat` block in a note, in a `.threat` file's text, and in the web app. Outside threat blocks, Obsidian's own Ctrl+/ is left alone. If another plugin takes Ctrl+/ first, give the command *Toggle comment in a threat model* a hotkey of its own.
+**Ctrl+/** (Cmd+/ on a Mac) comments out the line the cursor is in, or every line selected, with `// `, or brings them back when they all start with it: inside a `threat` block in a note, in a `.threat` file's text, and in the web app. In a note, this is Obsidian's own *Toggle comment* at work: inside a threat block it uses `//`, and everywhere else it still wraps text in `%%` as before, so whichever key you have given it works. The command *Toggle comment in a threat model* does the same, for a hotkey of its own.
 
 ## .threat files
 

@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 
-const { tmToggleComment, tmInThreatBlock, tmCommentInEditor, tmCommentKeymap, tmLinkPath, tmLinkedClicked, ThreatModelPlugin, tmBuildModel } = load([
-  'tmToggleComment', 'tmInThreatBlock', 'tmCommentInEditor', 'tmCommentKeymap', 'tmLinkPath', 'tmLinkedClicked', 'ThreatModelPlugin', 'tmBuildModel',
+const { tmToggleComment, tmInThreatBlock, tmCommentInEditor, tmCommentKeymap, tmTakeToggleComment, tmLinkPath, tmLinkedClicked, ThreatModelPlugin, tmBuildModel } = load([
+  'tmToggleComment', 'tmInThreatBlock', 'tmCommentInEditor', 'tmCommentKeymap', 'tmTakeToggleComment', 'tmLinkPath', 'tmLinkedClicked', 'ThreatModelPlugin', 'tmBuildModel',
 ]);
 const apply = (text, r) => text.slice(0, r.start) + r.insert + text.slice(r.end);
 
@@ -67,6 +67,38 @@ test('comments in a note: only inside a threat block, by the key and by the comm
   tmCommentInEditor(false, editor);
   assert.equal(value, note.replace('system s', '// system s'));
   assert.equal(tmCommentInEditor(true, { ...editor, getCursor: () => pos(2) }), false, 'the command isn\'t offered outside a block');
+});
+
+test('comments in a note: Obsidian\'s own Toggle comment does ours inside a threat block, its own outside, and is put back', () => {
+  const note = 'Intro text\n\n```threat\nperson u "U"\nsystem s "S"\n```\n\nAfter\n';
+  const inside = note.indexOf('system');
+  let value = note;
+  const pos = (o) => ({ o });
+  const editor = (at) => ({ getValue: () => value, getCursor: () => pos(at), posToOffset: (p) => p.o, offsetToPos: pos, replaceRange(t, a, b) { value = value.slice(0, a.o) + t + value.slice(b.o); }, setSelection() {} });
+  const own = [];
+  const original = function (checking, ed) { if (!checking) own.push(ed); return true; };
+  const cmd = { id: 'editor:toggle-comments', editorCheckCallback: original };
+  const undo = [];
+  const plugin = { app: { commands: { commands: { 'editor:toggle-comments': cmd } } }, register: (f) => undo.push(f) };
+  assert.equal(tmTakeToggleComment(plugin), true);
+  cmd.editorCheckCallback(false, editor(inside));
+  assert.equal(value, note.replace('system s', '// system s'), 'inside a block: "// "');
+  assert.equal(own.length, 0, 'and not Obsidian\'s %%');
+  value = note;
+  cmd.editorCheckCallback(false, editor(2));
+  assert.equal(value, note, 'outside: left to Obsidian');
+  assert.equal(own.length, 1);
+  undo.forEach((f) => f());
+  assert.equal(cmd.editorCheckCallback, original, 'put back when the plugin is switched off');
+  // an editorCallback command, and none at all
+  const plain = [];
+  const cmd2 = { editorCallback: (ed) => plain.push(ed) };
+  tmTakeToggleComment({ app: { commands: { commands: { 'editor:toggle-comments': cmd2 } } }, register() {} });
+  value = note;
+  cmd2.editorCallback(editor(inside));
+  assert.equal(value, note.replace('system s', '// system s'));
+  assert.equal(plain.length, 0);
+  assert.equal(tmTakeToggleComment({ app: {}, register() {} }), false);
 });
 
 test('links: a [[link]] names its note; in Obsidian it leads where Obsidian finds it, and opens, in a new tab with Ctrl', () => {

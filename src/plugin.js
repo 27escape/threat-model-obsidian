@@ -37,6 +37,7 @@ class ThreatModelPlugin extends Plugin {
     this.registerEditorExtension(tmEditorExtension());
     this.registerEditorExtension(tmDiagramEditorExtension(this)); // the same for diagrams in Live Preview
     this.registerEditorExtension(tmCommentKeymap()); // Ctrl+/ inside a threat block: "// " comments (comment.js)
+    this.app.workspace.onLayoutReady(() => tmTakeToggleComment(this)); // and Obsidian's own Toggle comment there
     this.registerMarkdownPostProcessor((el) => tmHighlightReading(el));
     // boxed STRIDE letters and icons in any note's diagrams, such as saved reports, watched while the section is shown
     // and threat IDs linked to the note's threat register, if it has one

@@ -98,3 +98,33 @@ function tmCommentInEditor(checking, editor) {
   editor.setSelection(editor.offsetToPos(r.from), editor.offsetToPos(r.to));
   return true;
 }
+
+/**
+ * Obsidian's own Toggle comment (Ctrl+/ unless the user changed it) wraps the word in %%; its hotkey runs before an
+ * editor keymap does. Inside a threat block, it toggles "// " comments instead; anywhere else it is left as it was,
+ * and whatever key the user gave it works. Put back when the plugin is switched off.
+ */
+function tmTakeToggleComment(plugin) {
+  const cmd = plugin.app.commands && plugin.app.commands.commands && plugin.app.commands.commands['editor:toggle-comments'];
+  if (!cmd) return false;
+  let on = true;
+  const key = typeof cmd.editorCheckCallback === 'function' ? 'editorCheckCallback' : typeof cmd.editorCallback === 'function' ? 'editorCallback' : null;
+  if (!key) return false;
+  const was = cmd[key];
+  const ours =
+    key === 'editorCheckCallback'
+      ? function (checking, editor, ctx) {
+          if (on && editor && tmCommentInEditor(checking, editor)) return true;
+          return was.call(this, checking, editor, ctx);
+        }
+      : function (editor, ctx) {
+          if (on && editor && tmCommentInEditor(false, editor)) return;
+          return was.call(this, editor, ctx);
+        };
+  cmd[key] = ours;
+  plugin.register(() => {
+    on = false; // if another plugin wrapped it since, ours stays in its chain but only passes through
+    if (cmd[key] === ours) cmd[key] = was;
+  });
+  return true;
+}

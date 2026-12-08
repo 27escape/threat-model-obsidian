@@ -169,7 +169,7 @@ test('editor: the plugin sets up what blocks need before it registers the block 
   let checked = false;
   const nothing = () => {};
   Object.assign(p, {
-    app: { workspace: { on: nothing } },
+    app: { workspace: { on: nothing, onLayoutReady: nothing } },
     manifest: { name: 'Threat Modelling' },
     loadData: async () => ({}),
     registerMarkdownCodeBlockProcessor(lang, fn) {

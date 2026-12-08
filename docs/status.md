@@ -326,9 +326,10 @@ Reviewed with Kevin on 25 November 2026, one by one. Held ideas want a conversat
   preview*, and the editor's panel has *Open*. The web app since 8 December 2026.
 - **Toggle comments with Ctrl+/ (Cmd+/ on a Mac)** (after 0.5.0): `// ` on the line, or every line selected, or taken
   away when they all have it (`comment.js`, shared). In the web app's text (its own undo step, and in Help's
-  shortcuts), in the `.threat` file view, and inside a threat block in a note (a CodeMirror keymap ahead of Obsidian's
-  own Ctrl+/, which still comments with `%%` outside threat blocks), with the command *Toggle comment in a threat
-  model* for another hotkey.
+  shortcuts), in the `.threat` file view, and inside a threat block in a note, where Obsidian's own *Toggle comment* (whatever its hotkey) does it, wrapped
+  while the plugin is on, and still comments with `%%` outside threat blocks (its hotkey runs before an editor keymap,
+  so a keymap alone wasn't enough: Kevin found `%%default_view%%`); also the command *Toggle comment in a threat
+  model*.
 - **Icon suggestions in the editor's Icon field** (after 0.3.1): both builds, the technology's icon first
   (`edit/icon-suggest.js`; Obsidian's suggestion list in `obsidian-ui.js`, a small list in `web/icon-suggest.js`).
 - **The web app's export options in the plugin** (after 0.3.1): the block's **Tools** menu (`block-menu.js`) holds Edit,
