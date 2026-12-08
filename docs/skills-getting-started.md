@@ -1,6 +1,6 @@
 # Getting started with the AI skills
 
-Two skills (instructions an AI such as Claude follows) come with Threat Modelling:
+Two skills (instructions an AI such as Claude follows) come with Threat Modelling. They are written to the open [Agent Skills](https://agentskills.io/) standard, so other AI coding agents can use them too (see [Other AI agents](#other-ai-agents)):
 
 | Skill | What it does | Ask it, for example |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ npx threat-modelling@latest --help
 
 `@latest` makes `npx` fetch a newer version rather than use one it has cached. In CI, name a version instead (`threat-modelling@0.5.1`), so a new release can't change your pipeline unseen.
 
-## 2. Add the skills to Claude
+## 2. Add the skills to Claude, or another AI
 
 ### Claude Code: straight from GitHub
 
@@ -93,18 +93,45 @@ Then in Claude, **Customize → Skills**, upload each zip and turn it on. Skills
 
 To update, make the zips again from a fresh pull and upload them over the old ones.
 
-## 3. Check Claude can run the toolkit
+### Other AI agents
 
-Where Claude runs commands matters:
+Most AI coding agents read the same `SKILL.md` folders: OpenAI's Codex, GitHub Copilot (including in VS Code), Google's Gemini CLI, Cursor, JetBrains' Junie, Goose and OpenCode among them. The toolkit works the same whichever AI runs it.
 
-- **Claude Code:** on your own machine, so step 1 covers it.
+**One command for all of them:** the [`skills`](https://github.com/vercel-labs/skills) command (from Vercel Labs, not part of Threat Modelling) copies the skills into each agent it finds on your machine:
+
+```sh
+npx skills add 27escape/threat-model-obsidian
+```
+
+**Or copy the two folders** (as in *Claude Code: by hand*, above) into the agent's skills folder:
+
+| Agent | In one repository | For you |
+| --- | --- | --- |
+| OpenAI Codex | `.agents/skills/` | `~/.codex/skills/` |
+| GitHub Copilot | `.github/skills/` (it also reads `.claude/skills/`) | `~/.copilot/skills/` |
+| Gemini CLI | `.gemini/skills/` | `~/.gemini/skills/` |
+| Cursor | `.cursor/skills/` | `~/.cursor/skills/` |
+
+Agents move these folders now and then: if a skill isn't picked up, check the agent's own documentation.
+
+**Chat products without skills** (ChatGPT, the Gemini app, Copilot in the browser): paste the skill's `SKILL.md` into a project's or custom assistant's instructions, and attach your photo, description or code. Their sandboxes usually can't reach npm, so the models are checked in the [web app](https://27escape.github.io/threat-model-obsidian/) instead, and they can't read a whole repository as a coding agent can: `threat-model` works well there, `codebase-model` less so.
+
+**Private or local models:** Codex, Goose and OpenCode can run against a model on your own hardware, so the code never leaves your network. `codebase-model` is long and reads a lot of code, so it needs a capable model; try `threat-model` on a small example first.
+
+The skills ask their questions with a question tool where there is one, otherwise as a numbered list, and show a set of models as a Claude artifact or, in a terminal, by opening the page in your browser.
+
+## 3. Check the AI can run the toolkit
+
+Where the AI runs commands matters:
+
+- **Claude Code, and other coding agents in a terminal or editor** (Codex, Gemini CLI, Copilot, Cursor): on your own machine, so step 1 covers it.
 - **Claude on the web, desktop or Cowork:** in its own sandbox, which needs *Code execution* turned on and network access to npm's registry (`registry.npmjs.org`). Your organisation's owner controls both in the admin settings.
 
-Ask Claude, before anything else:
+Ask it, before anything else:
 
 > Run `node -v` and `npx --yes threat-modelling@latest --version`, and tell me what you get.
 
-If it can't run the toolkit, the skills still work: Claude checks each model in the [web app](https://27escape.github.io/threat-model-obsidian/) instead. But the notes get no links to the web app and there is no page of the whole set, so it is better to fix it first.
+If it can't run the toolkit, the skills still work: the AI checks each model in the [web app](https://27escape.github.io/threat-model-obsidian/) instead. But the notes get no links to the web app and there is no page of the whole set, so it is better to fix it first.
 
 ## 4. The first run
 

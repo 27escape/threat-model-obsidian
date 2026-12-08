@@ -294,8 +294,8 @@ it, never with a diagram of your own:
   uploaded: browsers never send the `#` part to the website. For notes in a folder, `npx threat-modelling links
   <folder>` puts such a link in each note, and one for the whole set in the folder's README.
 - **One page for several models:** `npx threat-modelling view <folder> --out <file>` writes the web app itself with
-  the folder's models built in, opening on their front page. In Claude with an artifact tool, publish that file as an
-  artifact, private to the person; in a terminal, `--open` opens it in the browser. The `codebase-model` skill says
+  the folder's models built in, opening on their front page. With an artifact tool (in Claude), publish that file as an
+  artifact, private to the person; in a terminal (any coding agent), `--open` opens it in the browser. The `codebase-model` skill says
   more.
 - **Picture and files:** open `web/threat-modelling.html` from the repo in a headless browser with the same `#model=`
   part, wait for `.mermaid svg`, then use the app's own models menu (`.tw-menu-button`): *Download picture (PNG)* or

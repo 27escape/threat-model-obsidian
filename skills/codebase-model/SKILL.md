@@ -71,7 +71,8 @@ Stop there: the person edits the prompt and sends it, and step 1 starts from it.
 
 ### 1. Agree the scope
 
-Ask, each with your recommendation (with a question tool, up to four at a time, the recommended answer first):
+Ask, each with your recommendation, the recommended answer first: with a question tool if you have one (up to four
+at a time), otherwise as a short numbered list the person can answer by number:
 
 - What the models are for: understanding the code (architecture only), or a security review (threats too).
 - Which parts: the whole repository, or one service, package or application in it.
@@ -259,8 +260,9 @@ network. Then:
 
 - **In Claude, with an artifact tool:** publish that file as an artifact, private to the person. Share it further only
   when they ask, and never with a whole organisation for a client's or employer's code: it lists open weaknesses.
-- **In a terminal (Claude Code):** `npx threat-modelling view <folder> --open` opens it in the browser (`$BROWSER` if
-  set; on WSL, `wslview` or Windows' own) and prints its path.
+- **In a terminal (Claude Code, Codex, Gemini CLI, Copilot or similar):** `npx threat-modelling view <folder> --open`
+  opens it in the browser (`$BROWSER` if set; on WSL, `wslview` or Windows' own) and prints its path.
+- **In a chat with neither:** offer the page as a file to download and open, or the README's set link.
 - **On GitHub:** the README's set link (from `links`) is the same front page, with nothing to download.
 
 ## A set of models from one repository
