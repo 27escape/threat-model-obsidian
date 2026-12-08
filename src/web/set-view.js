@@ -13,6 +13,11 @@ function twDrawSet(app, set) {
   const head = page.createDiv({ cls: 'tw-set-head' });
   head.createEl('h1', { text: set });
   head.createEl('p', { cls: 'tw-help', text: `A set of ${tmCount(keys.length, 'model')}, kept in this browser. Choose a model to see its diagrams; the models menu has them all.` });
+  if (app.store.isBuiltin(set)) {
+    const note = head.createDiv({ cls: 'tw-banner' });
+    note.createSpan({ text: 'This set came with this page. You can change its models; opening the page again puts them back as they were, so save the set as your own to keep your changes.' });
+    note.createEl('button', { type: 'button', text: 'Save the set as your own' }).addEventListener('click', () => app.saveSetCopy());
+  }
 
   const go = (key, threatId) => {
     app.open('mine', key, true);

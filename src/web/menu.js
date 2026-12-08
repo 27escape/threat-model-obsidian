@@ -101,6 +101,7 @@ class TwMenu {
       };
       const app = this.app;
       if (cur.kind === 'set') {
+        if (app.store.isBuiltin(cur.name)) act('Save the set as your own\u2026', 'Keep a copy of this set, with your changes, in this browser', 'copy-plus', () => app.saveSetCopy());
         act('Rename the set\u2026', 'Rename this set', 'pencil', () => app.renameSet());
         act('Delete the set\u2026', 'Delete this set and its models from this browser', 'trash-2', () => app.removeSet());
         return this.lists(cur);

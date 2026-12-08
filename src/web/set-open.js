@@ -5,6 +5,28 @@
 
 const TW_SET_FILES_MAX = 200;
 
+/**
+ * The set built into this page (threat-modelling view puts it in <script type="application/json" id="tw-set">):
+ * { name, readme, models: [{ name, text, note }] }, or null. It is data, never run; anything malformed is ignored.
+ */
+function twBuiltinSet() {
+  try {
+    const el = document.getElementById('tw-set');
+    const raw = el && el.textContent.trim();
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    const str = (v, max) => typeof v === 'string' && v.length <= max;
+    if (!d || !str(d.name, TW_NAME_MAX) || !Array.isArray(d.models) || !d.models.length || d.models.length > TW_SET_FILES_MAX) return null;
+    const models = d.models
+      .filter((m) => m && str(m.name, TW_NAME_MAX) && str(m.text, 1000000) && (m.note == null || str(m.note, 1000000)))
+      .map((m) => ({ name: m.name.replace(/[\\/:*?"<>|#^[\]]/g, '-'), text: m.text, note: m.note || null }));
+    const name = d.name.replace(/[\\/:*?"<>|#^[\]]/g, '-').trim();
+    return models.length && name ? { name, readme: str(d.readme, 1000000) ? d.readme : null, models } : null;
+  } catch {
+    return null;
+  }
+}
+
 Object.assign(TwApp.prototype, {
   /** Files chosen together (fromFolder: a folder's files, each with its webkitRelativePath). */
   async openFiles(files, fromFolder) {
@@ -41,6 +63,34 @@ Object.assign(TwApp.prototype, {
     this.changed = false;
     this.open('set', set, true);
     this.say(`Opened ${tmCount(models.length, 'model')} as “${set}”`);
+  },
+
+  /**
+   * Keep the set this page was built with, replacing the copy kept last time it opened (a set of the same name opened
+   * by the user is left alone: this one is called "… (this page)"), and show its front page. Kept in memory if the
+   * browser won't store it.
+   */
+  openBuiltin(set) {
+    let name = set.name;
+    if (this.store.hasSet(name) && !this.store.isBuiltin(name)) name = `${name} (this page)`.slice(0, TW_NAME_MAX);
+    this.store.saveSet(name, set.models, set.readme, { builtin: true });
+    this.open('set', name, true);
+  },
+
+  /** Save a set that came with the page as one of the user's own, under a new name, and open it. */
+  async saveSetCopy() {
+    const from = this.cur.kind === 'set' ? this.cur.name : twSetOf(this.cur.name);
+    this.flush();
+    const to = await twAskName('Save the set as your own', {
+      value: from.replace(/ \(this page\)$/, ''),
+      help: 'A copy of the whole set, kept in this browser under this name: your changes stay when the page is opened again.',
+      check: (n) => this.store.problem(n, n) || (this.store.hasSet(n) ? 'There is already a set with that name.' : ''),
+    });
+    if (!to) return;
+    const models = this.store.inSet(from).map((k) => ({ name: twShortName(k), text: this.store.get(k), note: this.store.note(k) }));
+    if (!this.store.saveSet(to, models, this.store.readme(from))) return this.say(this.store.error, true);
+    this.open('set', to, true);
+    this.say(`Saved as “${to}”`);
   },
 
   async renameSet() {

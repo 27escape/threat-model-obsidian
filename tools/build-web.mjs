@@ -72,6 +72,7 @@ ${css.replace(/<\/(style)/gi, '<\\/$1')}
 </head>
 <body>
 <div id="app"><noscript>This page needs JavaScript to draw the diagrams.</noscript></div>
+<script type="application/json" id="tw-set"></script>
 ${script(pele)}
 ${script(data)}
 ${script(app)}

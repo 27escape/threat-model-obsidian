@@ -37,6 +37,8 @@ class TwApp {
     window.addEventListener('hashchange', () => this.fromAddress());
     const example = twExampleFromAddress(); // a link to one of the examples, such as the step-by-step guide's
     if (example) return this.open('example', example, true);
+    const builtin = twBuiltinSet(); // a page made by threat-modelling view: its set, on its front page
+    if (builtin) return this.openBuiltin(builtin);
     const last = this.store.last();
     const ok = last && (last.kind === 'mine' ? this.store.get(last.name) !== null : last.kind === 'set' ? this.store.hasSet(last.name) : TW_EXAMPLES.some((e) => e.name === last.name));
     if (ok) this.open(last.kind, last.name, true);
@@ -146,8 +148,12 @@ class TwApp {
     this.noteBtn.toggleClass('tw-hidden', !(this.cur.kind === 'mine' && this.store.note(this.cur.name)));
     this.menu.update();
     this.banner.empty();
-    this.banner.toggleClass('tw-hidden', mine);
-    if (!mine) {
+    const builtin = set && this.store.isBuiltin(set);
+    this.banner.toggleClass('tw-hidden', mine && !builtin);
+    if (builtin) {
+      this.banner.createSpan({ text: 'This set came with this page: opening the page again puts it back as it was. Save the set as your own to keep your changes.' });
+      this.banner.createEl('button', { type: 'button', text: 'Save the set as your own' }).addEventListener('click', () => this.saveSetCopy());
+    } else if (!mine) {
       const what = this.cur.kind === 'shared' ? 'This model was opened from a link' : 'This is an example';
       this.banner.createSpan({ text: this.changed ? `You have changed ${this.cur.kind === 'shared' ? 'this model' : 'this example'}. Save a copy to keep your changes.` : `${what}. Change it as you like, then save a copy to keep it.` });
       const b = this.banner.createEl('button', { type: 'button', cls: this.changed ? 'mod-cta' : '', text: 'Save a copy' });

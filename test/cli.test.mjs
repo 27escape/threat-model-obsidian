@@ -68,3 +68,30 @@ test('links adds the line and the link, is safe to run again, and check then wan
   assert.equal(stale.code, 1);
   assert.match(stale.out, /A: its web app link is stale/);
 });
+
+test('view writes the web app with the set built in: its notes, README and name, and nothing that can end the slot', () => {
+  const dir = folder({
+    '1 A.md': note('1 A', base) + '\nNote text </script><script>alert(1)</script> \u2028 end\n',
+    'B.threat': base,
+    'README.md': '# Index\n\nSee [1 A](1%20A.md). </script><img src=x onerror=alert(1)>\n',
+  });
+  const out = path.join(dir, 'page', 'view.html');
+  const r = run('view', dir, '--out', out, '--name', 'My <set>');
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.out.trim(), out);
+  const html = fs.readFileSync(out, 'utf8');
+  const m = /<script type="application\/json" id="tw-set">([\s\S]*?)<\/script>/.exec(html);
+  assert.ok(m, 'the set is in its slot');
+  assert.doesNotMatch(m[1], /</, 'no "<" inside the slot, so nothing can end it early');
+  const set = JSON.parse(m[1]);
+  assert.equal(set.name, 'My <set>');
+  assert.match(set.readme, /<\/script><img/);
+  assert.deepEqual(set.models.map((x) => [x.name, x.text, x.note === null]), [['1 A', `title = "1 A"\n${base}\n`, false], ['B', base, true]]);
+  assert.match(set.models[0].note, /\u2028 end/);
+  assert.match(html, /<title>My &lt;set&gt; – Threat Modelling<\/title>/);
+  assert.equal(html.split('id="tw-set">{').length, 2, 'one set, in one slot');
+  // by default, the system's temporary folder, named after the folder
+  const def = run('view', dir).out.trim();
+  assert.equal(path.dirname(def), path.join(os.tmpdir(), 'threat-modelling'));
+  assert.ok(fs.existsSync(def));
+});

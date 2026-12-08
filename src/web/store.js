@@ -131,13 +131,22 @@ class TwStore {
     return (s && s.readme) || null;
   }
 
-  /** Keep a set, in place of one of that name: models [{ name, text, note }], and its README (or null). */
-  saveSet(set, models, readme) {
+  /**
+   * Keep a set, in place of one of that name: models [{ name, text, note }], and its README (or null). extra: more
+   * about the set, such as { builtin: true } for one that came with the page (set-open.js).
+   */
+  saveSet(set, models, readme, extra = {}) {
     for (const n of this.inSet(set)) delete this.data.models[n];
     const now = new Date().toISOString();
     for (const m of models) this.data.models[`${set}/${m.name}`] = { text: m.text, note: m.note || null, updated: now, versions: [] };
-    this.data.sets[set] = { readme: readme || null, updated: now };
+    this.data.sets[set] = { readme: readme || null, updated: now, ...extra };
     return this.write();
+  }
+
+  /** Whether a set came with the page (and is replaced each time the page opens), not opened by the user. */
+  isBuiltin(set) {
+    const s = this.data.sets[set];
+    return !!(s && s.builtin);
   }
 
   removeSet(set) {

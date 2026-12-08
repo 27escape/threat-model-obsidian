@@ -38,6 +38,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: Build the toolkit, at the tag's version
         run: |
+          npm ci --omit=optional # Pele and Lucide, for view's page (the web app), at the versions in package-lock.json
           node tools/build-cli.mjs
           v=$(node -p "require('./dist/cli/package.json').version")
           [ "$v" = "$TAG" ] || { echo "The toolkit says $v, the tag $TAG"; exit 1; }

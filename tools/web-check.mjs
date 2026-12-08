@@ -1,7 +1,7 @@
 // Tries the built web app in a real browser, in parts (tools/web-check/, run in this order, each starting where the
 // last left the page): the models menu and every example in every view; point and click; building without typing
 // and getting a model out; every overlay, zoom, hiding the text and a model of your own; links to examples and a
-// narrow screen; sets of models opened together. Fails on any error in the page.
+// narrow screen; sets of models opened together; a page made by the toolkit's view command. Fails on any error in the page.
 //   npm ci && node tools/build-web.mjs && node tools/web-check.mjs [--shots DIR]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,12 +51,12 @@ const openMenu = async () => {
 
 const state = {}; // what one part leaves for the next: the examples' names, how many diagrams were drawn
 const c = { p, ctx, page, shots, pause, fail, source, pick, dialogOpen, menuOpen, openMenu, fs, path, pathToFileURL, state };
-for (const part of ['menu-and-examples', 'point-and-click', 'build-and-export', 'overlays-and-models', 'links-and-narrow', 'sets']) {
+for (const part of ['menu-and-examples', 'point-and-click', 'build-and-export', 'overlays-and-models', 'links-and-narrow', 'sets', 'view']) {
   await (await import(`./web-check/${part}.mjs`)).default(c);
 }
 const { examples, drawn } = state;
 
 await browser.close();
 for (const x of problems) console.log(`problem: ${x}`);
-console.log(problems.length ? `${problems.length} problem(s)` : `web app checked: the models menu, ${examples.length} examples, ${drawn} diagrams, every threat's form, a threat added, changed and deleted, a box's form, icon suggestions, an arrow, zones on the Structure view, a control and a zone added and deleted, a threat rated by CVSS, an element, flow and scenario added, a flow to a new element, undo and redo, show in text, problems, pictures, the register, a link, the report, every overlay closing three ways, help, zoom, hiding the text, saving closing the panel on a narrow screen, a link to an example, a model saved, reloaded, renamed, downloaded and deleted, and a set opened from a folder (its front page, links, chips, Set and Note), reopened, made from two files, renamed and deleted`);
+console.log(problems.length ? `${problems.length} problem(s)` : `web app checked: the models menu, ${examples.length} examples, ${drawn} diagrams, every threat's form, a threat added, changed and deleted, a box's form, icon suggestions, an arrow, zones on the Structure view, a control and a zone added and deleted, a threat rated by CVSS, an element, flow and scenario added, a flow to a new element, undo and redo, show in text, problems, pictures, the register, a link, the report, every overlay closing three ways, help, zoom, hiding the text, saving closing the panel on a narrow screen, a link to an example, a model saved, reloaded, renamed, downloaded and deleted, and a set opened from a folder (its front page, links, chips, Set and Note), reopened, made from two files, renamed and deleted, and a page made by view (its set's front page, put back when opened again, saved as your own)`);
 process.exit(problems.length ? 1 : 0);

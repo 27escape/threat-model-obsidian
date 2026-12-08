@@ -116,6 +116,21 @@ The same models and diagrams in a web page, for trying the language without Obsi
 - **Nothing leaves your browser.** The page is one self-contained file that makes no connections (its security policy forbids them) and works offline once loaded.
 - **Your models are kept in this browser only**, on this device. They don't follow you to another browser or computer, clearing the site's data deletes them, and a private window forgets them when it closes. *Download* is your backup. Use the page from its web address: opened as a file from your computer, some browsers won't let it save.
 
+## The toolkit
+
+For models kept in a repository rather than a vault (a code base's `docs/threat-model/`, say), the command-line
+toolkit uses the plugin's own engine, with Node 22 or later and nothing to install first:
+
+```sh
+npx threat-modelling check docs/threat-model         # each model builds cleanly, links resolve, no threat twice
+npx threat-modelling links docs/threat-model         # each note gets a link that opens its model in the web app
+npx threat-modelling view docs/threat-model --open   # the web app with the set built in, opened on its front page
+```
+
+*view* writes one page: the web app itself with the folder's models and README built in, opening on the set's front
+page with every diagram drawn as on the website. It goes in the system's temporary folder (or where `--out` says),
+and `--open` opens it in your browser (`$BROWSER` if set). *check* exits with 1 when there are problems, so it can run
+in CI. See [the toolkit's README](https://github.com/27escape/threat-model-obsidian/blob/main/src/cli/README.md).
 ## Drafting a model with an AI
 
 [`skills/threat-model/`](https://github.com/27escape/threat-model-obsidian/blob/main/skills/threat-model/SKILL.md) is a skill (instructions for an AI such as Claude) for drafting a model from a photo of a whiteboard or diagram, or from you describing the system. It asks about what it can't read, plays the system back to you before writing, suggests threats with STRIDE per element, and marks the model as a draft with every suggested threat labelled for you to review. To use it with Claude, add it as a skill in Claude's settings, or copy the folder into a project's `.claude/skills/` for Claude Code. Other AI tools can be given `SKILL.md` as instructions.
