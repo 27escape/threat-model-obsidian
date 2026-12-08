@@ -2,13 +2,18 @@
 
 # Threat Modelling
 
-**[Open the web editor →](https://27escape.github.io/threat-model-obsidian/)** Try it in your browser first: the same language, diagrams and report, with examples to start from, and you can build a model by pointing and clicking. Nothing to install, and nothing leaves your browser. See [The web app](#The%20web%20app).
+A small language for threat models, with four ways to use it. Each draws the same diagrams from the same text, so a model reads the same wherever you open it:
 
-An Obsidian plugin for writing threat models in your notes. You describe a system in a `threat` code block: its people, systems, containers and data stores, the trust zones they run in, the data that flows between them, and the threats to each part. The plugin draws the model three ways, lets you change it by clicking its diagram, writes a report of it as a note when you ask, and checks it as you write.
+| | What it is | For |
+| --- | --- | --- |
+| **[Web app](https://27escape.github.io/threat-model-obsidian/)** | The editor in your browser: examples to start from, a model built by pointing and clicking. Nothing to install, and nothing leaves your browser | Trying it first, and anyone without Obsidian |
+| **Obsidian plugin** | Models in your notes, drawn as you write, changed by clicking the diagram, with a report as a note | Keeping models with your notes |
+| **[Toolkit](https://github.com/27escape/threat-model-obsidian/blob/main/src/cli/README.md)** (`npx threat-modelling`) | Checks a folder of models, keeps their links to the web app current, and shows them as one page | Models kept with code, and CI |
+| **[AI skills](https://github.com/27escape/threat-model-obsidian/blob/main/skills/)** | Draft a model from a sketch or a description, or a set of linked models from a code base | A first draft to review |
 
-**New to threat modelling, or to this plugin?** [The step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md) builds one model in five steps, from a sketch of who talks to what to a finished threat model with its report, and shows what each of the three views is for.
+**New to threat modelling, or to this tool?** [The step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md) builds one model in five steps, from a sketch of who talks to what to a finished threat model with its report, and shows what each of the three views is for.
 
-It works on desktop and mobile, and it is completely local: diagrams are drawn by Obsidian's own Mermaid renderer, [Pele](https://pele.run/), so it needs Obsidian 1.15 or later.
+In the plugin, you describe a system in a `threat` code block: its people, systems, containers and data stores, the trust zones they run in, the data that flows between them, and the threats to each part. The plugin draws the model three ways, lets you change it by clicking its diagram, writes a report of it as a note when you ask, and checks it as you write. It works on desktop and mobile, and it is completely local: diagrams are drawn by Obsidian's own Mermaid renderer, [Pele](https://pele.run/), so it needs Obsidian 1.15 or later. The web app is [described below](#The%20web%20app).
 
 > [!NOTE]
 > **0.5.1:** boxes that link to another model click through to it in Obsidian too; Ctrl+/ comments lines out in a model's text, in a note, a `.threat` file and the web app. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.5.1.md).
