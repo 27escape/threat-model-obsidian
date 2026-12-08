@@ -134,7 +134,7 @@ const TW_ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', '#39': 
 
 /** Text with its inline Markdown, added to el. */
 function twInline(el, text, opts = {}) {
-  const re = /(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(`([^`]+)`)|(\[\[#\^([A-Za-z0-9-]+)\\?\|([^\]]+)\]\])|(\[([^\]]+)\]\(([^)\s]+)\))|(<span class="(tm-[A-Za-z0-9 _-]+)">(.*?)<\/span>)|(&(nbsp|amp|lt|gt|quot|#39|#91);)/g;
+  const re = /(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(`([^`]+)`)|(\[\[#\^([A-Za-z0-9-]+)\\?\|([^\]]+)\]\])|(\[([^\]]+)\]\(([^)\s]+)\))|(<span class="(tm-[A-Za-z0-9 _-]+)">(.*?)<\/span>)|(&(nbsp|amp|lt|gt|quot|#39|#91);)|(\[\[([^\]#|\\]+)(?:#[^\]|\\]*)?(?:\\?\|([^\]]+))?\]\])/g;
   let at = 0;
   let m;
   while ((m = re.exec(text))) {
@@ -152,6 +152,14 @@ function twInline(el, text, opts = {}) {
       else twInline(el.createSpan(), m[11], opts); // links to the repository's own files: just their text here
     } else if (m[13]) twInline(el.createSpan({ cls: m[14] }), m[15], opts);
     else if (m[16]) el.appendText(TW_ENTITIES[m[17]]);
+    else if (m[18]) {
+      // an Obsidian link, [[1 Context]] or [[1 Context|the context]] (\| in a table): with opts.notes a link to that
+      // note, as a Markdown one is; otherwise its text
+      const name = m[19].trim();
+      const label = (m[20] || name).trim();
+      if (opts.notes && !/[/:]/.test(name)) el.createEl('a', { cls: 'tw-md-note', href: '#', text: label, attr: { 'data-note': name.replace(/\.(md|threat)$/i, '') } });
+      else el.appendText(label);
+    }
     at = re.lastIndex;
   }
   if (at < text.length) el.appendText(text.slice(at));

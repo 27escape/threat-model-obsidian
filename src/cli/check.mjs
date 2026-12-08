@@ -31,16 +31,16 @@ export async function check(notes, { needLinks = true, folder } = {}) {
     }
     if (note.file.toLowerCase().endsWith('.md')) {
       const current = await linkIsCurrent(note);
-      if (current === false) say(note.name, 'its web app link is stale: run  threat-modelling links <folder>');
-      else if (current === null && needLinks) say(note.name, 'it has no web app link: run  threat-modelling links <folder>');
+      if (current === false) say(note.name, 'its web app link is stale: run threat-modelling links <folder>');
+      else if (current === null && needLinks) say(note.name, 'it has no web app link: run threat-modelling links <folder>');
     }
   }
   // the README's link to the whole set, when the folder has a README
   const readme = folder && readmeOf(folder);
   if (readme && engine.tmFirstBlock(readme.text) === null) {
     const current = await setLinkIsCurrent(readme, setOf(folder, notes, readme));
-    if (current === false) say('README', 'its link to the whole set is stale: run  threat-modelling links <folder>');
-    else if (current === null && needLinks) say('README', 'it has no link to the whole set: run  threat-modelling links <folder>');
+    if (current === false) say('README', 'its link to the whole set is stale: run threat-modelling links <folder>');
+    else if (current === null && needLinks) say('README', 'it has no link to the whole set: run threat-modelling links <folder>');
   }
   return problems;
 }

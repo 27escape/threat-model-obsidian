@@ -70,3 +70,19 @@ test('notes: with opts.notes, a link to a note beside this one becomes a data-no
   assert.deepEqual(el.all('a').map((a) => a.attrs.href), ['#', '#', 'https://e.com/z.md']);
   assert.equal(inline('[one](1%20Context.md)').all('a').length, 0, 'without opts.notes it stays text, as before');
 });
+
+test('notes: Obsidian links, [[1 Context]], [[2 Plugin|the plugin]] and [[3 X\\|x]] in a table, lead to their notes too', () => {
+  const el = new FakeEl('p');
+  twInline(el, 'See [[1 Context]], [[2 Plugin|the plugin]], [[3 Writing\\|writing]], [[4 Release#Threats]], [[docs/x]] and [[#^t01|T01]].', { notes: true });
+  const notes = el.all('a').filter((a) => a.attrs['data-note']).map((a) => [a.textContent, a.attrs['data-note']]);
+  assert.deepEqual(notes, [
+    ['1 Context', '1 Context'],
+    ['the plugin', '2 Plugin'],
+    ['writing', '3 Writing'],
+    ['4 Release', '4 Release'],
+  ]);
+  assert.match(el.textContent, /docs\/x and T01\.$/, 'a path is left as text; a block reference stays a reference');
+  const plain = inline('[[1 Context|the context]]');
+  assert.equal(plain.all('a').length, 0, 'without opts.notes: its text');
+  assert.equal(plain.textContent, 'the context');
+});
