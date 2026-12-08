@@ -23,7 +23,9 @@ wanted before the Obsidian community listing. Ticked: done. Unticked: still to d
 
 ### After
 
-- [ ] The website has the web app's Ctrl+/; `npm view threat-modelling version` says 0.5.1.
+- [ ] The website has the web app's Ctrl+/.
+- [x] `npm view threat-modelling version` says 0.5.1: approved by hand on npmjs.com, as `npm stage` wasn't available
+  in the terminal (npm older than 11.15; `npm install -g npm@latest` in WSL lets `release.sh` approve next time).
 - [ ] Decide: submit to the Obsidian community listing.
 
 ## Release 0.5.0: checklist
