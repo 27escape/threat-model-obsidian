@@ -13,18 +13,28 @@ You don't need Obsidian. The models are Markdown notes in the repository, read o
 
 ## 1. Check Node.js and npm
 
-The skills check, link and show models with the toolkit, `npx threat-modelling`, which needs **Node.js 22 or later**. Nothing else to install: `npx` fetches the toolkit when it runs.
+The skills check, link and show models with the toolkit, `npx threat-modelling`, which needs **Node.js 22 or later**. Nothing else to install: `npx` fetches the toolkit when it runs, and comes with npm, which comes with Node.
 
-In a terminal (on Windows, in WSL or PowerShell):
+Open a terminal (macOS: *Terminal*; Linux: your usual terminal; Windows: PowerShell, or a WSL terminal if you work in WSL) and run:
 
 ```sh
 node -v        # v22.0.0 or later
-npm -v         # comes with Node
+npm -v
 npx --version
 ```
 
-- **No Node, or older than 22:** install the current LTS from [nodejs.org](https://nodejs.org/), or with a version manager (`nvm install --lts`, then `nvm use --lts`).
-- **npm up to date:** `npm install -g npm@latest`.
+The same commands work on all three. If `node` isn't found, or is older than v22, install the current LTS (long-term support) version:
+
+| | Simplest | With a version manager (switch versions without admin rights) |
+| --- | --- | --- |
+| **macOS** | The installer from [nodejs.org](https://nodejs.org/), or [Homebrew](https://brew.sh/): `brew install node` | [nvm](https://github.com/nvm-sh/nvm): `nvm install --lts` |
+| **Linux** | [nodejs.org](https://nodejs.org/en/download) lists the package for your distribution. The `nodejs` in Debian's or Ubuntu's own repositories is often too old: check `node -v` after installing | [nvm](https://github.com/nvm-sh/nvm): `nvm install --lts` |
+| **Windows** | The installer from [nodejs.org](https://nodejs.org/), or `winget install OpenJS.NodeJS.LTS` | [nvm-windows](https://github.com/coreybutler/nvm-windows): `nvm install lts`, then `nvm use lts` |
+| **WSL** | As Linux: WSL has its own Node, separate from Windows' | [nvm](https://github.com/nvm-sh/nvm): `nvm install --lts` |
+
+Open a new terminal afterwards, so it finds the new `node`, and run the three commands again.
+
+**npm up to date:** `npm install -g npm@latest`. With Node from a version manager, or on Windows, that is all; with Node installed system-wide on macOS or Linux it may need `sudo` in front.
 
 Then try the toolkit, and check you have the latest:
 
@@ -51,7 +61,7 @@ Or from your shell: `claude plugin marketplace add 27escape/threat-model-obsidia
 
 - Both skills arrive together, named `threat-modelling:codebase-model` and `threat-modelling:threat-model`. Claude uses them when a request fits; you can also type `/threat-modelling:codebase-model`.
 - **Updates:** `/plugin marketplace update threat-modelling` fetches the latest from GitHub, or turn on auto-update for the marketplace under **Marketplaces** in `/plugin`.
-- Without a GitHub SSH key, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` first, so the clone uses HTTPS.
+- Without a GitHub SSH key, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` before starting Claude Code, so the clone uses HTTPS: `export CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` on macOS and Linux, `$env:CLAUDE_CODE_PLUGIN_PREFER_HTTPS = "1"` in PowerShell.
 - To share it with everyone working in one repository: `claude plugin marketplace add 27escape/threat-model-obsidian --scope project` there, and commit the `.claude/settings.json` it writes.
 
 ### Claude Code: by hand
@@ -63,6 +73,8 @@ git clone --depth 1 https://github.com/27escape/threat-model-obsidian.git
 cp -r threat-model-obsidian/skills/codebase-model threat-model-obsidian/skills/threat-model ~/.claude/skills/
 ```
 
+In PowerShell, the last line is `Copy-Item -Recurse threat-model-obsidian\skills\codebase-model, threat-model-obsidian\skills\threat-model $HOME\.claude\skills\`.
+
 To update, pull the clone and copy them again.
 
 ### Claude on the web, desktop or Cowork: upload them
@@ -70,7 +82,7 @@ To update, pull the clone and copy them again.
 claude.ai takes a skill as a zip with the skill's folder at its top level (`codebase-model/SKILL.md`, not a bare `SKILL.md`). From a clone, as above:
 
 ```sh
-cd threat-model-obsidian/skills
+cd threat-model-obsidian/skills   # macOS and Linux
 zip -r ../../codebase-model.zip codebase-model
 zip -r ../../threat-model.zip threat-model
 ```
