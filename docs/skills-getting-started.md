@@ -1,0 +1,124 @@
+# Getting started with the AI skills
+
+Two skills (instructions an AI such as Claude follows) come with Threat Modelling:
+
+| Skill | What it does | Ask it, for example |
+| --- | --- | --- |
+| [`codebase-model`](../skills/codebase-model/SKILL.md) | Reads a repository and drafts a small set of linked models of it: the context it sits in, each part that is deployed, and how it is built and released. Threats too, if you ask for a security review. | "Analyse this codebase", "threat-model this repository" |
+| [`threat-model`](../skills/threat-model/SKILL.md) | Drafts one model from a photo of a whiteboard or diagram, or from you describing the system. | "Turn this whiteboard photo into a threat model" |
+
+Install both: `codebase-model` uses `threat-model` for the language. What they write is always a **draft for a person to check**, with the questions only the owner can answer at the top of each note.
+
+You don't need Obsidian. The models are Markdown notes in the repository, read on GitHub or in the [web app](https://27escape.github.io/threat-model-obsidian/); the toolkit (below) checks them and shows a set of them as one page.
+
+## 1. Check Node.js and npm
+
+The skills check, link and show models with the toolkit, `npx threat-modelling`, which needs **Node.js 22 or later**. Nothing else to install: `npx` fetches the toolkit when it runs.
+
+In a terminal (on Windows, in WSL or PowerShell):
+
+```sh
+node -v        # v22.0.0 or later
+npm -v         # comes with Node
+npx --version
+```
+
+- **No Node, or older than 22:** install the current LTS from [nodejs.org](https://nodejs.org/), or with a version manager (`nvm install --lts`, then `nvm use --lts`).
+- **npm up to date:** `npm install -g npm@latest`.
+
+Then try the toolkit, and check you have the latest:
+
+```sh
+npx --yes threat-modelling@latest --version   # the version it ran
+npm view threat-modelling version              # the latest on npm: the two should match
+npx threat-modelling@latest --help
+```
+
+`@latest` makes `npx` fetch a newer version rather than use one it has cached. In CI, name a version instead (`threat-modelling@0.5.1`), so a new release can't change your pipeline unseen.
+
+## 2. Add the skills to Claude
+
+### Claude Code: straight from GitHub
+
+The repository is a Claude Code plugin marketplace. In a Claude Code session:
+
+```text
+/plugin marketplace add 27escape/threat-model-obsidian
+/plugin install threat-modelling@threat-modelling
+```
+
+Or from your shell: `claude plugin marketplace add 27escape/threat-model-obsidian`, then `claude plugin install threat-modelling@threat-modelling`.
+
+- Both skills arrive together, named `threat-modelling:codebase-model` and `threat-modelling:threat-model`. Claude uses them when a request fits; you can also type `/threat-modelling:codebase-model`.
+- **Updates:** `/plugin marketplace update threat-modelling` fetches the latest from GitHub, or turn on auto-update for the marketplace under **Marketplaces** in `/plugin`.
+- Without a GitHub SSH key, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` first, so the clone uses HTTPS.
+- To share it with everyone working in one repository: `claude plugin marketplace add 27escape/threat-model-obsidian --scope project` there, and commit the `.claude/settings.json` it writes.
+
+### Claude Code: by hand
+
+Copy the two folders into your skills folder, for you (`~/.claude/skills/`) or for one repository (`.claude/skills/` in it):
+
+```sh
+git clone --depth 1 https://github.com/27escape/threat-model-obsidian.git
+cp -r threat-model-obsidian/skills/codebase-model threat-model-obsidian/skills/threat-model ~/.claude/skills/
+```
+
+To update, pull the clone and copy them again.
+
+### Claude on the web, desktop or Cowork: upload them
+
+claude.ai takes a skill as a zip with the skill's folder at its top level (`codebase-model/SKILL.md`, not a bare `SKILL.md`). From a clone, as above:
+
+```sh
+cd threat-model-obsidian/skills
+zip -r ../../codebase-model.zip codebase-model
+zip -r ../../threat-model.zip threat-model
+```
+
+In PowerShell: `Compress-Archive -Path skills\codebase-model -DestinationPath codebase-model.zip` (and the same for `threat-model`).
+
+Then in Claude, **Customize → Skills**, upload each zip and turn it on. Skills you upload are yours alone: on a Team or Enterprise plan you can share them with colleagues if an owner has turned sharing on, or an owner can provision them for everyone. Skills on your Claude account also load in Claude Code when you sign in with the same account.
+
+To update, make the zips again from a fresh pull and upload them over the old ones.
+
+## 3. Check Claude can run the toolkit
+
+Where Claude runs commands matters:
+
+- **Claude Code:** on your own machine, so step 1 covers it.
+- **Claude on the web, desktop or Cowork:** in its own sandbox, which needs *Code execution* turned on and network access to npm's registry (`registry.npmjs.org`). Your organisation's owner controls both in the admin settings.
+
+Ask Claude, before anything else:
+
+> Run `node -v` and `npx --yes threat-modelling@latest --version`, and tell me what you get.
+
+If it can't run the toolkit, the skills still work: Claude checks each model in the [web app](https://27escape.github.io/threat-model-obsidian/) instead. But the notes get no links to the web app and there is no page of the whole set, so it is better to fix it first.
+
+## 4. The first run
+
+1. **Open the repository** in Claude Code, or attach its folder to a Claude project.
+2. **Start with little detail:** "analyse this codebase". The skill does a quick read-only scan and hands back a prompt to start the real work: what it is, a proposed set of models, the questions it can already see, where the results could go. Edit the prompt and send it.
+3. **Answer its questions.** It asks before reading much code: architecture only or threats too; which parts; **where to store the results** (beside the code in `docs/threat-model/`, a private folder, or only in the chat); whether to commit them. On a later run it offers to reuse your earlier answers.
+4. **Mind whose code it is.** A client's or employer's code is modelled somewhere private, never in a public repository, and the models should carry no secrets, keys, internal host names or personal data. Check that they don't.
+5. **Let it play the plan back** before it writes, and correct it there: that is the cheapest moment.
+
+It finishes with a folder of notes and a README, runs `links` and `check` on them, and offers you a page of the whole set to look through.
+
+## 5. Read the result
+
+- `npx threat-modelling view docs/threat-model --open`: every model as one page in your browser, opening on a front page with the README, a risk grid across the set, and the threats that matter most. Nothing leaves your machine.
+- On GitHub: the README's *Open the whole set in the web app* link, and each note's *Open this model in the web app*.
+- `npx threat-modelling check docs/threat-model`: errors, warnings, links that lead nowhere, a threat in two models, stale links. It exits with 1 when there are problems, so it can run in CI.
+- After changing a model: `npx threat-modelling links docs/threat-model`, in the same commit.
+
+## 6. Tell us how it went
+
+The skills improve from real runs. While it runs, note:
+
+- questions you couldn't answer or didn't understand, and any jargon;
+- what it got wrong about the code, and what it missed;
+- how long it took;
+- whether you could open and read the result without Obsidian;
+- which threats were useful, and which were noise.
+
+Send these, with the folder of models if you can share it, to the maintainer, or open an [issue](https://github.com/27escape/threat-model-obsidian/issues).

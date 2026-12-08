@@ -16,7 +16,7 @@ test('skill: SKILL.md has a name and a description', () => {
   const front = /^---\n([\s\S]*?)\n---\n/.exec(text);
   assert.ok(front, 'SKILL.md starts with front matter');
   assert.match(front[1], /^name: threat-model$/m);
-  assert.match(front[1], /^description: .{40,1024}$/m);
+  assert.match(front[1], /^description: .{40,200}$/m); // claude.ai refuses an uploaded skill whose description is longer
 });
 
 test('skill: every whole model (```threat) in the skill has no errors or warnings, and no old .flow words', () => {
@@ -30,4 +30,19 @@ test('skill: every whole model (```threat) in the skill has no errors or warning
     }
   }
   assert.ok(count >= 2, 'the skill has at least two whole examples');
+});
+
+test('skills: the repository is a Claude Code marketplace with one plugin, the skills folder, tracking commits', () => {
+  const read = (p) => JSON.parse(fs.readFileSync(new URL(`../.claude-plugin/${p}`, import.meta.url), 'utf8'));
+  const market = read('marketplace.json');
+  const plugin = read('plugin.json');
+  assert.equal(market.plugins.length, 1);
+  const [entry] = market.plugins;
+  assert.equal(entry.source, './', 'the plugin is the repository itself');
+  assert.equal(entry.name, plugin.name, 'install fails when the entry and plugin.json names differ');
+  assert.equal(market.name, 'threat-modelling'); // in docs/skills-getting-started.md: threat-modelling@threat-modelling
+  // no version: users follow the default branch's commits; a fixed version would hold them on the first copy
+  assert.equal(plugin.version, undefined);
+  assert.equal(entry.version, undefined);
+  for (const name of ['codebase-model', 'threat-model']) assert.ok(fs.existsSync(new URL(`../skills/${name}/SKILL.md`, import.meta.url)));
 });

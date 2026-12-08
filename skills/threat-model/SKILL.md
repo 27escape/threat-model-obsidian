@@ -1,6 +1,6 @@
 ---
 name: threat-model
-description: Draft a C4 architecture or threat model in the Threat Modelling language (an Obsidian plugin, a web app and a command-line toolkit) from a diagram photo or system description. Use for system architecture, C4, data-flow or STRIDE threat models.
+description: Draft a C4 architecture or STRIDE threat model in the Threat Modelling language from a diagram photo or a description of a system. Use for architecture, data-flow or threat models.
 ---
 
 # Writing threat models in the Threat Modelling language

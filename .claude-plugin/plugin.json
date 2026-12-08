@@ -1,0 +1,12 @@
+{
+  "name": "threat-modelling",
+  "description": "The threat-model and codebase-model skills: draft models in the Threat Modelling language, and check, link and show them with npx threat-modelling",
+  "author": {
+    "name": "Kevin Mulholland",
+    "url": "https://github.com/27escape"
+  },
+  "homepage": "https://27escape.github.io/threat-model-obsidian/",
+  "repository": "https://github.com/27escape/threat-model-obsidian",
+  "license": "MIT",
+  "keywords": ["threat-modelling", "threat-model", "stride", "c4", "architecture", "security"]
+}

@@ -10,7 +10,7 @@ test('codebase-model skill: a name and a description', () => {
   const front = /^---\n([\s\S]*?)\n---\n/.exec(text);
   assert.ok(front, 'SKILL.md starts with front matter');
   assert.match(front[1], /^name: codebase-model$/m);
-  assert.match(front[1], /^description: .{40,1024}$/m);
+  assert.match(front[1], /^description: .{40,200}$/m); // claude.ai refuses an uploaded skill whose description is longer
 });
 
 test('codebase-model skill: its example model builds with no errors or warnings', () => {

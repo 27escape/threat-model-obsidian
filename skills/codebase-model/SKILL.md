@@ -1,6 +1,6 @@
 ---
 name: codebase-model
-description: Read a repository and draft linked architecture and threat models of it (context, each deployed part, the release pipeline) in the Threat Modelling language, and show a folder of such models as one page. Use to map, understand, analyse or threat-model a code base, or to see its models.
+description: Map a code base as linked architecture and threat models in the Threat Modelling language, and show a folder of them as one page. Use to map, understand or threat-model a repository.
 ---
 
 # Modelling a code base

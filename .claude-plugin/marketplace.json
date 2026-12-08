@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "threat-modelling",
+  "description": "Threat Modelling's AI skills: draft architecture and threat models from a sketch, a description or a code base",
+  "owner": {
+    "name": "Kevin Mulholland",
+    "url": "https://github.com/27escape"
+  },
+  "plugins": [
+    {
+      "name": "threat-modelling",
+      "source": "./",
+      "description": "The threat-model and codebase-model skills: draft models in the Threat Modelling language, and check, link and show them with npx threat-modelling"
+    }
+  ]
+}
