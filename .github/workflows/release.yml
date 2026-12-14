@@ -3,7 +3,8 @@ name: Release
 # Push a tag that matches the manifest version (for example 0.1.0, no "v") to build, test and
 # draft a GitHub release with main.js, manifest.json and styles.css, the only files Obsidian
 # installs, and threat-modelling.html, the web app as one page to download and open (Obsidian
-# ignores it). Each file gets a build attestation, so anyone can check it was built from this repo.
+# ignores it), and threat-modelling-skills.zip, the AI skills with their examples for Claude Code and other agents
+# (tools/build-skills.mjs). Each file gets a build attestation, so anyone can check it was built from this repo.
 # Started by tools/release.sh, which then publishes the draft.
 on:
   push:
@@ -30,6 +31,8 @@ jobs:
           npm ci --omit=optional   # Pele and Lucide, at the versions and hashes in package-lock.json
           node tools/build-web.mjs
           cp dist/web/index.html dist/threat-modelling.html
+      - name: The AI skills, with their examples, as one zip
+        run: node tools/build-skills.mjs
       - name: Plugin id, name and version
         id: m
         run: |
@@ -49,6 +52,7 @@ jobs:
             dist/${{ steps.m.outputs.id }}/manifest.json
             dist/${{ steps.m.outputs.id }}/styles.css
             dist/threat-modelling.html
+            dist/threat-modelling-skills.zip
       - name: Draft the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,4 +61,4 @@ jobs:
           notes="docs/release-notes/${GITHUB_REF_NAME}.md"
           [ -f "$notes" ] || notes=/dev/null
           gh release create "${GITHUB_REF_NAME}" --draft --title "${{ steps.m.outputs.name }} ${GITHUB_REF_NAME}" --notes-file "$notes" \
-            "$d/main.js" "$d/manifest.json" "$d/styles.css" dist/threat-modelling.html
+            "$d/main.js" "$d/manifest.json" "$d/styles.css" dist/threat-modelling.html dist/threat-modelling-skills.zip

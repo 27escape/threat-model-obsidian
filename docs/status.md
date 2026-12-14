@@ -115,6 +115,8 @@ new things in Obsidian by hand. Ticked: done. Unticked: still to do.
 
 ## Before the next release
 
+- The release notes should mention `threat-modelling-skills.zip`, new on the release page: both AI skills with their
+  examples, for Claude Code and other agents (`tools/build-skills.mjs`, built and attested by the release workflow).
 - The `github-pages` environment allows tags `*.*.*` (set on 25 November 2026 for 0.3.1); keep that rule.
 - If a *Release* run fails or sits in *Queued* (a GitHub fault), run `tools/release.sh retry`: it publishes the draft if
   there is one, otherwise pushes the tag again. Running the release again alone doesn't restart the workflow.

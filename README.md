@@ -188,7 +188,7 @@ Two skills (instructions for an AI such as Claude) draft models for you to revie
 - [`threat-model`](skills/threat-model/SKILL.md) drafts one model from a photo of a whiteboard or diagram, or from you describing the system. It asks about what it can't read, plays the system back to you before writing, suggests threats with STRIDE per element, and marks the model as a draft with every suggested threat labelled for you to review.
 - [`codebase-model`](skills/codebase-model/SKILL.md) reads a repository and drafts a set of linked models of it: its context, each deployed part, and how it is built and released, with threats if you ask for a security review. It checks and links them with the toolkit, and offers a page of the whole set to look through.
 
-**[Getting started with the skills](docs/skills-getting-started.md)** covers installing them in Claude Code (straight from this repository: `/plugin marketplace add 27escape/threat-model-obsidian`) or uploading them to Claude, checking that Node and the toolkit work, and a first run. Other AI tools can be given a `SKILL.md` as instructions.
+**[Getting started with the skills](docs/skills-getting-started.md)** covers installing them in Claude Code (straight from this repository: `/plugin marketplace add 27escape/threat-model-obsidian`) or uploading them to Claude, the same skills in other AI coding agents, checking that Node and the toolkit work, and a first run. Each release also has [one zip of both skills with examples](https://github.com/27escape/threat-model-obsidian/releases/latest/download/threat-modelling-skills.zip), to unzip into Claude Code's or another agent's skills folder. Other AI tools can be given a `SKILL.md` as instructions.
 
 ## Commands
 

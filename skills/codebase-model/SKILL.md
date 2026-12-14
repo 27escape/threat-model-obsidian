@@ -271,7 +271,10 @@ Threat Modelling's own repository was modelled this way (`docs/threat-model/` in
 https://github.com/27escape/threat-model-obsidian): a context; the plugin inside Obsidian; the web app in the
 browser; the release and supply chain. The most useful sources were the rules the project enforces on itself (a
 check that forbids network calls, the web page's Content-Security-Policy), the files that list what is built, the
-CI workflows, the architecture document, and a code review's findings. The context model:
+CI workflows, the architecture document, and a code review's findings. If an `examples/threat-model/` folder sits
+beside this file (the skills' release zip has one), it is that set in full: the index README, each note with its
+questions for the owner, the models, and the web app links. Look at it before step 5 to see what a finished set is
+like. The context model:
 
 ```threat
 title = "Example: context"

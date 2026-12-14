@@ -50,12 +50,14 @@ npx threat-modelling@latest --help
 
 ### Claude Code: straight from GitHub
 
-The repository is a Claude Code plugin marketplace. In a Claude Code session:
+The repository is a Claude Code plugin marketplace. In a Claude Code session, run these two commands one at a time:
 
 ```text
 /plugin marketplace add 27escape/threat-model-obsidian
 /plugin install threat-modelling@threat-modelling
 ```
+
+From the `/plugin` menu instead: **Marketplaces → Add marketplace**, and when it asks for the source, type only `27escape/threat-model-obsidian`; then find *threat-modelling* under **Discover** and install it. Run `/reload-plugins`, or start a new session, before using the skills.
 
 Or from your shell: `claude plugin marketplace add 27escape/threat-model-obsidian`, then `claude plugin install threat-modelling@threat-modelling`.
 
@@ -66,7 +68,15 @@ Or from your shell: `claude plugin marketplace add 27escape/threat-model-obsidia
 
 ### Claude Code: by hand
 
-Copy the two folders into your skills folder, for you (`~/.claude/skills/`) or for one repository (`.claude/skills/` in it):
+**One zip, with examples.** Each release has [`threat-modelling-skills.zip`](https://github.com/27escape/threat-model-obsidian/releases/latest/download/threat-modelling-skills.zip): both skills, each with examples the AI can learn from (the sample models and step-by-step guide for `threat-model`; a finished set of models of this repository for `codebase-model`), and this page. Unzip it into your skills folder, for you (`~/.claude/skills/`) or for one repository (`.claude/skills/` in it):
+
+```sh
+unzip -o threat-modelling-skills.zip -d ~/.claude/skills/
+```
+
+In PowerShell: `Expand-Archive threat-modelling-skills.zip -DestinationPath $HOME\.claude\skills -Force`. To update, unzip the latest over it.
+
+**Or from a clone**, copy the two folders (without the examples) into your skills folder:
 
 ```sh
 git clone --depth 1 https://github.com/27escape/threat-model-obsidian.git
@@ -103,7 +113,7 @@ Most AI coding agents read the same `SKILL.md` folders: OpenAI's Codex, GitHub C
 npx skills add 27escape/threat-model-obsidian
 ```
 
-**Or copy the two folders** (as in *Claude Code: by hand*, above) into the agent's skills folder:
+**Or unzip the skills zip, or copy the two folders** (as in *Claude Code: by hand*, above), into the agent's skills folder:
 
 | Agent | In one repository | For you |
 | --- | --- | --- |

@@ -305,6 +305,10 @@ it, never with a diagram of your own:
 
 ## Example
 
+If an `examples/` folder sits beside this file (the skills' release zip has one), it holds whole models to learn
+from: example models (`.threat` files and notes with a `threat` block) and the five notes of a step-by-step guide that
+builds one model from a sketch to its report. Read the one closest to the system in hand before writing.
+
 For a model drawn from a photo (what was read, the questions asked, the model and the summary), see *Example: a
 model from a whiteboard photo* at the end of this file.
 
