@@ -26,7 +26,8 @@ Ticked: done. Unticked: still to do.
 
 - [x] The release has `threat-modelling-skills.zip`, and the getting-started page's link to the latest zip works.
 - [x] `npm view threat-modelling version` says 0.5.2 (approved on npmjs.com, 14 December 2026).
-- [ ] The Obsidian community listing picks up 0.5.2.
+- [x] The Obsidian community listing picks up 0.5.2 (14 December 2026). Its review recommends against the extra
+  release files (`threat-modelling-skills.zip`, `threat-modelling.html`): Obsidian ignores them; kept on purpose.
 
 ## Release 0.5.1: checklist
 
