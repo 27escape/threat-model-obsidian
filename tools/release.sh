@@ -128,6 +128,13 @@ npm_staged_id() {
 npm_approve() {
   say "npm"
   [ "$(npm_state "$VERSION")" = yes ] && { echo "   threat-modelling $VERSION is on npm already"; return 0; }
+  # npm never publishes by itself: the workflow only stages the version, and someone has to approve it
+  cat <<EOF
+   ┌─ npm doesn't publish threat-modelling $VERSION by itself ───────────────────────────────
+   │ Once it is staged, go to https://www.npmjs.com/package/threat-modelling, wait for its
+   │ checks to finish, then approve the staged version (two-factor sign-in).
+   └─────────────────────────────────────────────────────────────────────────────────────
+EOF
   if [ "$DRY" = 1 ]; then echo "   would wait for the npm workflow to stage threat-modelling $VERSION, then offer to approve it"; return 0; fi
   echo "   waiting for the npm workflow to stage threat-modelling $VERSION (a few minutes)…"
   local id='' r=y
