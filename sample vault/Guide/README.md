@@ -8,19 +8,17 @@ A small language for threat models, with four ways to use it. Each draws the sam
 | --- | --- | --- |
 | **[Web app](https://27escape.github.io/threat-model-obsidian/)** | The editor in your browser: examples to start from, a model built by pointing and clicking. Nothing to install, and nothing leaves your browser | Trying it first, and anyone without Obsidian |
 | **Obsidian plugin** | Models in your notes, drawn as you write, changed by clicking the diagram, with a report as a note | Keeping models with your notes |
-| **[Toolkit](https://github.com/27escape/tmo/blob/main/src/cli/README.md)** (`npx threat-modelling`) | Checks a folder of models, keeps their links to the web app current, and shows them as one page | Models kept with code, and CI |
-| **[AI skills](https://github.com/27escape/tmo/blob/main/docs/skills-getting-started.md)** | Draft a model from a sketch or a description, or a set of linked models from a code base | A first draft to review |
+| **[Toolkit](https://github.com/27escape/threat-model-obsidian/blob/main/src/cli/README.md)** (`npx threat-modelling`) | Checks a folder of models, keeps their links to the web app current, and shows them as one page | Models kept with code, and CI |
+| **[AI skills](https://github.com/27escape/threat-model-obsidian/blob/main/docs/skills-getting-started.md)** | Draft a model from a sketch or a description, or a set of linked models from a code base | A first draft to review |
 
-**New to threat modelling, or to this tool?** [The step-by-step guide](https://github.com/27escape/tmo/blob/main/docs/step-by-step.md) builds one model in five steps, from a sketch of who talks to what to a finished threat model with its report, and shows what each of the three views is for.
+**New to threat modelling, or to this tool?** [The step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md) builds one model in five steps, from a sketch of who talks to what to a finished threat model with its report, and shows what each of the three views is for.
 
 In the plugin, you describe a system in a `threat` code block: its people, systems, containers and data stores, the trust zones they run in, the data that flows between them, and the threats to each part. The plugin draws the model three ways, lets you change it by clicking its diagram, writes a report of it as a note when you ask, and checks it as you write. It works on desktop and mobile, and it is completely local: diagrams are drawn by Obsidian's own Mermaid renderer, [Pele](https://pele.run/), so it needs Obsidian 1.15 or later. The web app is [described below](#The%20web%20app).
 
 > [!NOTE]
-> **0.5.1:** boxes that link to another model click through to it in Obsidian too; Ctrl+/ comments lines out in a model's text, in a note, a `.threat` file and the web app. See [the release notes](https://github.com/27escape/tmo/blob/main/docs/release-notes/0.5.1.md).
+> **0.5.2:** the two AI skills in one zip on each release, with their examples; install them as a Claude Code plugin; a getting-started guide; the skills work in other AI agents too. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.5.2.md).
 >
-> **0.5.0:** sets of models in the web app: open a folder, a zip or a link with every model in it, on a front page with one risk grid; boxes that link to another model click through to it. The toolkit, `npx threat-modelling`, checks a folder of models, keeps its links to the web app current, and opens it as one page. See [the release notes](https://github.com/27escape/tmo/blob/main/docs/release-notes/0.5.0.md).
->
-> **0.4.0:** encryption and authentication on a flow count in the analysis (*Protected by*, 🛡️ and 🔑 on the diagrams); a step-by-step guide from a sketch to a finished threat model, with *Try it live* links; the diagram from the keyboard; saved reports that can't load anything from the internet; accessibility fixes. See [the release notes](https://github.com/27escape/tmo/blob/main/docs/release-notes/0.4.0.md).
+> **0.5.1:** boxes that link to another model click through to it in Obsidian too; Ctrl+/ comments lines out in a model's text, in a note, a `.threat` file and the web app. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.5.1.md).
 >
 > Earlier versions: [all releases on GitHub](https://github.com/27escape/threat-model-obsidian/releases).
 
@@ -51,7 +49,7 @@ api -> db "Reads the account" { data = ["Password hash #secret"] }
 ```
 ````
 
-The whole language is described in [[Language reference]]; [the step-by-step guide](https://github.com/27escape/tmo/blob/main/docs/step-by-step.md) introduces it a step at a time. In short:
+The whole language is described in [[Language reference]]; [the step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md) introduces it a step at a time. In short:
 
 - **Elements**: `person`, `external`, `system`, `container`, `component`, `store` and `queue`. Containers and components can be nested inside a system, as in C4.
 - **Zones** are trust boundaries. Put an element in one by nesting it inside the zone, or with `zone = …`.
@@ -141,15 +139,15 @@ npx threat-modelling view docs/threat-model --open   # the web app with the set 
 *links* also gives the folder's README one link with every model in it, which opens the set's front page: on GitHub, a reader needs nothing else. *view* writes one page: the web app itself with the folder's models and README built in, opening on the set's front
 page with every diagram drawn as on the website. It goes in the system's temporary folder (or where `--out` says),
 and `--open` opens it in your browser (`$BROWSER` if set). *check* exits with 1 when there are problems, so it can run
-in CI. See [the toolkit's README](https://github.com/27escape/tmo/blob/main/src/cli/README.md).
+in CI. See [the toolkit's README](https://github.com/27escape/threat-model-obsidian/blob/main/src/cli/README.md).
 ## Drafting a model with an AI
 
 Two skills (instructions for an AI such as Claude) draft models for you to review:
 
-- [`threat-model`](https://github.com/27escape/tmo/blob/main/skills/threat-model/SKILL.md) drafts one model from a photo of a whiteboard or diagram, or from you describing the system. It asks about what it can't read, plays the system back to you before writing, suggests threats with STRIDE per element, and marks the model as a draft with every suggested threat labelled for you to review.
-- [`codebase-model`](https://github.com/27escape/tmo/blob/main/skills/codebase-model/SKILL.md) reads a repository and drafts a set of linked models of it: its context, each deployed part, and how it is built and released, with threats if you ask for a security review. It checks and links them with the toolkit, and offers a page of the whole set to look through.
+- [`threat-model`](https://github.com/27escape/threat-model-obsidian/blob/main/skills/threat-model/SKILL.md) drafts one model from a photo of a whiteboard or diagram, or from you describing the system. It asks about what it can't read, plays the system back to you before writing, suggests threats with STRIDE per element, and marks the model as a draft with every suggested threat labelled for you to review.
+- [`codebase-model`](https://github.com/27escape/threat-model-obsidian/blob/main/skills/codebase-model/SKILL.md) reads a repository and drafts a set of linked models of it: its context, each deployed part, and how it is built and released, with threats if you ask for a security review. It checks and links them with the toolkit, and offers a page of the whole set to look through.
 
-**[Getting started with the skills](https://github.com/27escape/tmo/blob/main/docs/skills-getting-started.md)** covers installing them in Claude Code (straight from this repository: `/plugin marketplace add 27escape/threat-model-obsidian`) or uploading them to Claude, the same skills in other AI coding agents, checking that Node and the toolkit work, and a first run. Each release also has [one zip of both skills with examples](https://github.com/27escape/threat-model-obsidian/releases/latest/download/threat-modelling-skills.zip), to unzip into Claude Code's or another agent's skills folder. Other AI tools can be given a `SKILL.md` as instructions.
+**[Getting started with the skills](https://github.com/27escape/threat-model-obsidian/blob/main/docs/skills-getting-started.md)** covers installing them in Claude Code (straight from this repository: `/plugin marketplace add 27escape/threat-model-obsidian`) or uploading them to Claude, the same skills in other AI coding agents, checking that Node and the toolkit work, and a first run. Each release also has [one zip of both skills with examples](https://github.com/27escape/threat-model-obsidian/releases/latest/download/threat-modelling-skills.zip), to unzip into Claude Code's or another agent's skills folder. Other AI tools can be given a `SKILL.md` as instructions.
 
 ## Commands
 
@@ -167,7 +165,7 @@ Two skills (instructions for an AI such as Claude) draft models for you to revie
 | First view | The view a model opens with. A model can choose its own with `default_view = "…"`. |
 | First C4 level | The level the Structure view opens at. A model can choose its own with `level = "…"`. A model with nothing that deep opens at its deepest level. |
 | Show warnings | List warnings under each model. |
-| Default icons | Give elements without an icon of their own a default one, from their technology (React `globe`, PostgreSQL `database`, Kafka `list-ordered`…) or their kind (a person `user`, an external system `building-2`); mark encrypted flows 🛡️ and authenticated ones 🔑 on the diagrams; and in the Data flow view mark sensitive data with a padlock and untrusted zones with a warning shield. On by default; `icon = "none"` leaves the icon off one element. See [Icons](https://github.com/27escape/tmo/blob/main/docs/language.md#icons). |
+| Default icons | Give elements without an icon of their own a default one, from their technology (React `globe`, PostgreSQL `database`, Kafka `list-ordered`…) or their kind (a person `user`, an external system `building-2`); mark encrypted flows 🛡️ and authenticated ones 🔑 on the diagrams; and in the Data flow view mark sensitive data with a padlock and untrusted zones with a warning shield. On by default; `icon = "none"` leaves the icon off one element. See [Icons](https://github.com/27escape/threat-model-obsidian/blob/main/docs/language.md#icons). |
 | Save reports | Where *Report* saves a report: in a *Reports* folder beside the note with the model (the default), or in a folder you choose. The folder is made if it doesn't exist. A report never replaces an existing note: a new one gets a number ("… threat report 2"). |
 | Report folder | The folder, when reports go in a folder. Start typing to choose from your folders. |
 | Include the diagrams | Put the Structure, Data flow and Sequence diagrams in saved reports (on by default). Their colours are written into the diagrams, so they print the same in any theme. |
@@ -218,7 +216,7 @@ node tools/a11y-check.mjs   # the web app's accessibility, with axe-core (option
 npm run lint                # ESLint (eslint.config.mjs); tools/release.sh runs it too when it is installed
 ```
 
-To try it, open the `sample vault` folder as a vault in Obsidian and turn on community plugins. Its *Guide* folder has this README and the language reference as notes, and *Step by step* has the five models from [the step-by-step guide](https://github.com/27escape/tmo/blob/main/docs/step-by-step.md). To use it in another vault, copy the three files from `dist/threat-model/` into that vault's `.obsidian/plugins/threat-model/` folder.
+To try it, open the `sample vault` folder as a vault in Obsidian and turn on community plugins. Its *Guide* folder has this README and the language reference as notes, and *Step by step* has the five models from [the step-by-step guide](https://github.com/27escape/threat-model-obsidian/blob/main/docs/step-by-step.md). To use it in another vault, copy the three files from `dist/threat-model/` into that vault's `.obsidian/plugins/threat-model/` folder.
 
 To try the web app from a clone without building anything, open `web/threat-modelling.html` in your browser: `tools/release.sh` rebuilds it for each release.
 

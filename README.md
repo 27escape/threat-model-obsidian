@@ -14,11 +14,9 @@ A small language for threat models, with four ways to use it. Each draws the sam
 In the plugin, you describe a system in a `threat` code block: its people, systems, containers and data stores, the trust zones they run in, the data that flows between them, and the threats to each part. The plugin draws the model three ways, lets you change it by clicking its diagram, writes a report of it as a note when you ask, and checks it as you write. It works on desktop and mobile, and it is completely local: diagrams are drawn by Obsidian's own Mermaid renderer, [Pele](https://pele.run/), so it needs Obsidian 1.15 or later. The web app is [described below](#the-web-app).
 
 > [!NOTE]
+> **0.5.2:** the two AI skills in one zip on each release, with their examples; install them as a Claude Code plugin; a getting-started guide; the skills work in other AI agents too. See [the release notes](docs/release-notes/0.5.2.md).
+>
 > **0.5.1:** boxes that link to another model click through to it in Obsidian too; Ctrl+/ comments lines out in a model's text, in a note, a `.threat` file and the web app. See [the release notes](docs/release-notes/0.5.1.md).
->
-> **0.5.0:** sets of models in the web app: open a folder, a zip or a link with every model in it, on a front page with one risk grid; boxes that link to another model click through to it. The toolkit, `npx threat-modelling`, checks a folder of models, keeps its links to the web app current, and opens it as one page. See [the release notes](docs/release-notes/0.5.0.md).
->
-> **0.4.0:** encryption and authentication on a flow count in the analysis (*Protected by*, 🛡️ and 🔑 on the diagrams); a step-by-step guide from a sketch to a finished threat model, with *Try it live* links; the diagram from the keyboard; saved reports that can't load anything from the internet; accessibility fixes. See [the release notes](docs/release-notes/0.4.0.md).
 >
 > Earlier versions: [all releases on GitHub](https://github.com/27escape/threat-model-obsidian/releases).
 

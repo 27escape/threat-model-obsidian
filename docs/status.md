@@ -3,6 +3,29 @@
 Where Threat Modelling stands, what is decided, and what might come next. Read this before starting work in a new
 chat; update it when something here changes.
 
+## Release 0.5.2: checklist
+
+Prepared on 14 December 2026: the AI skills as one zip on each release, the Claude Code plugin marketplace, the
+getting-started guide, and the skills in other AI agents. No change to the plugin, the web app or the toolkit.
+Ticked: done. Unticked: still to do.
+
+### Before
+
+- [x] Unit tests, `check.mjs` and the build: pass on Kevin's machine (14 December 2026).
+- [x] Release notes: `docs/release-notes/0.5.2.md`; the README's note has 0.5.2 then 0.5.1, then the link to all
+  releases.
+- [ ] In WSL: `tools/release.sh patch --dry-run`.
+
+### Release
+
+- [ ] `tools/release.sh patch` (0.5.1 → 0.5.2); approve the toolkit on npm when it asks (or on npmjs.com).
+
+### After
+
+- [ ] The release has `threat-modelling-skills.zip`, and the getting-started page's link to the latest zip works.
+- [ ] `npm view threat-modelling version` says 0.5.2.
+- [ ] The Obsidian community listing picks up 0.5.2.
+
 ## Release 0.5.1: checklist
 
 Prepared on 8 December 2026: click-through between models in Obsidian, and Ctrl+/ comments. The last of the work Kevin
