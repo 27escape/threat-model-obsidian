@@ -18,7 +18,9 @@ Ticked: done. Unticked: still to do.
 
 ### Release
 
-- [ ] `tools/release.sh patch` (0.5.1 → 0.5.2); approve the toolkit on npm when it asks (or on npmjs.com).
+- [ ] `tools/release.sh patch` (0.5.1 → 0.5.2).
+- [ ] npm doesn't publish by itself: on npmjs.com, wait for the staged 0.5.2's checks to finish, then approve it
+  (two-factor sign-in).
 
 ### After
 
