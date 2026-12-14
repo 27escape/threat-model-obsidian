@@ -14,18 +14,18 @@ Ticked: done. Unticked: still to do.
 - [x] Unit tests, `check.mjs` and the build: pass on Kevin's machine (14 December 2026).
 - [x] Release notes: `docs/release-notes/0.5.2.md`; the README's note has 0.5.2 then 0.5.1, then the link to all
   releases.
-- [ ] In WSL: `tools/release.sh patch --dry-run`.
+- [x] In WSL: `tools/release.sh patch --dry-run`.
 
 ### Release
 
-- [ ] `tools/release.sh patch` (0.5.1 → 0.5.2).
-- [ ] npm doesn't publish by itself: on npmjs.com, wait for the staged 0.5.2's checks to finish, then approve it
+- [x] `tools/release.sh patch` (0.5.1 → 0.5.2), 14 December 2026.
+- [x] npm doesn't publish by itself: on npmjs.com, wait for the staged 0.5.2's checks to finish, then approve it
   (two-factor sign-in).
 
 ### After
 
-- [ ] The release has `threat-modelling-skills.zip`, and the getting-started page's link to the latest zip works.
-- [ ] `npm view threat-modelling version` says 0.5.2.
+- [x] The release has `threat-modelling-skills.zip`, and the getting-started page's link to the latest zip works.
+- [x] `npm view threat-modelling version` says 0.5.2 (approved on npmjs.com, 14 December 2026).
 - [ ] The Obsidian community listing picks up 0.5.2.
 
 ## Release 0.5.1: checklist
