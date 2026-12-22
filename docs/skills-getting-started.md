@@ -148,7 +148,7 @@ If it can't run the toolkit, the skills still work: the AI checks each model in 
 1. **Open the repository** in Claude Code, or attach its folder to a Claude project.
 2. **Start with little detail:** "analyse this codebase". The skill does a quick read-only scan and hands back a prompt to start the real work: what it is, a proposed set of models, the questions it can already see, where the results could go. Edit the prompt and send it.
 3. **Answer its questions.** It asks before reading much code: architecture only or threats too; which parts; **where to store the results** (beside the code in `docs/threat-model/`, a private folder, or only in the chat); whether to commit them. On a later run it offers to reuse your earlier answers.
-4. **Mind whose code it is.** A client's or employer's code is modelled somewhere private, never in a public repository, and the models should carry no secrets, keys, internal host names or personal data. Check that they don't.
+4. **Mind whose code it is.** What the skill reads goes to the AI service it runs on, so for code that isn't yours or public it asks first whether you may share it. A client's or employer's code is modelled somewhere private, never in a public repository, and the models should carry no secrets, keys, internal host names or personal data. Check that they don't.
 5. **Let it play the plan back** before it writes, and correct it there: that is the cheapest moment.
 
 It finishes with a folder of notes and a README, runs `links` and `check` on them, and offers you a page of the whole set to look through.

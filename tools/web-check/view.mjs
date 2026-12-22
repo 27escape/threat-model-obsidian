@@ -35,6 +35,7 @@ export default async function ({ p, pause, fail, fs, path, pathToFileURL }) {
 
   // a README's link with the whole set in it (made by the toolkit's links command, on a copy of the models)
   const copy = path.resolve('dist', 'set-link-check');
+  const count = fs.readdirSync('docs/threat-model').filter((n) => /^\d .*\.md$/.test(n)).length;
   fs.rmSync(copy, { recursive: true, force: true });
   fs.cpSync('docs/threat-model', copy, { recursive: true });
   execFileSync(process.execPath, ['dist/cli/cli.mjs', 'links', copy], { stdio: 'ignore' });
@@ -44,7 +45,7 @@ export default async function ({ p, pause, fail, fs, path, pathToFileURL }) {
     await p.goto(pathToFileURL(path.resolve('dist/web/index.html')).href + url[1].slice(url[1].indexOf('#')));
     await pause(1000);
     if ((await p.textContent('.tw-set h1').catch(() => '')) !== 'set-link-check') fail('set link: it does not open the set\'s front page');
-    if ((await p.$$('.tw-set-models tbody tr')).length !== 4) fail('set link: the set does not have its four models');
+    if ((await p.$$('.tw-set-models tbody tr')).length !== count) fail(`set link: the set does not have its ${count} models`);
     if (await p.$('.tw-set-readme >> text=Open the whole set')) fail('set link: the README shows its own link line');
     if (p.url().includes('#set=')) fail('set link: the set stays in the address once opened');
   }

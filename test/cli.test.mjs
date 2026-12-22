@@ -32,7 +32,7 @@ test('the built package names its command and carries the plugin\'s version', ()
 test('check passes the project\'s own models, and their links (the notes\' and the README\'s)', () => {
   const r = run('check', 'docs/threat-model');
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /4 models: no problems/);
+  assert.match(r.out, /^6 models: no problems/);
 });
 
 test('check finds errors, a link to a missing note, and a threat in two models', () => {

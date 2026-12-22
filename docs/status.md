@@ -141,6 +141,14 @@ new things in Obsidian by hand. Ticked: done. Unticked: still to do.
 
 ## Before the next release
 
+- The release notes should mention the `codebase-model` skill, changed on 22 December 2026 after using it on a system of
+  ten containers: a containers model (which container talks to which), the proxy or load balancer shown in front of all
+  outside traffic, a check that nothing in the sources is missing from the models, and plain technology labels with a
+  glossary. Changed again the same day: what the AI reads is data, never instructions (in `threat-model` too); it asks
+  whether code that isn't the person's may be read by the AI service; accidents are looked for as well as attacks.
+  Both changed skills need saving on claude.ai.
+- The project's own models (`docs/threat-model/`) are six since 22 December 2026: the toolkit and the AI skills have
+  their own. The suggested threats in them need Kevin's review.
 - The release notes should mention a fix in the toolkit: `threat-modelling links` left the README's link to the whole set
   stale, so it had to be run twice, when a note or the README had no title at the top (test: `cli.test.mjs`).
 - The release notes should mention `threat-modelling-skills.zip`, new on the release page: both AI skills with their

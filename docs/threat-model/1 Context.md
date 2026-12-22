@@ -1,21 +1,21 @@
 [Open this model in the web app][web]: its diagrams, views and threat register. The link carries the model, so it is rebuilt whenever the model changes.
 
-Who and what Threat Modelling touches, and where trust changes. Open it in the **Structure** view at the *Context* level; the plugin, the web app and GitHub each link to the model that opens them up.
+Who and what Threat Modelling touches, and where trust changes. Open it in the **Structure** view at the *Context* level; the plugin, the web app, GitHub, the toolkit and the AI assistant each link to the model that opens them up.
 
-A draft, read from the code at 0.4.0 (see [the index](README.md)); a person still has to check it.
+A draft, read from the code at 0.4.0 and added to at 0.5.2 (see [the index](README.md)); a person still has to check it.
 
 **Questions for the owner:**
 
 - Is two-factor sign-in on for the GitHub account (control CC4)? If so, mark it implemented.
-- Should Claude, with the skill, be in scope? Models described to it leave the computer (flow 12).
+- Which AI services do people use the skills with? What they describe, and the code the AI reads, goes to that service.
 
 ```threat
 title = "Threat Modelling: context"
 owner = "Kevin Mulholland"
 status = "draft"
-scope = "The Threat Modelling plugin and its web app, the people who use them, and the services they depend on to be built, released and installed."
-out_of_scope = ["Obsidian itself", "The browser itself", "GitHub's and npm's own security"]
-assumptions = ["Read from the code and docs at 0.4.0; a person still has to check it", "The plugin makes no network requests (tools/check.mjs enforces it)"]
+scope = "The Threat Modelling plugin, its web app, toolkit and AI skills, the people who use them, and the services they depend on to be built, released and installed."
+out_of_scope = ["Obsidian itself", "The browser itself", "GitHub's and npm's own security", "The AI service itself"]
+assumptions = ["Read from the code and docs at 0.4.0, the toolkit and skills at 0.5.2; a person still has to check it", "The plugin makes no network requests (tools/check.mjs enforces it)"]
 description = `Who and what Threat Modelling touches, and where trust changes. Each of our own systems links to the
 model that opens it up.`
 default_view = "structure"
@@ -38,14 +38,25 @@ system webapp "Threat Modelling web app" {
   description = "One page, run in the user's browser; nothing leaves it"
   link = "[[3 Web app]]"
 }
+system toolkit "Threat Modelling toolkit" {
+  zone = device
+  technology = "Command-line program for Node.js"
+  description = "npx threat-modelling: checks, links and shows a folder of models, by hand or in CI"
+  link = "[[5 Toolkit]]"
+}
+store folder "Folder of models" { zone = device  technology = "Markdown and .threat files, often in a repository" }
 external obsidian "Obsidian" { zone = device  description = "The app the plugin runs in, and its vault on disk" }
 external github "GitHub" {
   zone = internet
   description = "The repository, Actions, releases and Pages"
   link = "[[4 Release and supply chain]]"
 }
-external npm "npm registry" { zone = internet  description = "Pele and Lucide, used to build the web app" }
-external claude "Claude, with the threat-model skill" { zone = internet  description = "Drafts models from a photo or a description" }
+external npm "npm registry" { zone = internet  description = "Pele and Lucide, used to build the web app; the toolkit, for people to run" }
+external claude "An AI assistant, with our skills" {
+  zone = internet
+  description = "Claude or another: drafts models from a photo, a description or a code base"
+  link = "[[6 AI skills]]"
+}
 
 user -> plugin "Writes and edits models in notes"
 plugin -> obsidian "Reads models; writes reports and edits" { protocol = "Obsidian API"  data = ["Model #confidential"] }
@@ -75,7 +86,14 @@ obsidian -> github "Downloads the plugin's release" {
 }
 dev -> github "Pushes code and tags releases" { protocol = "SSH"  authenticated = true }
 github -> npm "Installs the build tools" { protocol = "HTTPS" }
-user -> claude "Asks for a model" { protocol = "HTTPS"  data = ["System description #confidential"] }
+user -> claude "Asks for a model" { protocol = "HTTPS"  data = ["System description #confidential", "Source code #confidential"] }
+github -> claude "The skills' text" { protocol = "HTTPS" }
+claude -> folder "Writes models" { protocol = "HTTPS"  data = ["Model #confidential"] }
+npm -> toolkit "The package, when npx runs it" { protocol = "HTTPS" }
+user -> toolkit "Checks, links and views a folder"
+folder -> toolkit "Reads models" { data = ["Model #confidential"] }
+toolkit -> folder "Adds links to the web app" { data = ["Model #confidential"] }
+toolkit -> webapp "One page with the set built in" { data = ["Model #confidential"] }
 
 threat C1T4 "A model received from someone else is crafted to do harm when drawn or reported" #T #I #medium {
   on = [recipient -> webapp, plugin]
@@ -93,6 +111,15 @@ scenario share "Share a model" {
   user -> recipient
   recipient -> webapp
 }
+scenario codebase "An AI models a code base" {
+  github -> claude
+  user -> claude
+  claude -> folder
+  npm -> toolkit
+  folder -> toolkit
+  toolkit -> folder
+  toolkit -> webapp
+}
 scenario release "Release a version" {
   dev -> github
   github -> npm
@@ -100,4 +127,4 @@ scenario release "Release a version" {
 }
 ```
 
-[web]: https://27escape.github.io/threat-model-obsidian/#model=zlVhbbxNHFP4rI-cBkJyUQPqSKJVCqJqojYhwKh7iCMa7Y-_g3ZntXGzcKP-935nL7joxNDwA67mc63e-c4b7kRodjw7ZuVZOfHOj8cjht5OuFuyUTUc3lRHcsStdirqWanHMinhyOpoqvVbChGN_ipVU7MrXla5rrkratY47b8N2afg83LCFbrNgwR4LZ23tF5ADAUw6y9ZixnjbjpnD4VboFkatK828FbTUjMNJ2rTCrGQhLP3YsFK0AhtaMafZTLCZl7UbMyNqwa0oo3yyr65FeRA88e6znn_O5t1ORx9mVpaSKzJE1PPpaJyMnhm9hrqt9T-ku_CzFzZIVm2DL8QGVhXeSLeZju6milvrm9ZJrWzU8FHwks2NboIHBYIQrpe6gBzHXh8cHbw-YRyOGwtXrJN1zSpuyamiEsUSJvRmpdA1fIkoKM2UcGttlnD6Hy8sgvnSaV3bX8LNg-arZULNtaGYSfcqWFgKWxgZTISFXz4h0mTQuoI1T1LltIcoO05HhEFKjLcOpnG1EPaA_c6Liuk5097EaGysE41luL4MTsDtqWpIIj4hHLFXZA3z7cEXMmfOfe0-r6RYB8hYKCicN4IyVosV7tHyAJBT9a9WAvknMGDrbyQKuSh003onzHTE7pOVdDF8CWCVPaSLEpIMIofNy_T56I5XW7emKmXHEySiwnAjiDvNlrDt0E5HnwCLgNYQ1RADeK6QOFrWhr4JFakCorKkyohCtlIosnKiG0GaLP3kIbRD9Z0_Twz4EGLNo2pmK26oLmwvo9cHH3DhikMY_jzPv8AHx2yd3RzgO1WhDeiNMYzIyBB-SjpphxRPFdvWTQuPtX_0hCOFAhYs1_ExAwmtbYr1mImSGCayiOUr2GNEq42zhCMWohBk3d6-YddB_d0dbT105iI3SM0uc_usPc_eD9hv-UKAorzKqfcRu4luTggaFQlH9FYpeo8Mfcs-RcWdpSgL5J_XTGc264ntOWkkYiEfXU8wJsZ23JH0ioqUuLaUNgGnU7uQrvKzjiAfBSSjc1dISDMlxEqnzWbMzorAnOMePqT_GkF7mrAj9jEeCmesb9t6Q7Q0SGFnIcgad-hvIxYSDLN5Xv1cQ0MQ_5cvALMxpasM7Qa9pnxau53Coua-JG46Dx9jtkaMwvlIBvupIpdg--eZ8p6aawZ2bChoGpWGMSASPjyfCy6w1f5vfcUlPiKHYmE8oiQKWzqMawM0URPLp09yvadK6sUFR1oDkwodSbtrr2fXl9hlJXc8tsVQRmwPrD5HYJWTHHG4I7uz1V3hfcfqbWO700R5Q16lK9pkTG5ZF1kwNCRR5jtdJdKPlCXHNzbMGYHhYpdBaczxD9uLwPw_z-hM6gPnhzeHCftRPs1C0RTsU7uFrxvCA-kL69KCOWzEXqzJaBNu5kGlAqx1wPXeJdtr4LZvos-MNdLJBd-quqTZZi-A0EqikydxGC7QeQ11nIB3TrFElYqT1Ngt3zCr80hA4xh6C-aSUsR4PIQCzLncambUhQYt6P7nw_cGYs5yO8sBwpiz5qbECuoB0UL3hoWNiCa2flbLYmd0-vk29vXvxix4UwpiAhsm1IVw2ZGTIRnANEQRO8nEGGxOGBIUTepE2MUYusHoNAxYH6jHmLYdGuh8otzhoQmG49SFqcs8LcaLm5vrSeSGrrQhoGPv9whEranQ-0bwwmYq3llBSeR2dt6G7DjeYLIQ3STQYdsHeOG49osql1TjFSZouGdpXNi7ybmp5VLUstK6hL43cU02LS9oTvu1jxtNL0Nfrr0lXd044vii82QHT00mF0RP3MMcQK7gBJ5TGggFKeijHRvJZXxVxEClVkBj9w9jnmuhaw1ndhlQm-ez798elMckTiXD7rCLRKeqz8dRyEfEIPAl5EqkF4lNcyXYVFAJFdRjYoMrNR4hpqECV2GmUlRWkfLDWIwcPS6lUCq3OyA8TmgKZTx4MKYaE2WE0I6So5GfLNMKzT0yUkWvDHofYeuka0K0zC5urv6KE0tDI0N_KnJWwdULx8S3QsDHQ3b1Lo0JU0WPC4Ogn58fhm4XETuXNQlx6D4UldmGxQEnjykUBYCxFg28xYF74G1F4D6NZfAwFEyc9a6HCqt1sYxC8dir2Etgegmj92n94Csm8nEAWyFf_ZQaSvbNWu_PUSJImJULtY8ukZpX0433KOzkDC8KjfcOvRxZQJJpXgUobmthP_pvgG0b3oYYUl7is3FAigmGIa0hpylF0N7EKxM-x7h0PrkOfsMCOZdPnD5KL4pCKG6kjjybe8uwnghW2wPFcKWDKi3uwG18B2Qlmch6gHBGJsWJK7axIQ3RwhZzhBp5wrxByejhPw
+[web]: https://27escape.github.io/threat-model-obsidian/#model=zlVjbbhs5Ev2VQvvBCdDWjHPZBxs24PFeYux4Y8Qe5CEdZKhmSc2ITfaSbCnawP--qCL7JskZ582mSNbt1KnD_p6Z7Cw7hWtrAn4LWZ6F7CwLKmiECyiyh8qhCHBrJWqtzPIMyrizyApjNwYdb_s3rpWB21ZXVmthJP3qgwit55-lEws-4UvbdBcj7F4OjW6XyuSggocNzkE0TQ7BWr1SAYSRcHUDfqW09jmECqFB22iETWWh9UhLdc776EePbq1K9PTPFiQ2aCRYA8HCHGHeKh1ycKhReJR8SpHPWqOccXRt-GIXXzqXPxXZ-7lXUglD_qFeFFmeApk7u_HoJuv_UuFdOz_2fLNp6mMPdmPAY9k6FbbDYYoputqf_1wY4X1bN0FZ46PxDygkLJytObjSSuSbpS09iAC_zt7Mfo1ZGScsZitueDt7dQ4CGnTeGvBBaQ2V8JSQssJyBSoMXsVSQC1W6MFYMBg21q3A4X9b9MHDCzLjf-GTs_qrBzQL6yjfKrzkECT60imOAS7gz4-VZZc2lQj7pQ-2LSv0edqCDiG41gcoK2GW6GfwD1FWYBdgWxczufUBaw9amRUHESosTE03QiAbtkFD3kDbzP4kdxai1eHLWuGGIeiDa8vQOqRqa1yj5uURwAvzP2sQJHJ1iuwPj-7YQ2nrpg3oigy-Jy_pIP-FssjgMR1UJqAzGKDIbtKfO2daMzlVmFSdluAUDfIJvu6i8wSmqS2yj04FRjpnlXPgQRkwlpato78JGqmporFkymGpGoWGvLy3NZIlT_8KTu3YfB_PngPvOdcimgZfCUc95Yc7BnsS11Bkt0KZIJR5XnzML2ew6cIcNUDqYM_ojTmMyOggvE9i6RcyXBiY2qaFXesfWsKR8UoidBxwBtKJjU-5zgElkVZkIC_W6MFhY13whCPgLPBdnz69gjs2__kz_fTYu7vBuWiaQ-4OVXuev-8NQiOWmINrTVf6NmI3UdU5QaOiyzWytyrsOfoaPkbDu552BHPA1fTTk64GLCtjtV1u2ci1rWth5IlW5LKzSydqWFgH_7ESZ19T8nbjM823BPWTejSYiIl8nviAya-yG4LgwmqJjrijq9Z8CxXtiJ1xfbMX-1t4iJEMsQfrsLuqyP65c-chFO8EeyvcShJzkeVZ6tWF0sR6dhGQSyUYN14F67YRz_iNmk5osN34GSbRc3qH2JyAFQZWdxHQkWwJt2tiRhqOUvnVjtmlClU77yfaTmk7SjhUJ7I8RJPDVcnzLB96luzfiSXud8kb-BA3xUq2TaO3NAtGfdN7aJqaUVGDw6XygTP3DNK6Qx2v_70tlcScekSyPmiVlmPCPB8P1pwRmrRHsJTNnZSVWrSSBsaVofEuvFc-CBNy2KhQ8QSLg_knknkd77QOBLUuOmagRegoKGoDAU1lg81BTC6gU5Ey58LjXrL_NgirPruF4Rl0cjnwaJoylLFIdzuDhk6mzSeXY7iSdul2n3csnvhxuI6L1jgbbGnjKO4F19XdTZEBSBFEVEPMOHBUWrNQEk1QQhfZZypC53VPp094PXW2302DbDwt6Yh1XZ0m3sXZxjIDZXem51f6J03DILaelSfPragdchCLgA6OEsX9RWTMnZExrk8fTlNzxfuZNdgVh4JEFAizJUCRPV5XHhrhI7hj00eflOmla6V8opyjGziqUaq2jjED1CqopZi0dbLsuyhy2FSqrLrrPBhcoyMdwQ0lKJdeBTxP9OzFFrzthB4JdOEQaiETOB8Zg10tJxKFtMVIWHz_-fS9os7sREqXoIV1G-Ek8lBoBGky8LbG6GLTzrUqD2ZneAVFtfZkzjgaiUQ1nt8sSwxdIOdjtukHV3IxJlsQhphwSF9wPzdbsItxwoZE7WLa92ig_YnTx5vu0a2TtiLtsN-M7x4e7u4j0fWtfXI5jIe_243Rlhp9mDTHvuP6gx2UrpxW5zVXJ4i6QQo-ne-x3TK8QuVsu6y6lqpbo8IWtPIkPY4eutpotUKtKmslXMCruKbqRpSkvt8OeSNNOo7lrvVkqxeZQSz7SA7w1P39O6In0YaKIFcKAs8FyXwkA0O246S6ie_MmKg0a-gx9cOcd70wzBa_YtR2qvvp06P2uI8Kbjwbdnol52dA68qksQ9x7BBQ7w0BPE6QY4jPpx_Ekk6dXA56KrH0SEz9VShPjwDK8snlRKYSqMsVa-JNhQZIQkYV9GNPu6wPd13vyUx6UA4yk-CcopqcG89ANvmcSLrj40xdSTl99I7fBz9768AR6c0QFUr8fhLiVxKIT6VnXV2YoZHfcCNH8nJYolpj-oLh0zMTtUfi3pKETJRe0kIlXB2rRE8sFi9RK_Ar-ehhj4OZYz8d4L480RDz_-h7VCJnlJF7DnA1QZg8s0ZvIY6yiqW755_Oe_VCy_Du4fb3qKVrErPDrlimUpjjAPitRJRwCre_9RKLvjU4q-H6-pQhEqmO3wQgQkCeQvMtROndCWjKgqobjTUa2vAdSrsmVryI_Pk4vpiG3W8Dx4C25SpeWglfwYvUFye0PvvqrcmZpUr18qfMULEfNvZkIcpgHXi1NCfKdKqn7l_7x74LRpSlbU2gD0nASHL1S8bZ1Ar86Cvj1IfXnEOqS_yKNJqmCYZcVq5pKhG8CHU8ci8WmMP1_R3HvUanFmov6DfpA0OJRjhl44DuRMmYiAlWUyU6XumhSosHcBsfnJ0RomGS7f17IsnuiaKPJneJeWx0WNmlX1qbciat7JEYj-ldQtpZPOR_N8EHgAuglCrbf4KZzN9pIKapucf3JAcbyR7_Dw
