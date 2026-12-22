@@ -96,6 +96,27 @@ test('view writes the web app with the set built in: its notes, README and name,
   assert.ok(fs.existsSync(def));
 });
 
+test('links leaves everything current in one run, however the notes and the README are laid out', () => {
+  const model = `\`\`\`threat\n${base}\n\`\`\``;
+  const layouts = {
+    'no title': `Some text.\n\n${model}\n`,
+    'no blank line under the title': `# A\nSome text.\n\n${model}\n`,
+    'no line end at the end': `# A\n\nSome text.\n\n${model}`,
+    'blank lines at the start': `\n\nSome text.\n\n${model}\n`,
+  };
+  const check = (what, notes) => {
+    const dir = folder(notes);
+    assert.match(run('links', dir).out, /Updated: A, README/, what);
+    const r = run('check', dir);
+    assert.equal(r.code, 0, `${what}: ${r.out}`);
+    assert.match(run('links', dir).out, /Updated: none/, `${what}: running it again changes nothing`);
+  };
+  for (const [what, text] of Object.entries(layouts)) {
+    check(`a note with ${what}`, { 'README.md': '# The set\n\nSee [A](A.md).\n', 'A.md': text });
+    check(`a README with ${what}`, { 'README.md': text.replace(model, 'See [A](A.md).'), 'A.md': note('A', base) });
+  }
+});
+
 test('links gives the README a link to the whole set, carrying the notes without their own links; check wants it current', async () => {
   const dir = folder({ 'README.md': '# The set\n\nSee [A](A.md).\n', 'A.md': note('A', base), 'B.threat': base });
   const first = run('check', dir);

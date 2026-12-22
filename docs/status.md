@@ -141,6 +141,8 @@ new things in Obsidian by hand. Ticked: done. Unticked: still to do.
 
 ## Before the next release
 
+- The release notes should mention a fix in the toolkit: `threat-modelling links` left the README's link to the whole set
+  stale, so it had to be run twice, when a note or the README had no title at the top (test: `cli.test.mjs`).
 - The release notes should mention `threat-modelling-skills.zip`, new on the release page: both AI skills with their
   examples, for Claude Code and other agents (`tools/build-skills.mjs`, built and attested by the release workflow).
 - The `github-pages` environment allows tags `*.*.*` (set on 25 November 2026 for 0.3.1); keep that rule.

@@ -89,14 +89,16 @@ export async function links(notes, { check = false, folder } = {}) {
   for (const note of notes.filter((n) => n.file.toLowerCase().endsWith('.md'))) {
     if (await linkIsCurrent(note)) continue;
     stale.push(note.name);
-    if (!check) fs.writeFileSync(note.file, await withLink(note));
+    if (check) continue;
+    note.text = await withLink(note); // kept, as the set's link carries the note as it is now
+    fs.writeFileSync(note.file, note.text);
   }
   const readme = folder && readmeOf(folder);
   if (readme && engine.tmFirstBlock(readme.text) === null) {
-    // read again: the notes may have just been rewritten, and the set carries them without their links anyway
-    const set = setOf(folder, notes, readme);
-    if (!(await setLinkIsCurrent(readme, set))) {
+    if (!(await setLinkIsCurrent(readme, setOf(folder, notes, readme)))) {
       stale.push('README');
+      // the link carries the README as it will be once the link is in it: adding the line can move its blank lines
+      const set = setOf(folder, notes, { text: withRef(readme.text, 'set', WEB) });
       if (!check) fs.writeFileSync(readme.file, withRef(readme.text, 'set', await engine.tmSetLink(set, WEB)));
     }
   }
