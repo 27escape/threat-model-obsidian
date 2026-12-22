@@ -16,6 +16,7 @@
 #      - the GitHub repo already has commits: fetch them and point main at them, keeping every file here as it
 #        is; anything that differs shows in "git status" for you to review and commit (nothing is overwritten)
 #      - otherwise: a first commit of the files here
+#      - the git hooks in .githooks are turned on: no commit with a private name in it (tools/private-words.mjs)
 #   2. origin: the GitHub repo https://github.com/OWNER/NAME
 #      - not on GitHub yet: made with the GitHub CLI (gh) if it is installed and signed in, after asking;
 #        without it, you're told what to make on github.com, then run this again
@@ -146,6 +147,10 @@ else
     run git add -A
     run git commit -q -m "$PLUGIN: first commit"
   fi
+fi
+
+if [ -d .githooks ] && [ "$(git config core.hooksPath 2>/dev/null || true)" != .githooks ]; then
+  run git config core.hooksPath .githooks # keeps private names out of commits: tools/private-words.mjs
 fi
 
 # ---- 2. origin

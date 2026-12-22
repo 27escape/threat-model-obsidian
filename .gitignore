@@ -20,5 +20,8 @@ data.json
 /sample vault/**/* threat report.md
 /sample vault/**/* threat report [0-9]*.md
 
+# names that must not be in this public repository (tools/private-words.mjs)
+/.private-words
+
 # packaged skills and other archives made for upload
 *.zip

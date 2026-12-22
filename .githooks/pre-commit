@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuse a commit with a private name in its files (tools/private-words.mjs; the names are in .private-words, which
+# git ignores). Turned on by: git config core.hooksPath .githooks   To commit anyway: git commit --no-verify
+exec node tools/private-words.mjs staged

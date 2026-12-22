@@ -38,7 +38,7 @@ wanted before the Obsidian community listing. Ticked: done. Unticked: still to d
 
 - [x] Unit tests (193), `check.mjs`, lint: pass on Kevin's machine; `web-check.mjs` (Ctrl+/ and its undo),
   `dom-check.mjs` and `a11y-check.mjs`: pass in the cloud workspace.
-- [x] Tried in Kevin's E2I vault: Ctrl+/ in a threat block gives `//`, outside it `%%`; linked boxes click through.
+- [x] Tried in Kevin's own vault: Ctrl+/ in a threat block gives `//`, outside it `%%`; linked boxes click through.
 - [x] No change to saved data, settings, file formats, command IDs (one added) or view types. `minAppVersion` 1.15.0.
 - [x] Release notes: `docs/release-notes/0.5.1.md`; the README's note has 0.5.1 at the top.
 - [x] In WSL: `tools/release.sh 0.5.1 --dry-run`.
@@ -111,7 +111,7 @@ new things in Obsidian by hand. Ticked: done. Unticked: still to do.
 - [x] Release notes: `docs/release-notes/0.4.0.md` (needed by `release.sh`); a 0.4.0 line at the top of the README's
   note, the oldest line taken out (two kept, then the link to all releases).
 - [x] In WSL: `npm ci` (ESLint is new), then `tools/release.sh 0.4.0 --dry-run` to see every step pass.
-- [x] Try the build in the sample vault and in E2I once more: the Tools menu, Edit and the sidebar editor, Tab
+- [x] Try the build in the sample vault and in Kevin's own vault once more: the Tools menu, Edit and the sidebar editor, Tab
   through a diagram while editing, Report (open a saved report: HTML in a threat title shows as text).
 
 ### Release
@@ -127,7 +127,7 @@ new things in Obsidian by hand. Ticked: done. Unticked: still to do.
 - [ ] The live web app: the five *Step-by-step guide* examples are in the menu; each guide step's *Try it live*
   link opens its example; New starts the person-and-computer model; on a phone or upright tablet a save closes the
   panel; Tab reaches the diagram's boxes.
-- [ ] Obsidian's community list picks up 0.4.0 (it reads the latest GitHub release); update E2I from it.
+- [ ] Obsidian's community list picks up 0.4.0 (it reads the latest GitHub release); update Kevin's own vault from it.
 - [ ] Re-upload `skills/threat-model/SKILL.md` to Claude (the protection wording changed).
 
 ### If something is wrong
@@ -349,7 +349,23 @@ Reviewed with Kevin on 25 November 2026, one by one. Held ideas want a conversat
 
 ### To investigate
 
-(None at the moment.)
+1. **A set's open threats outside the web app:** the front page's risk grid, model counts and the threats that matter
+   most, written into a set's index by the toolkit (`summary`) and drawn in a note by the plugin (a `threat-set`
+   block). Today only the web app shows them, so on GitHub or in a vault they are missing without a word. The request,
+   with what can be reused and when it is done: [`docs/set-summary.md`](set-summary.md).
+2. **Bug: a stray `rgba(128,128,128,0.08)` in the Sequence view** before a zone's title, when the title ends with a
+   closing bracket. `zone c "Cloud (private)"` shows it; `"Cloud (private"`, `"Cloud, private"` and `"Cloud"` don't.
+   Seen in the web app, which draws with Pele; not tried in Obsidian. The line is `box rgba(128,128,128,0.08) <title>`
+   in `sequence.js`, so the colour is probably read as reaching to the last `)`. To try: writing the title's brackets
+   as Mermaid entities, there only. Needs a test with a title ending in `)`.
+3. **A clearer warning for SMTP sent over TLS:** `protocol = "SMTP"  encrypted = true` warns that SMTP isn't encrypted
+   and suggests HTTPS or TLS, so people lose the word SMTP. `"SMTP with TLS"` and `"SMTPS"` already work: name one of
+   them in the warning (and the same for IMAP and LDAP), and in `docs/language.md`. `"STARTTLS"` alone isn't
+   recognised as encrypted (`TM_ENCRYPTING` in `rules.js`): decide whether it should be.
+4. **`threat-modelling check` doesn't mention findings:** it can say "no problems" while the web app's problems list
+   shows many, because it reports errors and warnings only. That is what its help says, but it surprises people. Add a
+   line with the number of findings for each model, or a `--findings` flag that lists them, without changing the exit
+   code (`tmFindings` in `rules.js`, added to `names` in `src/cli/engine.mjs`).
 
 ### Held for the future
 
@@ -404,6 +420,10 @@ Reviewed with Kevin on 25 November 2026, one by one. Held ideas want a conversat
 - After changing what is drawn, or the colouring of drawn diagrams (`stride-colour.js`, `icon-draw.js`,
   `id-links.js`): `npm ci && node tools/dom-check.mjs` (the second colouring pass must
   change nothing; once it didn't, and Obsidian hung) and `node tools/render-check.mjs`.
+- On every commit, `.githooks` refuses a private name in a file or the message (`tools/private-words.mjs`; run it alone
+  to check every tracked file). The names are in `.private-words`, one to a line, which git ignores, so each copy of
+  the repository needs its own, and `git config core.hooksPath .githooks` once (`tools/setup-repo.sh` does it).
+  It can't read pictures: look at those yourself.
 - After changing an example in `docs/language.md`: `npm ci && node tools/doc-images.mjs`.
 
 ## Known limits

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse a commit with a private name in its message: see pre-commit
+exec node tools/private-words.mjs message "$1"
