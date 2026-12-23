@@ -16,9 +16,9 @@ A small language for threat models, with four ways to use it. Each draws the sam
 In the plugin, you describe a system in a `threat` code block: its people, systems, containers and data stores, the trust zones they run in, the data that flows between them, and the threats to each part. The plugin draws the model three ways, lets you change it by clicking its diagram, writes a report of it as a note when you ask, and checks it as you write. It works on desktop and mobile, and it is completely local: diagrams are drawn by Obsidian's own Mermaid renderer, [Pele](https://pele.run/), so it needs Obsidian 1.15 or later. The web app is [described below](#The%20web%20app).
 
 > [!NOTE]
-> **0.5.2:** the two AI skills in one zip on each release, with their examples; install them as a Claude Code plugin; a getting-started guide; the skills work in other AI agents too. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.5.2.md).
+> **0.5.3:** the `codebase-model` skill shows which container talks to which and what stands in front of outside traffic, checks nothing is missing, and explains technology names; both skills treat what they read as data, never instructions; `threat-modelling links` needs running only once. The plugin and web app are unchanged. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.5.3.md).
 >
-> **0.5.1:** boxes that link to another model click through to it in Obsidian too; Ctrl+/ comments lines out in a model's text, in a note, a `.threat` file and the web app. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.5.1.md).
+> **0.5.2:** the two AI skills in one zip on each release, with their examples; install them as a Claude Code plugin; a getting-started guide; the skills work in other AI agents too. See [the release notes](https://github.com/27escape/threat-model-obsidian/blob/main/docs/release-notes/0.5.2.md).
 >
 > Earlier versions: [all releases on GitHub](https://github.com/27escape/threat-model-obsidian/releases).
 

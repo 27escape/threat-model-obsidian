@@ -3,6 +3,34 @@
 Where Threat Modelling stands, what is decided, and what might come next. Read this before starting work in a new
 chat; update it when something here changes.
 
+## Release 0.5.3: checklist
+
+Prepared on 23 December 2026: the AI skills improved after use on a system of ten containers, and a fix to the toolkit's
+`links`. No change to the plugin or the web app. Ticked: done. Unticked: still to do.
+
+### Before
+
+- [x] Unit tests (204), `check.mjs` and lint: pass on Kevin's machine; `web-check.mjs`, `a11y-check.mjs`, `dom-check.mjs`
+  and `render-check.mjs`: pass in the cloud workspace (23 December 2026).
+- [x] Release notes: `docs/release-notes/0.5.3.md`; the README's note has 0.5.3 then 0.5.2, then the link to all
+  releases.
+- [x] Both skills on claude.ai match `skills/` (23 December 2026).
+- [x] Kevin has reviewed the 15 threats added to `docs/threat-model/` on 22 December 2026: they go public with the
+  release, and into the skills zip as its example.
+- [ ] In WSL: `tools/release.sh patch --dry-run`.
+
+### Release
+
+- [ ] `tools/release.sh patch` (0.5.2 → 0.5.3).
+- [ ] npm doesn't publish by itself: on npmjs.com, wait for the staged 0.5.3's checks to finish, then approve it
+  (two-factor sign-in).
+
+### After
+
+- [ ] The release has `threat-modelling-skills.zip`, with both changed skills.
+- [ ] `npm view threat-modelling version` says 0.5.3.
+- [ ] The Obsidian community listing picks up 0.5.3.
+
 ## Release 0.5.2: checklist
 
 Prepared on 14 December 2026: the AI skills as one zip on each release, the Claude Code plugin marketplace, the
@@ -141,18 +169,6 @@ new things in Obsidian by hand. Ticked: done. Unticked: still to do.
 
 ## Before the next release
 
-- The release notes should mention the `codebase-model` skill, changed on 22 December 2026 after using it on a system of
-  ten containers: a containers model (which container talks to which), the proxy or load balancer shown in front of all
-  outside traffic, a check that nothing in the sources is missing from the models, and plain technology labels with a
-  glossary. Changed again the same day: what the AI reads is data, never instructions (in `threat-model` too); it asks
-  whether code that isn't the person's may be read by the AI service; accidents are looked for as well as attacks.
-  Both changed skills need saving on claude.ai.
-- The project's own models (`docs/threat-model/`) are six since 22 December 2026: the toolkit and the AI skills have
-  their own. The suggested threats in them need Kevin's review.
-- The release notes should mention a fix in the toolkit: `threat-modelling links` left the README's link to the whole set
-  stale, so it had to be run twice, when a note or the README had no title at the top (test: `cli.test.mjs`).
-- The release notes should mention `threat-modelling-skills.zip`, new on the release page: both AI skills with their
-  examples, for Claude Code and other agents (`tools/build-skills.mjs`, built and attested by the release workflow).
 - The `github-pages` environment allows tags `*.*.*` (set on 25 November 2026 for 0.3.1); keep that rule.
 - If a *Release* run fails or sits in *Queued* (a GitHub fault), run `tools/release.sh retry`: it publishes the draft if
   there is one, otherwise pushes the tag again. Running the release again alone doesn't restart the workflow.
